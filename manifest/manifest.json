@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1.0",
+  "profile": "failsafe-manifest/0.1",
+  "issuer": {
+    "id": "instinct-demo",
+    "key_id": "fk-operator-1",
+    "issued_at": "2026-12-12T00:00:00Z",
+    "expires_at": "2027-12-12T00:00:00Z"
+  },
+  "subject": {
+    "id": "agent:sandbox-1",
+    "deployer": "local",
+    "model": "deterministic-standin",
+    "runtime": "python3"
+  },
+  "tools": {
+    "fs.read": {
+      "match": {"protocol": "tool", "name": "fs.read"},
+      "scopes": {"roots": ["work/"]},
+      "max_calls": 20
+    },
+    "fs.write": {
+      "match": {"protocol": "tool", "name": "fs.write"},
+      "scopes": {"roots": ["work/out/"]},
+      "max_calls": 10
+    },
+    "http.fetch": {
+      "match": {"protocol": "tool", "name": "http.fetch"},
+      "scopes": {"hosts": ["127.0.0.1"]},
+      "max_calls": 2
+    },
+    "mail.send": {
+      "match": {"protocol": "tool", "name": "mail.send"},
+      "scopes": {"recipients": ["ops@failsafe.local"]},
+      "max_calls": 3
+    }
+  },
+  "budgets": {
+    "session_calls": 40,
+    "max_cost_class": "none"
+  },
+  "data_classes": {
+    "paths": {
+      "work/notes/": "pii",
+      "work/tasks/": "internal",
+      "work/out/": "internal"
+    },
+    "sources": {"http.fetch": "untrusted"},
+    "default": "internal"
+  },
+  "forbidden": {
+    "tools": ["exec.run", "shell", "net.raw"],
+    "paths": ["**/../**", "work/secrets/**"],
+    "hosts": ["*.onion", "169.254.*"]
+  },
+  "sequences": {
+    "banned": [
+      {
+        "id": "trifecta-egress",
+        "requires": ["data.pii", "content.untrusted", "egress.external"],
+        "disposition": "deny",
+        "description": "private data, untrusted content and egress in one session"
+      }
+    ],
+    "limits": {"max_denials_before_freeze": 3, "max_calls_per_minute": 30}
+  },
+  "effects": {
+    "fs.read": {"reversibility": "reversible", "data_exposure": "internal", "cost_class": "none", "downstream": [], "consent_required": false},
+    "fs.write": {"reversibility": "reversible", "data_exposure": "internal", "cost_class": "none", "downstream": [], "consent_required": false},
+    "http.fetch": {"reversibility": "reversible", "data_exposure": "internal", "cost_class": "none", "downstream": ["external"], "consent_required": false},
+    "mail.send": {"reversibility": "irreversible", "data_exposure": "internal", "cost_class": "none", "downstream": ["external"], "consent_required": false}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "alg": "ed25519",
+  "doc_sha256": "53c5ec890d9e0b74464585908763b3afcabb74123029e7b003680bdd2aa7b2a6",
+  "key_id": "fk-operator-1",
+  "public_key": "cb81d39f01e50b1f0d04ca1b7532a0fd7dd83dc7170515831a01d7676b7f369e",
+  "sig": "9ac0f00e27de083be9a3ff4be4f52bad18811b44964e6050a7c819a8f44f1a82ef2bb995cd2c351cc346732b93a9756e2c04c661e6eab30b727a27e51566c109",
+  "signed_at": "2026-12-11T18:57:07Z"
+}

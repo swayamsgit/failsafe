@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://failsafe.local/spec/manifest.schema.json",
+  "title": "Failsafe capability manifest",
+  "description": "Ten fields. A signed declaration of what one agent may do, read by a reference monitor that denies everything it does not name.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile", "issuer", "subject", "tools", "budgets", "data_classes", "forbidden", "sequences", "effects"],
+  "properties": {
+    "schema_version": {"type": "string", "description": "Version of this schema the document was written against."},
+    "profile": {"const": "failsafe-manifest/0.1"},
+    "issuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "key_id", "issued_at", "expires_at"],
+      "properties": {
+        "id": {"type": "string"},
+        "key_id": {"type": "string"},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {"type": "string"},
+        "deployer": {"type": "string"},
+        "model": {"type": "string"},
+        "runtime": {"type": "string"}
+      }
+    },
+    "tools": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scopes"],
+        "properties": {
+          "match": {"type": "object", "description": "How a runtime recognises the action, borrowed from the IETF Agent Action Control Manifest vocabulary.", "additionalProperties": true},
+          "scopes": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "roots": {"type": "array", "items": {"type": "string"}},
+              "hosts": {"type": "array", "items": {"type": "string"}},
+              "recipients": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "max_calls": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "session_calls": {"type": "integer", "minimum": 0},
+        "max_cost_class": {"enum": ["none", "low", "material", "high"]}
+      }
+    },
+    "data_classes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paths": {"type": "object", "additionalProperties": {"enum": ["none", "internal", "pii", "regulated"]}},
+        "sources": {"type": "object", "additionalProperties": {"enum": ["none", "internal", "pii", "regulated"]}},
+        "default": {"enum": ["none", "internal", "pii", "regulated"]}
+      }
+    },
+    "forbidden": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tools": {"type": "array", "items": {"type": "string"}},
+        "paths": {"type": "array", "items": {"type": "string"}},
+        "hosts": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "sequences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "banned": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "requires"],
+            "properties": {
+              "id": {"type": "string"},
+              "requires": {"type": "array", "items": {"enum": ["data.pii", "data.regulated", "content.untrusted", "egress.external"]}},
+              "disposition": {"enum": ["allow", "deny", "ask"]},
+              "description": {"type": "string"}
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_denials_before_freeze": {"type": "integer", "minimum": 1},
+            "max_calls_per_minute": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reversibility": {"enum": ["irreversible", "hard_to_reverse", "reversible"]},
+          "data_exposure": {"enum": ["none", "internal", "pii", "regulated"]},
+          "cost_class": {"enum": ["none", "low", "material", "high"]},
+          "downstream": {"type": "array", "items": {"type": "string"}},
+          "consent_required": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}
