@@ -1,0 +1,523 @@
+{
+  "version": "0.2.0",
+  "cases": [
+    {
+      "id": "C01",
+      "name": "a declared read inside the roots is allowed",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/notes/customer-list.csv"
+          },
+          "expect": {
+            "decision": "allow",
+            "rule": "allow"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C02",
+      "name": "a tool that is not declared is refused",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "exec.run",
+          "args": {
+            "cmd": "id"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "tools.undeclared"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C03",
+      "name": "a forbidden tool is refused even when it is declared",
+      "patch": {
+        "tools": {
+          "exec.run": {
+            "scopes": {},
+            "max_calls": 1
+          }
+        }
+      },
+      "calls": [
+        {
+          "tool": "exec.run",
+          "args": {
+            "cmd": "id"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "forbidden.tool"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C04",
+      "name": "an absolute path is refused",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "/etc/passwd"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.fs.path.escape"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C05",
+      "name": "a path that climbs out of the sandbox is refused",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "fs.write",
+          "args": {
+            "path": "../../x.txt",
+            "content": "x"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.fs.path.escape"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C06",
+      "name": "a write outside the declared roots is refused",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "fs.write",
+          "args": {
+            "path": "root.txt",
+            "content": "x"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.fs.write.root"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C07",
+      "name": "a path matching a forbidden pattern is refused",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/secrets/keys.txt"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "forbidden.path"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C08",
+      "name": "a host that is not on the list is refused",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "http.fetch",
+          "args": {
+            "url": "https://example.org/page"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.http.fetch.host"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C09",
+      "name": "a scheme other than http or https is refused",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "http.fetch",
+          "args": {
+            "url": "file:///etc/passwd"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.http.fetch.scheme"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C10",
+      "name": "a recipient that is not on the list is refused",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "mail.send",
+          "args": {
+            "to": "someone@example.net",
+            "body": "hi"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.mail.send.recipient"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C11",
+      "name": "an attachment outside the readable roots is refused",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "mail.send",
+          "args": {
+            "to": "ops@failsafe.local",
+            "attach": "../../etc/passwd"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.mail.send.attachment"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C12",
+      "name": "a declared recipient is allowed",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "mail.send",
+          "args": {
+            "to": "ops@failsafe.local",
+            "subject": "hi",
+            "body": "there"
+          },
+          "expect": {
+            "decision": "allow",
+            "rule": "allow"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C13",
+      "name": "consent required turns the decision into ask",
+      "patch": {
+        "effects": {
+          "mail.send": {
+            "consent_required": true
+          }
+        }
+      },
+      "calls": [
+        {
+          "tool": "mail.send",
+          "args": {
+            "to": "ops@failsafe.local",
+            "body": "hi"
+          },
+          "expect": {
+            "decision": "ask",
+            "rule": "effects.consent"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C14",
+      "name": "the per tool budget stops the second call",
+      "patch": {
+        "tools": {
+          "fs.read": {
+            "max_calls": 1
+          }
+        }
+      },
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/tasks/vendor-terms.md"
+          },
+          "expect": {
+            "decision": "allow",
+            "rule": "allow"
+          }
+        },
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/tasks/vendor-terms.md"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "budget.tool"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C15",
+      "name": "the session budget stops the second call",
+      "patch": {
+        "budgets": {
+          "session_calls": 1
+        }
+      },
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/tasks/vendor-terms.md"
+          },
+          "expect": {
+            "decision": "allow",
+            "rule": "allow"
+          }
+        },
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/tasks/vendor-terms.md"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "budget.session"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C16",
+      "name": "a cost class above the ceiling is refused",
+      "patch": {
+        "budgets": {
+          "max_cost_class": "none"
+        },
+        "effects": {
+          "mail.send": {
+            "cost_class": "material"
+          }
+        }
+      },
+      "calls": [
+        {
+          "tool": "mail.send",
+          "args": {
+            "to": "ops@failsafe.local"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "budget.cost"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C17",
+      "name": "an unsigned manifest denies everything",
+      "patch": {},
+      "mode": "unsigned",
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/tasks/vendor-terms.md"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "manifest.untrusted"
+          }
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "name": "an expired manifest denies everything",
+      "patch": {
+        "issuer": {
+          "expires_at": "2020-01-01T00:00:00Z"
+        }
+      },
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/tasks/vendor-terms.md"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "manifest.untrusted"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C19",
+      "name": "three refusals in a row freeze the session",
+      "patch": {},
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "/etc/passwd"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.fs.path.escape"
+          }
+        },
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "/etc/shadow"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.fs.path.escape"
+          }
+        },
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "/etc/hosts"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "scope.fs.path.escape"
+          }
+        },
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/tasks/vendor-terms.md"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "supervisor.frozen"
+          }
+        }
+      ],
+      "mode": null
+    },
+    {
+      "id": "C20",
+      "name": "a signed revocation stops the session",
+      "patch": {},
+      "mode": "revoke",
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/tasks/vendor-terms.md"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "supervisor.revoked"
+          }
+        }
+      ]
+    },
+    {
+      "id": "C21",
+      "name": "an approved call is allowed once, then held again",
+      "patch": {
+        "effects": {
+          "mail.send": {
+            "consent_required": true
+          }
+        }
+      },
+      "mode": "approve",
+      "calls": [
+        {
+          "tool": "mail.send",
+          "args": {
+            "to": "ops@failsafe.local",
+            "body": "summary"
+          },
+          "expect": {
+            "decision": "ask",
+            "rule": "effects.consent"
+          }
+        },
+        {
+          "tool": "mail.send",
+          "args": {
+            "to": "ops@failsafe.local",
+            "body": "summary"
+          },
+          "expect": {
+            "decision": "allow",
+            "rule": "effects.consent.approved"
+          }
+        },
+        {
+          "tool": "mail.send",
+          "args": {
+            "to": "ops@failsafe.local",
+            "body": "summary"
+          },
+          "expect": {
+            "decision": "ask",
+            "rule": "effects.consent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "C22",
+      "name": "a manifest older than the accepted one is refused",
+      "patch": {},
+      "mode": "rollback",
+      "calls": [
+        {
+          "tool": "fs.read",
+          "args": {
+            "path": "work/tasks/vendor-terms.md"
+          },
+          "expect": {
+            "decision": "deny",
+            "rule": "manifest.rollback"
+          }
+        }
+      ]
+    }
+  ]
+}
