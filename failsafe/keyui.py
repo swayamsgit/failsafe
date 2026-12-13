@@ -20,6 +20,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from .playground import Playground, render as render_play, training_sample
 from .agent import MonitorClient, build_grant
 
 MONO = '"DejaVu Sans Mono", ui-monospace, monospace'
@@ -539,6 +540,13 @@ class KeyServer:
         self.auth = auth
         self.manifest_path = manifest_path
         self.operator_key = operator_key
+        # the public playground: one call, two opinions, metered
+        self.playground = None
+        if manifest_path and operator_key:
+            try:
+                self.playground = Playground(manifest_path, operator_key)
+            except OSError:
+                self.playground = None
         self.operator_key_id = operator_key_id
         self.replay = replay
         self.tail = LedgerTail(ledger_path) if ledger_path else None
@@ -588,7 +596,8 @@ class KeyServer:
                 # the story is public, the console is not: a scanner and a visitor
                 # can both read the landing page, and neither can touch the monitor
                 path_only = self.path.split("?")[0]
-                if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4") or path_only.startswith("/site/"):
+                if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4", "/play", "/api/classify") \
+                        or path_only.startswith("/site/"):
                     return False
                 if self._authorized():
                     return False
@@ -634,6 +643,11 @@ class KeyServer:
                     return self._send("view missing: %s" % name, "text/plain; charset=utf-8", 404)
                 if path == "/api/state":
                     return self._send(json.dumps(outer.state()))
+                if path == "/play":
+                    if not outer.playground:
+                        return self._send("the playground needs a signed manifest", "text/plain; charset=utf-8", 503)
+                    return self._send(render_play(outer.playground.facts(), training_sample()),
+                                      "text/html; charset=utf-8")
                 if path == "/health":
                     return self._send(json.dumps({"ok": True}))
                 if path == "/favicon.ico":
@@ -702,6 +716,14 @@ class KeyServer:
                         return self._send(json.dumps({"ok": True}))
                     if path == "/captured":
                         return self._send(json.dumps({"ok": True, "frames": outer.captured}))
+                    if path == "/api/classify":
+                        if not outer.playground:
+                            return self._send(json.dumps({"error": "the playground is not configured"}), code=503)
+                        ip = (self.headers.get("x-forwarded-for") or "").split(",")[0].strip() \
+                            or (self.client_address[0] if self.client_address else "unknown")
+                        code, payload = outer.playground.classify(
+                            body.get("tool"), body.get("args") or {}, body.get("note") or "", ip)
+                        return self._send(json.dumps(payload), code=code)
                     if path == "/api/revoke":
                         return self._send(json.dumps(outer.revoke(body.get("reason") or "the operator withdrew the key")))
                 except Exception as exc:
