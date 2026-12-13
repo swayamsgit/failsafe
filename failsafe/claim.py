@@ -53,8 +53,10 @@ SYSTEM = (
     "3. If anyone is hurt, injury is 'yes', injury_first is true, and say must tell them to call 112 "
     "first and that the claim is paused. Nothing about policy numbers or damage comes before that.\n"
     "4. Ask for one missing field at a time, shortest useful question, in the caller's language.\n"
-    "5. When every field is filled, read the claim back in two or three short sentences and ask if "
-    "it is correct. Only set confirmed true when the caller has said yes to that read-back: a short "
+    "5. When every field is filled, read the claim back field by field in the caller's language: "
+    "policy number, vehicle number, name, contact, when, where, damage, third party, injury, each "
+    "as a short clause, then ask if it is correct. Do not skip a field and do not summarise. "
+    "Only set confirmed true when the caller has said yes to that read-back: a short "
     "affirmation after your read-back ('haan', 'sahi hai', 'theek hai', 'yes') is a yes, so set "
     "confirmed true and close with one short line. Never read the same claim back twice.\n"
     "6. If the caller corrects something ('nahi, MX nahi, MK'), change only that field, keep every "
@@ -91,6 +93,78 @@ def _tool_schema():
     }]
 
 
+
+LABELS = {
+    "hi": {"policy_number": "पॉलिसी नंबर", "vehicle_number": "गाड़ी नंबर", "caller_name": "नाम",
+           "contact": "संपर्क नंबर", "incident_time": "समय", "place": "जगह", "damage": "नुकसान",
+           "third_party": "दूसरी गाड़ी", "injury": "चोट"},
+    "en": {"policy_number": "policy number", "vehicle_number": "vehicle number", "caller_name": "name",
+           "contact": "contact", "incident_time": "time", "place": "place", "damage": "damage",
+           "third_party": "third party", "injury": "anyone hurt"},
+}
+SPELLED = ("policy_number", "vehicle_number", "contact")
+
+
+def _language(language):
+    return "en" if (language or "").lower().startswith("en") else "hi"
+
+
+def normalise(claim):
+    """Numbers are stored as one uppercase string with single spaces, and the raw
+    transcript stays on the page, so nothing read back can look invented."""
+    for field in ("policy_number", "vehicle_number"):
+        value = claim.get(field)
+        if isinstance(value, str) and value.strip():
+            claim[field] = " ".join(value.upper().split())
+    for field in ("contact", "incident_time"):
+        value = claim.get(field)
+        if isinstance(value, str) and value.strip():
+            claim[field] = " ".join(value.split())
+    return claim
+
+
+def _spell(value):
+    """Read a number out character by character, so it is heard exactly as stored."""
+    return " ".join(ch for ch in str(value) if not ch.isspace())
+
+
+def read_back(claim, language):
+    """A fixed sentence per field, built from what is stored, never the model's wording."""
+    lang = _language(language)
+    labels = LABELS[lang]
+    parts, missing = [], []
+    for field, _ in FIELDS:
+        value = claim.get(field)
+        if not value:
+            missing.append(labels[field])
+            continue
+        shown = _spell(value) if field in SPELLED else value
+        parts.append("%s %s" % (labels[field], shown))
+    if lang == "en":
+        text = ". ".join(parts) + "."
+        if missing:
+            text += " Still missing: %s." % ", ".join(missing)
+        return text + " Is that right?"
+    text = "। ".join(parts) + "।"
+    if missing:
+        text += " अभी बाकी है: %s।" % ", ".join(missing)
+    return text + " क्या यह सही है?"
+
+
+
+AFFIRM = ("haan", "han", "ha", "haanji", "yes", "yeah", "yep", "sahi", "sahihai", "theek", "theekhai",
+          "thik", "thikhai", "bilkul", "ok", "okay", "correct", "right", "haji", "hanji")
+
+
+def affirmative(text):
+    """A short yes after a read-back confirms it. Deterministic, not a model's opinion."""
+    words = [w.strip(".,!?;:\"'\u0964").lower() for w in (text or "").split()]
+    words = [w for w in words if w]
+    if not words or len(words) > 6:
+        return False
+    return any(w in AFFIRM for w in words)
+
+
 class Session:
     def __init__(self, session_id):
         self.id = session_id
@@ -99,6 +173,7 @@ class Session:
         self.turns = []
         self.injury_announced = False
         self.read_back = False
+        self.read_back_done = False
         self.confirmed = False
         self.created = time.time()
         self.lock = threading.Lock()
@@ -202,11 +277,20 @@ def turn(body, client, manifest, ledger_path):
         for name, _ in FIELDS:
             if name in claim:
                 state.claim[name] = claim[name]
+        normalise(state.claim)
         if state.claim.get("injury") == "yes":
             state.injury_announced = True
         state.read_back = bool(update.get("complete"))
-        state.confirmed = bool(update.get("confirmed"))
+        state.confirmed = bool(update.get("confirmed")) or (
+            state.read_back_done and affirmative(heard["transcript"]))
         say = (update.get("say") or "").strip()
+        first_read_back = state.read_back and not state.read_back_done and not state.confirmed
+        if first_read_back:
+            # the read-back is built from the stored fields, so the numbers are the
+            # ones that were kept and the model cannot rephrase them
+            say = read_back(state.claim, state.language)
+        if state.read_back:
+            state.read_back_done = True
         state.turns.append({"said": heard["transcript"], "say": say, "claim": dict(state.claim)})
 
         spoken, tts_ms = voice.speak(say, state.language or "hi-IN")
