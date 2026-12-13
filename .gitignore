@@ -13,6 +13,3 @@ keys/*.key
 
 # graphify rebuilds this from source in a second
 graphify-out/cache/
-
-# local run records
-adaption-run.json

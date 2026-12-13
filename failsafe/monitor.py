@@ -289,7 +289,9 @@ class Monitor:
             decision = self.policy.decide(tool, args)
 
         advisory = None
-        if decision.decision in (ALLOW, DENY):
+        # the advisers are asked about every call, including the ones the rule book
+        # already holds: a held call is exactly where a human needs the evidence
+        if decision.decision in (ALLOW, DENY, ASK):
             context = {
                 "data_class": decision.data_class,
                 "effects": self.manifest.effects_for(tool),
