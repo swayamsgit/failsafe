@@ -1181,4 +1181,54 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
   addEventListener('pagehide',settle);
 })();
 </script>
+<script>
+/* the hero terminal types its own run out, once, at reading speed, and then
+   sits still. The lines are in the markup already, so a reader with no
+   JavaScript, reduced motion or a slow connection simply sees them. */
+(function(){
+  var log=document.getElementById('tlog');
+  if(!log) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var lines=[].slice.call(log.children).filter(function(el){return el.classList.contains('tl');});
+  if(!lines.length) return;
+  var parts=[], all=[];
+  lines.forEach(function(el){
+    var tp=el.querySelector('.tp'), text='';
+    [].slice.call(el.childNodes).forEach(function(n){
+      if(n.nodeType===3){ text+=n.nodeValue; el.removeChild(n); }
+    });
+    parts.push({el:el,tp:tp,text:text});
+  });
+  function settle(){
+    parts.forEach(function(p){
+      if(p.tp) p.tp.style.opacity='1';
+      if(!p.done){ p.el.appendChild(document.createTextNode(p.text)); p.done=true; }
+    });
+  }
+  var stopped=false, timer=null;
+  function typeLine(i){
+    if(stopped||i>=parts.length) return;
+    var p=parts[i], node=document.createTextNode('');
+    p.el.appendChild(node); p.done=true;
+    if(p.tp) p.tp.style.opacity='1';
+    if(!p.tp){                       // an output line lands whole
+      node.nodeValue=p.text;
+      timer=setTimeout(function(){typeLine(i+1);},150);
+      return;
+    }
+    var k=0;                          // a command types out
+    (function tick(){
+      if(stopped) return;
+      if(k>p.text.length){ timer=setTimeout(function(){typeLine(i+1);},170); return; }
+      node.nodeValue=p.text.slice(0,k++);
+      timer=setTimeout(tick,15);
+    })();
+  }
+  typeLine(0);
+  /* never leave the terminal half-typed: a scroll away or a long wait settles it */
+  addEventListener('scroll',function(){ if(window.scrollY>60){ stopped=true; clearTimeout(timer); settle(); } },{passive:true});
+  setTimeout(function(){ stopped=true; clearTimeout(timer); settle(); },12000);
+  addEventListener('pagehide',settle);
+})();
+</script>
 </body></html>
