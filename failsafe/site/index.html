@@ -655,6 +655,38 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
 #held[data-state="signed"] .hk,#held[data-state="refused"] .hk{color:#ffa23c}
 @media(max-width:820px){#held .hb{grid-template-columns:1fr;gap:22px}#held .hl{border-left:0;padding-left:0;
   border-top:1px solid var(--line);padding-top:18px}}
+</style><style id="chaincss">
+#chain{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:36px 0 30px;padding:20px 0 24px}
+#chain .ch{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;
+  font-size:9px;letter-spacing:.22em;text-transform:uppercase;opacity:.62;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#chain .cp{font-size:13.5px;line-height:1.68;color:#c9d8e6;margin:16px 0 18px;max-width:68ch}
+#chain .cb{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+#chain button{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  padding:11px 18px;background:transparent!important;color:#dbe7f2!important;border:1px solid rgba(169,203,226,.42);cursor:pointer}
+#chain button#cc-run{border-color:var(--acc);color:var(--acc)!important}
+#chain button#cc-tamper{border-color:rgba(255,162,60,.5);color:#ffa23c!important}
+#chain button:hover:not(:disabled){background:rgba(88,231,255,.09)}
+#chain button:disabled{opacity:.4;cursor:default}
+#chain ol{list-style:none;margin:0;padding:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.05em}
+#chain li{display:grid;grid-template-columns:150px 1fr 1fr 96px;gap:14px;align-items:baseline;
+  padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+#chain li.cch{opacity:.5;font-size:9px;letter-spacing:.18em;text-transform:uppercase;border-bottom-color:var(--line)}
+#chain li.cce{opacity:.55;letter-spacing:.04em}
+#chain .ccok{color:#58e7ff}
+#chain .ccbad{color:#ffa23c}
+#chain .cv{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.75;letter-spacing:.03em;
+  margin-top:16px;max-width:74ch;color:#c9d8e6;min-height:20px}
+#chain .cv.ok{color:#9fe9f7}
+#chain .cv.bad{color:#ffb268}
+@media(max-width:820px){
+  #chain li{grid-template-columns:1fr;gap:3px;padding:13px 0}
+  #chain li.cch{display:none}
+  #chain li span:nth-child(1){font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#dbe7f2}
+  #chain li span:nth-child(2),#chain li span:nth-child(3){font-size:10px;opacity:.72;word-break:break-all}
+  #chain li span:nth-child(2)::before{content:"recomputed here  ";opacity:.8}
+  #chain li span:nth-child(3)::before{content:"written in the block  ";opacity:.8}
+  #chain li span:nth-child(4){font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-top:5px}
+}
 </style></head><div id="glow" aria-hidden="true"></div>
 <body>
 <div class="field" aria-hidden="true">
@@ -856,6 +888,16 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
         <dt>When it is absent</dt><dd>No key, no model, a timeout, a refusal or a malformed answer all collapse to no opinion, and the monitor behaves exactly as it did before the model existed.</dd>
         <dt>Run record</dt><dd><a href="https://github.com/swayamsgit/failsafe/blob/main/adaption-run.json" target="_blank" rel="noopener">adaption-run.json &rarr;</a></dd>
       </dl>
+    </div>
+    <div id="chain">
+      <div class="ch"><span>05 &middot; the ledger, checked here</span><span id="cc-count">nothing computed yet</span></div>
+      <p class="cp">Each block below is one decision the demo session wrote, with the text it was written from and the hash it carries. Your browser takes that text, puts the hash of the block before it in front, and hashes the pair itself. Nothing is taken on trust: if a block had been edited after it was written, its own hash would stop coming out, and every block after it would break with it. The blocks come from the same demo ledger the console writes to.</p>
+      <div class="cb">
+        <button id="cc-run" type="button" aria-label="Recompute the ledger hash chain in this browser">Recompute the chain</button>
+        <button id="cc-tamper" type="button" aria-label="Edit one block in this browser, then recompute, to show the check can fail">Edit one block, then recompute</button>
+      </div>
+      <ol id="cc-rows"><li class="cce">Nothing computed yet. The chain is four blocks long and it is checked when you ask.</li></ol>
+      <p class="cv" id="cc-verdict" role="status" aria-live="polite"></p>
     </div>
     <div class="adxlinks">
       <a href="/play">The classifier, playable &rarr;</a>
@@ -1432,6 +1474,115 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
       es.forEach(function(e){ live=e.isIntersecting; if(live){poll(); if(!timer) timer=setInterval(poll,4000);} });
     },{rootMargin:'120px'}).observe(box);
   }else{ live=true; poll(); timer=setInterval(poll,4000); }
+})();
+</script>
+<script>
+(function(){
+  var rowsEl=document.getElementById('cc-rows'),verdict=document.getElementById('cc-verdict'),
+      runBtn=document.getElementById('cc-run'),tamperBtn=document.getElementById('cc-tamper'),
+      countEl=document.getElementById('cc-count');
+  if(!rowsEl||!runBtn) return;
+
+  // The monitor hashes sha256(previous_digest + json.dumps(entry, sort_keys=True)).
+  // json.dumps writes ", " and ": " separators and sorts keys, and it prints an
+  // integral float as "12.0" while an int stays "12", so the two are formatted
+  // apart here: args are ints-or-floats by value, at and t are always floats.
+  function esc(v){ return JSON.stringify(String(v)); }
+  function fl(v){ return (typeof v==='number' && Number.isInteger(v)) ? v.toFixed(1) : String(v); }
+  function jval(v){
+    if(v===null) return 'null';
+    if(typeof v==='number') return Number.isInteger(v) ? String(Math.trunc(v)) : String(v);
+    if(typeof v==='boolean') return v?'true':'false';
+    if(typeof v==='string') return esc(v);
+    if(Object.prototype.toString.call(v)==='[object Array]') return '['+v.map(jval).join(', ')+']';
+    var k=Object.keys(v).sort();
+    return '{'+k.map(function(kk){return esc(kk)+': '+jval(v[kk]);}).join(', ')+'}';
+  }
+  function canon(e){
+    return '{'+[
+      '"args": '+jval(e.args||{}),
+      '"at": '+fl(e.at),
+      '"kind": '+esc(e.kind),
+      '"rule": '+esc(e.rule),
+      '"seq": '+String(e.seq),
+      '"t": '+fl(e.t),
+      '"tool": '+esc(e.tool)
+    ].join(', ')+'}';
+  }
+  async function sha256hex(str){
+    var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+    return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0');}).join('');
+  }
+  async function recompute(events,tamperAt){
+    var prev='genesis',out=[];
+    for(var i=0;i<events.length;i++){
+      var e=JSON.parse(JSON.stringify(events[i]));
+      delete e.hash; delete e.prev;
+      if(i===tamperAt) e.rule=String(e.rule||'')+' (edited in your browser)';
+      var d=await sha256hex(prev+canon(e));
+      out.push({seq:e.seq,tool:e.tool,re:d.slice(0,16),stored:events[i].hash,
+                prevOk:events[i].prev===prev.slice(0,16),prevHere:prev.slice(0,16)});
+      prev=d;
+    }
+    return out;
+  }
+  function row(cls,cells){
+    var li=document.createElement('li'); if(cls) li.className=cls;
+    cells.forEach(function(c){
+      var sp=document.createElement('span');
+      if(c.cls) sp.className=c.cls;
+      sp.textContent=c.t;
+      li.appendChild(sp);
+    });
+    rowsEl.appendChild(li);
+  }
+  function draw(blocks,events){
+    rowsEl.innerHTML='';
+    row('cch',[{t:'block'},{t:'recomputed here'},{t:'written in the block'},{t:'result'}]);
+    blocks.forEach(function(b){
+      var holds=(b.re===b.stored)&&b.prevOk;
+      row('',[{t:String(b.seq).padStart(2,'0')+' · '+b.tool},
+              {t:b.re,cls:holds?'ccok':'ccbad'},
+              {t:b.stored,cls:holds?'':'ccbad'},
+              {t:holds?'holds':'broken',cls:holds?'ccok':'ccbad'}]);
+    });
+    var bad=blocks.filter(function(b){return (b.re!==b.stored)||!b.prevOk;});
+    countEl.textContent=blocks.length+' blocks · sha-256';
+    return bad;
+  }
+  async function fetchEvents(){
+    var r=await fetch('/api/demo/state',{cache:'no-store'});
+    if(!r.ok) throw new Error('http '+r.status);
+    var d=await r.json();
+    return (d&&d.events)||[];
+  }
+  function say(text,kind){ verdict.className='cv'+(kind?' '+kind:''); verdict.textContent=text; }
+
+  async function run(tamper){
+    runBtn.disabled=true; tamperBtn.disabled=true;
+    say('Hashing the blocks in this browser…');
+    try{
+      var events=await fetchEvents();
+      if(!events.length){ say('The ledger came back empty, so there was nothing to check.','bad'); return; }
+      var at=tamper ? Math.max(0,Math.floor(events.length/2)-1) : -1;
+      var blocks=await recompute(events,at);
+      var bad=draw(blocks,events);
+      if(tamper){
+        say('You edited block '+String(blocks[at].seq).padStart(2,'0')+' in this browser, one word added to its rule. Its hash no longer comes out, and every block after it carries the hash of something that is no longer there, so they break too. That is the check failing on a ledger that was changed after the fact, which is the thing it exists to catch.','bad');
+      } else if(bad.length){
+        say(bad.length+' of '+blocks.length+' blocks did not recompute. The chain does not hold.','bad');
+      } else {
+        say('All '+blocks.length+' blocks recomputed from their own text and the hash of the block before them, and every block carries the hash that came before it. The chain holds.');
+        verdict.className='cv ok';
+      }
+    }catch(err){
+      say('The ledger did not answer, so nothing was checked. Try again in a moment.','bad');
+    }finally{
+      runBtn.disabled=false; tamperBtn.disabled=false;
+    }
+  }
+  runBtn.addEventListener('click',function(){ run(false); });
+  tamperBtn.addEventListener('click',function(){ run(true); });
 })();
 </script>
 </body></html>
