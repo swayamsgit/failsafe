@@ -556,6 +556,64 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   section.band[data-n]::before{font-size:96px;opacity:.55}
 }
 </style><script>document.documentElement.className="js";</script>
+<script>
+/* first load: the wordmark, a counter to the number of entries in the ledger
+   the page actually quotes, and the page assembling underneath. It is created
+   by this script, so with no JavaScript there is no overlay at all; it waits
+   for the load event rather than a fixed timer, gives up after 2.5 seconds so
+   it can never be the reason someone sees an empty page, skips itself on a
+   repeat visit in the same session, and never runs on a slow connection or
+   under reduced motion. */
+(function(){
+  try{
+    if(sessionStorage.getItem('fs-booted')) return;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c=navigator.connection||{};
+    if(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')) return;
+    var st=document.createElement('style');
+    st.textContent='#boot{position:fixed;inset:0;z-index:9999;background:#04060a;display:flex;flex-direction:column;'+
+      'align-items:center;justify-content:center;gap:18px;transition:opacity .26s ease}'+
+      '#boot.out{opacity:0}#boot .bw{font-family:"Silkscreen",monospace;font-size:clamp(22px,4vw,38px);'+
+      'letter-spacing:.22em;color:#EAF6FF;text-shadow:0 0 18px rgba(88,231,255,.5)}'+
+      '#boot .bn{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.28em;text-transform:uppercase;color:rgba(169,203,226,.72)}'+
+      '#boot .bn b{color:#58E7FF;font-weight:400}'+
+      '#boot .br{width:min(240px,52vw);height:1px;background:rgba(169,203,226,.22);overflow:hidden}'+
+      '#boot .br i{display:block;height:1px;width:0;background:#58E7FF;box-shadow:0 0 10px #58E7FF}';
+    document.head.appendChild(st);
+    var ov=document.createElement('div');
+    ov.id='boot';
+    ov.setAttribute('aria-hidden','true');
+    ov.innerHTML='<div class="bw">FAILSAFE</div><div class="bn"><b id="bn">0</b> ledger entries</div><div class="br"><i id="bi"></i></div>';
+    document.documentElement.appendChild(ov);
+    var started=Date.now(), N=17, done=false;
+    var num=ov.querySelector('#bn'), bar=ov.querySelector('#bi');
+    (function tick(){
+      var p=Math.min(1,(Date.now()-started)/720);
+      num.textContent=String(Math.round(N*(1-Math.pow(1-p,3))));
+      bar.style.width=(p*100)+'%';
+      if(p<1&&!done) requestAnimationFrame(tick);
+    })();
+    function finish(){
+      if(done) return; done=true;
+      num.textContent=String(N); bar.style.width='100%';
+      try{ sessionStorage.setItem('fs-booted','1'); }catch(e){}
+      ov.classList.add('out');
+      setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); },280);
+    }
+    var ready=false, loaded=false;
+    function maybe(){
+      if(!loaded||!ready) return;
+      var waited=Date.now()-started;
+      setTimeout(finish, Math.max(0,860-waited));
+    }
+    if(document.readyState==='complete'){ loaded=true; maybe(); }
+    else window.addEventListener('load',function(){ loaded=true; maybe(); });
+    setTimeout(function(){ ready=true; maybe(); },420);   /* let the wordmark be read */
+    setTimeout(finish,2500);                              /* hard stop */
+    addEventListener('pagehide',finish);
+  }catch(e){}
+})();
+</script>
 </head><div id="glow" aria-hidden="true"></div>
 <body>
 <div class="field" aria-hidden="true">
