@@ -153,7 +153,17 @@ def read_back(claim, language):
 
 
 AFFIRM = ("haan", "han", "ha", "haanji", "yes", "yeah", "yep", "sahi", "sahihai", "theek", "theekhai",
-          "thik", "thikhai", "bilkul", "ok", "okay", "correct", "right", "haji", "hanji")
+          "thik", "thikhai", "bilkul", "ok", "okay", "correct", "right", "haji", "hanji",
+          # the speech model hands back Hindi in Devanagari, so the same words are needed
+          # in that script or a spoken "haan, sahi hai" never confirms the claim
+          "\u0939\u093e\u0901", "\u0939\u093e\u0902", "\u0939\u093e", "\u091c\u0940",
+          "\u091c\u0940\u0939\u093e\u0901", "\u0938\u0939\u0940", "\u0920\u0940\u0915",
+          "\u092c\u093f\u0932\u094d\u0915\u0941\u0932", "\u090f\u0915\u0926\u092e",
+          "\u092c\u0930\u093e\u092c\u0930")
+
+# a no has to win: "sahi nahi hai" carries a yes word and is a correction
+NEGATE = ("nahi", "nahin", "no", "not", "galat", "wrong",
+          "\u0928\u0939\u0940\u0902", "\u0928\u0939\u0940", "\u0928\u093e", "\u0917\u0932\u0924")
 
 
 def affirmative(text):
@@ -161,6 +171,8 @@ def affirmative(text):
     words = [w.strip(".,!?;:\"'\u0964").lower() for w in (text or "").split()]
     words = [w for w in words if w]
     if not words or len(words) > 6:
+        return False
+    if any(w in NEGATE for w in words):
         return False
     return any(w in AFFIRM for w in words)
 
