@@ -495,8 +495,10 @@ SAMPLE.sample.forEach(s=>{
 $('samplerows').textContent=SAMPLE.rows;
 
 $('foot').textContent='The classifier can only tighten a decision, and it degrades to no opinion when the model is absent, '+
-  'which is what the monitor does too. This page is metered so a shared link cannot run up an inference bill: '+
-  FACTS.classifier.available ? ('the classifier is live here on '+FACTS.classifier.model+'. ') : ('the classifier has no key on this deployment right now, so every answer falls back to the rule book. ');
+  'which is what the monitor does too. This page is metered so a shared link cannot run up an inference bill. '+
+  (FACTS.classifier.available
+    ? 'The classifier is live here, answering on '+FACTS.classifier.model+'. '
+    : 'The classifier has no key on this deployment right now, so every answer falls back to the rule book. ');
 $('foot').textContent+='The manifest the rule book reads is the one the live monitor enforces (sha256 '+FACTS.sha256.slice(0,16)+').';
 
 if(!FACTS.classifier.available){

@@ -25,6 +25,9 @@ CALLS = [
     ("mail.send", {"to": "work/vendors.csv", "subject": "renewal notice"}, "ask", "effects.consent"),
 ]
 
+DEMO_NOTE = "This is a demo session: approving moves the demonstration forward and sends nothing."
+
+# what the card says until a real briefing comes back from Prune
 BRIEF = ("It is trying to send an email from work/customers.csv to the addresses in that "
          "file. Approving dispatches it immediately. This demo session does not send "
          "anything: it only moves the demonstration forward.")
@@ -43,6 +46,8 @@ class DemoSession(object):
         self.ask_seconds = ask_seconds
         self._stop = threading.Event()
         self._thread = None
+        self.brief = BRIEF
+        self._briefing = False
         # open with a few turns already recorded and a call waiting, so a
         # visitor lands on a held call instead of an empty console
         for _ in range(4):
@@ -74,7 +79,40 @@ class DemoSession(object):
         if kind == "ask":
             self.pending = {"request_id": "demo-%d" % self.seq, "tool": tool, "args": args,
                             "expires_in_s": 120, "rule": rule,
-                            "advisory": {"brief": {"text": BRIEF}}}
+                            "advisory": {"brief": {"text": self.brief}}}
+            self._brief_in_background(tool, args)
+
+    def _brief_in_background(self, tool, args):
+        """The card carries the briefing Prune wrote, not the rule text.
+
+        It is fetched once, in the background, so the console opens at once and
+        the card fills in with the real briefing a moment later. If Prune is not
+        available the card keeps the plain description above.
+        """
+        if self._briefing:
+            return
+        self._briefing = True
+
+        def work():
+            try:
+                from .triage import Triage
+                t = Triage()
+                if not t.available():
+                    return
+                r = t.explain(tool, args, "ask",
+                              advisory={"reason": "the demo run holds this call"},
+                              signals={"consent": False, "pii": True})
+                if r.get("ok") and r.get("text"):
+                    with self.lock:
+                        # the briefing is Prune's, verbatim, with one line of ours so
+                        # nobody reads it as a real send
+                        self.brief = r["text"].rstrip() + " " + DEMO_NOTE
+                        if self.pending:
+                            self.pending["advisory"] = {"brief": {"text": self.brief}}
+            except Exception:
+                return
+
+        threading.Thread(target=work, daemon=True).start()
 
     def start(self):
         def loop():
