@@ -33,8 +33,9 @@ for img in $STILLS; do
     fi
   fi
   echo "beat $i  $D s  $(basename "$img")"
+  # no zoom: a transcript frame that loses its first character is worse than a still
   ffmpeg -y -loglevel error -loop 1 -framerate 30 -i "$img" -t "$D" \
-    -vf "scale=2560:1440,zoompan=z='min(1+0.00035*on,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=30,format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st=$(python3 -c "print(round($D-0.4,3))"):d=0.4" \
+    -vf "scale=1280:720:flags=lanczos,format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st=$(python3 -c "print(round($D-0.4,3))"):d=0.4" \
     -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "$WORK/s$i.mp4"
   printf "file '%s'\n" "$WORK/s$i.mp4" >> "$WORK/segments.txt"
 done
@@ -56,7 +57,7 @@ else
   done
   ffmpeg -y -loglevel error -f concat -safe 0 -i "$WORK/audio.txt" -c:a pcm_s16le "$WORK/narration.wav"
   ffmpeg -y -loglevel error -i "$WORK/video.mp4" -i "$WORK/narration.wav" \
-    -c:v copy -c:a aac -b:a 128k -shortest -movflags +faststart "$OUT"
+    -c:v copy -af "volume=-2.5dB" -c:a aac -b:a 128k -shortest -movflags +faststart "$OUT"
 fi
 
 ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate \
