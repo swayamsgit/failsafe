@@ -491,6 +491,72 @@ function drawGate(c2,x,y,hw,mode){
   c2.lineWidth=1;c2.strokeRect(oL+.5,y-H+.5,oR-oL-1,8);
   c2.restore();
 }
+/* the classifier: a lens over the call, with the read the adapted model gave
+   it. It sweeps while a call is in front of it and rests when the console is
+   quiet. A read it did not get is never invented. */
+function drawClassifier(c2,x,y,rx,ry,st){
+  c2.save();
+  const live=!!st.live, t=st.t||0, tier=st.tier||'';
+  const col = tier==='high'?'rgba(255,162,60,':(tier==='elevated'?'rgba(88,231,255,':'rgba(196,216,232,');
+  const sh=c2.createRadialGradient(x,y+ry+9,4,x,y+ry+9,rx*1.2);
+  sh.addColorStop(0,'rgba(0,0,0,.5)');sh.addColorStop(1,'rgba(0,0,0,0)');
+  c2.fillStyle=sh;c2.beginPath();c2.ellipse(x,y+ry+9,rx*1.2,11,0,0,Math.PI*2);c2.fill();
+  /* the mount: a stem and a base plate */
+  const stg=c2.createLinearGradient(x-5,0,x+5,0);
+  stg.addColorStop(0,'rgba(96,112,126,.95)');stg.addColorStop(1,'rgba(26,33,40,.95)');
+  c2.fillStyle=stg;c2.fillRect(x-5,y+ry-10,10,18);
+  c2.beginPath();c2.moveTo(x-24,y+ry+7);c2.lineTo(x+24,y+ry+7);c2.lineTo(x+18,y+ry+13);c2.lineTo(x-18,y+ry+13);c2.closePath();
+  const bsg=c2.createLinearGradient(x-24,y+ry+7,x+24,y+ry+13);
+  bsg.addColorStop(0,'rgba(120,138,152,.95)');bsg.addColorStop(1,'rgba(30,38,46,.95)');
+  c2.fillStyle=bsg;c2.fill();
+  /* the ring, in the key's steel */
+  c2.beginPath();
+  c2.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+  c2.ellipse(x,y,rx*0.66,ry*0.64,0,0,Math.PI*2,true);
+  const rg=c2.createLinearGradient(x-rx,y-ry,x+rx,y+ry);
+  rg.addColorStop(0,'rgba(178,196,210,.95)');
+  rg.addColorStop(.45,'rgba(96,112,126,1)');
+  rg.addColorStop(.55,'rgba(52,62,72,1)');
+  rg.addColorStop(1,'rgba(26,33,40,1)');
+  c2.fillStyle=rg;c2.fill('evenodd');
+  /* the glass */
+  c2.beginPath();c2.ellipse(x,y,rx*0.66,ry*0.64,0,0,Math.PI*2);
+  const gg=c2.createLinearGradient(x,y-ry*0.64,x,y+ry*0.64);
+  gg.addColorStop(0,'rgba(10,15,20,.96)');gg.addColorStop(1,'rgba(6,10,14,.99)');
+  c2.fillStyle=gg;c2.fill();
+  /* the sweep */
+  c2.save();
+  c2.beginPath();c2.ellipse(x,y,rx*0.64,ry*0.62,0,0,Math.PI*2);c2.clip();
+  const ph=live?((t*0.5)%1):((t*0.16)%1);
+  const sy=y-ry*0.62+ph*ry*1.24;
+  const sg=c2.createLinearGradient(0,sy-9,0,sy+9);
+  sg.addColorStop(0,col+'0)');sg.addColorStop(.5,col+(live?'.38':'.16')+')');sg.addColorStop(1,col+'0)');
+  c2.fillStyle=sg;c2.fillRect(x-rx*0.7,sy-9,rx*1.4,18);
+  c2.restore();
+  /* the shadow the rim casts into the glass */
+  c2.save();
+  c2.beginPath();c2.ellipse(x,y,rx*0.64,ry*0.62,0,0,Math.PI*2);c2.clip();
+  const isg=c2.createLinearGradient(0,y-ry*0.62,0,y+ry*0.1);
+  isg.addColorStop(0,'rgba(0,0,0,.55)');isg.addColorStop(1,'rgba(0,0,0,0)');
+  c2.fillStyle=isg;c2.fillRect(x-rx,y-ry*0.7,rx*2,ry*0.85);
+  c2.restore();
+  /* the blades */
+  c2.strokeStyle='rgba(150,178,198,.26)';c2.lineWidth=1;
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3+0.26;
+    c2.beginPath();
+    c2.moveTo(x+Math.cos(a)*rx*0.24,y+Math.sin(a)*ry*0.24);
+    c2.lineTo(x+Math.cos(a)*rx*0.62,y+Math.sin(a)*ry*0.60);
+    c2.stroke();
+  }
+  /* the rim */
+  c2.strokeStyle=live?(col+'.5)'):'rgba(150,178,198,.30)';
+  c2.lineWidth=1.4;
+  c2.beginPath();c2.ellipse(x,y,rx*0.66,ry*0.64,0,0,Math.PI*2);c2.stroke();
+  c2.strokeStyle='rgba(214,236,250,.20)';c2.lineWidth=1;
+  c2.beginPath();c2.ellipse(x,y,rx,ry,0,0,Math.PI*2);c2.stroke();
+  c2.restore();
+}
 function paint(s){
   const c=counts(s.now);
   const K1='rgba(150,180,200,.52)', K2='rgba(214,234,247,.90)', K3='rgba(138,166,186,.42)';
@@ -562,6 +628,26 @@ function paint(s){
   if(!pend&&s.phase==='hold'&&s.last&&s.last.kind==='ask'){
     pend={tool:s.last.tool,args:{to:s.last.target},expires_in_s:Math.max(0,120-s.since),request_id:'waiting'};
   }
+  // the classifier's read of the call in front of it
+  const read=(pend&&((pend.advisory||{}).learned||null))||null;
+  try{
+    const tier=(read&&read.tier)||'';
+    drawClassifier(ctx,1400,700,64,42,{live:!!pend,tier:tier,t:s.now});
+    txt('THE CLASSIFIER',1400,646,{size:8,track:3,color:K1,align:'center'});
+    if(read&&tier){
+      const cat=String(read.category||'').toUpperCase();
+      txt(cat?cut(cat,24):'NO LABEL',1400,768,{size:9,track:2,align:'center',
+          color:tier==='high'?'rgba(255,162,60,.9)':'rgba(214,234,247,.85)'});
+      const ms=(read.ms!==undefined&&read.ms!==null)?(' \u00b7 '+Math.round(read.ms)+' MS'):'';
+      txt(tier.toUpperCase()+ms,1400,784,{size:7,track:2.4,align:'center',
+          color:tier==='high'?'rgba(255,162,60,.7)':'rgba(169,203,226,.5)'});
+    }else if(pend){
+      txt('NO READ YET',1400,768,{size:8,track:2.4,color:'rgba(169,203,226,.45)',align:'center'});
+    }else{
+      txt('IDLE',1400,768,{size:8,track:2.4,color:'rgba(169,203,226,.35)',align:'center'});
+    }
+  }catch(err){ /* the console must never break over the classifier */ }
+
   const revoked=(EV.state==='revoked');
   if(REVARM&&s.now>REVARM)REVARM=0;
   ctx.strokeStyle=REVARM?'#ffa23c':'rgba(169,203,226,.26)';ctx.lineWidth=1;

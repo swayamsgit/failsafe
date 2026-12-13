@@ -48,6 +48,10 @@ class DemoSession(object):
         self._thread = None
         self.brief = BRIEF
         self._briefing = False
+        # what the learned classifier said about a call, kept per call so the
+        # console can show the read without asking the model again
+        self.reads = {}
+        self._reading = set()
         # open with a few turns already recorded and a call waiting, so a
         # visitor lands on a held call instead of an empty console
         for _ in range(4):
@@ -77,10 +81,60 @@ class DemoSession(object):
         self.turn += 1
         entry = self._append(tool, args, kind, rule)
         if kind == "ask":
+            advisory = {"brief": {"text": self.brief}}
+            read = self.reads.get(self._call_key(tool, args))
+            if read:
+                advisory["learned"] = read
             self.pending = {"request_id": "demo-%d" % self.seq, "tool": tool, "args": args,
-                            "expires_in_s": 120, "rule": rule,
-                            "advisory": {"brief": {"text": self.brief}}}
+                            "expires_in_s": 120, "rule": rule, "advisory": advisory}
             self._brief_in_background(tool, args)
+            self._read_in_background(tool, args, self.pending["request_id"])
+
+    @staticmethod
+    def _call_key(tool, args):
+        return tool + " " + json.dumps(args or {}, sort_keys=True)
+
+    def _note_read(self, request_id, verdict):
+        """Attach the classifier's read to the call it belongs to."""
+        with self.lock:
+            if self.pending and self.pending.get("request_id") == request_id:
+                adv = dict(self.pending.get("advisory") or {})
+                adv["learned"] = verdict
+                self.pending["advisory"] = adv
+
+    def _read_in_background(self, tool, args, request_id):
+        """The classifier's read of this call, fetched once per call shape.
+
+        One model call for each distinct call the demo makes, never one per
+        visitor, and the console shows nothing rather than a guess if the
+        model is unavailable.
+        """
+        key = self._call_key(tool, args)
+        if key in self.reads or key in self._reading:
+            return
+        self._reading.add(key)
+
+        def work():
+            try:
+                import sys
+                from .learned import LearnedRisk
+                risk = LearnedRisk(timeout=20.0)
+                if not risk.available():
+                    print("demo read: %s" % risk.why_unavailable(), file=sys.stderr, flush=True)
+                    return
+                verdict = risk.classify(tool, args, {"note": DEMO_NOTE})
+                if verdict.get("tier") in ("low", "elevated", "high"):
+                    self.reads[key] = verdict
+                    self._note_read(request_id, verdict)
+                else:
+                    print("demo read: %s" % (verdict.get("why") or "no verdict"), file=sys.stderr, flush=True)
+            except Exception as exc:
+                import sys
+                print("demo read: %s: %s" % (type(exc).__name__, exc), file=sys.stderr, flush=True)
+            finally:
+                self._reading.discard(key)
+
+        threading.Thread(target=work, daemon=True).start()
 
     def _brief_in_background(self, tool, args):
         """The card carries the briefing Prune wrote, not the rule text.
@@ -112,7 +166,9 @@ class DemoSession(object):
                         # nobody reads it as a real send
                         self.brief = r["text"].rstrip() + " " + DEMO_NOTE
                         if self.pending:
-                            self.pending["advisory"] = {"brief": {"text": self.brief}}
+                            adv = dict(self.pending.get("advisory") or {})
+                            adv["brief"] = {"text": self.brief}
+                            self.pending["advisory"] = adv
             except Exception as exc:
                 import sys
                 print("demo brief: %s: %s" % (type(exc).__name__, exc), file=sys.stderr, flush=True)
