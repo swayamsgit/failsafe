@@ -28,6 +28,16 @@ SYSTEM = (
 )
 
 
+# A zero balance on the provider side should not take the console down. These
+# are free OpenRouter models; the first that answers is the one the receipt
+# will name. Verified against openrouter.ai/api/v1/models on 13 Dec 2026.
+FREE_FALLBACKS = (
+    "google/gemma-4-31b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "liquid/lfm-3-1.7b:free",
+)
+
+
 class Triage:
     def __init__(self, api_key=None, model=None, base=None, timeout=25.0):
         self.api_key = api_key or os.environ.get("PRUNE_API_KEY")
@@ -43,8 +53,19 @@ class Triage:
         return "" if self.api_key else "no PRUNE_API_KEY"
 
     def explain(self, tool, args, decision, advisory=None, signals=None):
+        """Brief the operator. Tries the configured model, then the free list."""
         if not self.available():
             return {"ok": False, "why": self.why_unavailable()}
+        tried = []
+        for model in (self.model,) + tuple(m for m in FREE_FALLBACKS if m != self.model):
+            out = self._explain_with(model, tool, args, decision, advisory, signals)
+            if out.get("ok"):
+                out["tried"] = tried
+                return out
+            tried.append({"model": model, "why": out.get("why", "")[:160]})
+        return {"ok": False, "why": "every model was refused", "tried": tried}
+
+    def _explain_with(self, model, tool, args, decision, advisory, signals):
         payload = {
             "tool": tool,
             "arguments": {k: str(v)[:200] for k, v in (args or {}).items()},
@@ -57,7 +78,7 @@ class Triage:
                          if k in ("learned", "graph", "verdict", "reason")},
         }
         body = {
-            "model": self.model,
+            "model": model,
             "temperature": 0,
             "max_tokens": 160,
             "messages": [
@@ -95,7 +116,7 @@ class Triage:
             "ok": True,
             "text": text[:600],
             "ms": ms,
-            "model": reply.get("model") or self.model,
+            "model": reply.get("model") or model,
             "receipt": meta.get("receipt_signature"),
             "optimizations": meta.get("optimizations"),
             "cost_usd": meta.get("cost_usd") or meta.get("cost"),
