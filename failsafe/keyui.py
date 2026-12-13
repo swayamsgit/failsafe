@@ -587,7 +587,7 @@ class KeyServer:
             def _gate(self):
                 # the story is public, the console is not: a scanner and a visitor
                 # can both read the landing page, and neither can touch the monitor
-                if self.path.split("?")[0] in ("/", "/health"):
+                if self.path.split("?")[0] in ("/", "/health", "/favicon.ico"):
                     return False
                 if self._authorized():
                     return False
@@ -635,6 +635,31 @@ class KeyServer:
                     return self._send(json.dumps(outer.state()))
                 if path == "/health":
                     return self._send(json.dumps({"ok": True}))
+                if path == "/favicon.ico":
+                    # a browser asks for this before anyone reads a word; answering
+                    # with a 401 puts a password box on the story, so it is public
+                    icon = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "favicon.png")
+                    if os.path.exists(icon):
+                        with open(icon, "rb") as fh:
+                            return self._send(fh.read(), "image/png")
+                    self.send_response(204)
+                    self.send_header("content-length", "0")
+                    self.end_headers()
+                    return
+                if path.startswith("/site/"):
+                    # the page's own art and fonts, and nothing else: no directory
+                    # listing, no traversal, no file outside the site directory
+                    rel = path[len("/site/"):]
+                    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
+                    full = os.path.realpath(os.path.join(root, rel))
+                    if full.startswith(os.path.realpath(root) + os.sep) and os.path.isfile(full):
+                        ext = os.path.splitext(full)[1].lower()
+                        kind = {".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml",
+                                ".woff2": "font/woff2", ".css": "text/css", ".ico": "image/x-icon"}.get(ext)
+                        if kind:
+                            with open(full, "rb") as fh:
+                                return self._send(fh.read(), kind)
+                    return self._send(json.dumps({"error": "not found"}), code=404)
                 return self._send(json.dumps({"error": "not found"}), code=404)
               except Exception as exc:
                 import traceback

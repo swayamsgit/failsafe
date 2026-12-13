@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FAILSAFE — a boundary at the action, not a request</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="hero.png" fetchpriority="high">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060A'/%3E%3Cpath d='M9 8h15v4H14v5h9v4h-9v7h-5z' fill='%2358E7FF'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--mint:#05060A;--ink:#D7F2FA;--ink2:#9FC6D2;--line:rgba(150,225,255,.16);--line2:rgba(150,225,255,.30);--acc:#58E7FF;--mono:'IBM Plex Mono',ui-monospace,monospace}
@@ -37,7 +37,7 @@ section.band .grid-bg{position:absolute;inset:0;background-image:linear-gradient
 .stage img{width:100%;height:100%;display:block;animation:breathe 9s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.006)}}
 .shards{position:absolute;inset:0;z-index:2;pointer-events:none}
-.shard{position:absolute;background-image:url(v3/img/figure.png);background-repeat:no-repeat;opacity:0}
+.shard{position:absolute;background-image:url(/site/v3/img/figure.png);background-repeat:no-repeat;opacity:0}
 .chrome{position:absolute;inset:0;z-index:4;pointer-events:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .blk{position:absolute;left:0;top:0;width:186px;height:98px;background:var(--mint);border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
 .blk b{font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:.06em}
@@ -165,8 +165,8 @@ h2{font-family:'Silkscreen',monospace!important;font-weight:700;letter-spacing:.
     radial-gradient(58% 52% at 52% 46%,rgba(6,17,14,.62),rgba(6,17,14,.18) 62%,transparent 78%),
     linear-gradient(100deg,#8DF9FF 0%,#B9FF52 22%,#FFC63F 42%,#FF7A18 62%,#FF2D2D 80%,#8DF9FF 100%);
   background-size:100% 100%,180% 100%;background-position:0 0,0% 50%;
-  -webkit-mask-image:url(v3/img/figure.png),repeating-radial-gradient(circle at 50% 50%,#000 0 2.1px,transparent 2.2px 6px);
-  mask-image:url(v3/img/figure.png),repeating-radial-gradient(circle at 50% 50%,#000 0 2.1px,transparent 2.2px 6px);
+  -webkit-mask-image:url(/site/v3/img/figure.png),repeating-radial-gradient(circle at 50% 50%,#000 0 2.1px,transparent 2.2px 6px);
+  mask-image:url(/site/v3/img/figure.png),repeating-radial-gradient(circle at 50% 50%,#000 0 2.1px,transparent 2.2px 6px);
   -webkit-mask-size:contain,6px 6px;mask-size:contain,6px 6px;
   -webkit-mask-repeat:no-repeat,repeat;mask-repeat:no-repeat,repeat;
   -webkit-mask-position:center bottom,0 0;mask-position:center bottom,0 0;
