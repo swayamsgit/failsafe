@@ -588,7 +588,7 @@ class KeyServer:
                 # the story is public, the console is not: a scanner and a visitor
                 # can both read the landing page, and neither can touch the monitor
                 path_only = self.path.split("?")[0]
-                if path_only in ("/", "/health", "/favicon.ico") or path_only.startswith("/site/"):
+                if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4") or path_only.startswith("/site/"):
                     return False
                 if self._authorized():
                     return False
@@ -647,6 +647,12 @@ class KeyServer:
                     self.send_header("content-length", "0")
                     self.end_headers()
                     return
+                if path == "/demo.mp4":
+                    demo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "failsafe-demo.mp4")
+                    if os.path.exists(demo):
+                        with open(demo, "rb") as fh:
+                            return self._send(fh.read(), "video/mp4")
+                    return self._send(json.dumps({"error": "not found"}), code=404)
                 if path.startswith("/site/"):
                     # the page's own art and fonts, and nothing else: no directory
                     # listing, no traversal, no file outside the site directory
@@ -656,7 +662,8 @@ class KeyServer:
                     if full.startswith(os.path.realpath(root) + os.sep) and os.path.isfile(full):
                         ext = os.path.splitext(full)[1].lower()
                         kind = {".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml",
-                                ".woff2": "font/woff2", ".css": "text/css", ".ico": "image/x-icon"}.get(ext)
+                                ".woff2": "font/woff2", ".css": "text/css", ".ico": "image/x-icon",
+                                ".mp4": "video/mp4", ".webm": "video/webm"}.get(ext)
                         if kind:
                             with open(full, "rb") as fh:
                                 return self._send(fh.read(), kind)
