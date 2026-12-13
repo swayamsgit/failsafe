@@ -35,7 +35,7 @@ h2{font-size:clamp(22px,3vw,38px);margin:10px 0 14px;max-width:22ch}
 .lede{font-size:14px;max-width:62ch;opacity:.85}
 .num,.fig{font-family:var(--disp);font-variant-numeric:tabular-nums}
 section.band{border-top:1px solid var(--ink);padding:46px 0 52px;position:relative}
-section.band:before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:64px 100%;opacity:.5;pointer-events:none}
+section.band:before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:64px 100%;opacity:.35;pointer-events:none}
 section.band>.wrap{position:relative;z-index:1}
 .top{border-top:0;padding:26px 0 22px;display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
 .top .meta{font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.6;display:flex;gap:18px;flex-wrap:wrap}
@@ -43,7 +43,7 @@ section.band>.wrap{position:relative;z-index:1}
 
 /* the two columns: the call and its decision on the left, the chain on the right */
 .cols{display:grid;grid-template-columns:1.05fr .95fr;gap:0;border:1px solid var(--ink);margin-top:22px}
-.col{padding:22px 24px 24px;background:var(--mint)}
+.col{padding:22px 24px 24px;background:var(--mint);display:flex;flex-direction:column;min-width:0}
 .col+.col{border-left:1px solid var(--ink)}
 .col .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px 14px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:2px}
 .col .hd .eyebrow{opacity:.7}
@@ -70,7 +70,7 @@ section.band>.wrap{position:relative;z-index:1}
 .none{font-size:12px;opacity:.6;padding:16px 0 6px}
 
 /* the chain */
-#ledger{list-style:none;max-height:396px;overflow:auto;margin-top:10px}
+#ledger{list-style:none;max-height:396px;overflow:auto;margin-top:10px;padding-right:10px;scrollbar-width:thin;flex:1;min-height:0}
 #ledger li{display:grid;grid-template-columns:26px 1fr auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11.5px}
 #ledger .sq{font-family:var(--disp);font-size:11px;opacity:.5;font-variant-numeric:tabular-nums}
 #ledger .tl{letter-spacing:.02em}
@@ -95,7 +95,7 @@ footer a:hover{opacity:1;color:var(--acc)}
   .wrap{padding:0 18px}
   .cols{grid-template-columns:1fr}
   .col+.col{border-left:0;border-top:1px solid var(--ink)}
-  #ledger{max-height:none}
+  #ledger{max-height:none;flex:none;padding-right:0}
   .states{grid-template-columns:1fr}
   .state{border-right:0;border-bottom:1px solid var(--ink)}
   .state:last-child{border-bottom:0}
