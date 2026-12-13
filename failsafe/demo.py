@@ -95,13 +95,17 @@ class DemoSession(object):
 
         def work():
             try:
+                import sys
                 from .triage import Triage
-                t = Triage()
+                t = Triage(timeout=15.0)
                 if not t.available():
+                    print("demo brief: no PRUNE_API_KEY on this deployment", file=sys.stderr, flush=True)
                     return
                 r = t.explain(tool, args, "ask",
                               advisory={"reason": "the demo run holds this call"},
                               signals={"consent": False, "pii": True})
+                if not r.get("ok"):
+                    print("demo brief: %s" % (r.get("why") or "no answer"), file=sys.stderr, flush=True)
                 if r.get("ok") and r.get("text"):
                     with self.lock:
                         # the briefing is Prune's, verbatim, with one line of ours so
@@ -109,7 +113,9 @@ class DemoSession(object):
                         self.brief = r["text"].rstrip() + " " + DEMO_NOTE
                         if self.pending:
                             self.pending["advisory"] = {"brief": {"text": self.brief}}
-            except Exception:
+            except Exception as exc:
+                import sys
+                print("demo brief: %s: %s" % (type(exc).__name__, exc), file=sys.stderr, flush=True)
                 return
 
         threading.Thread(target=work, daemon=True).start()
