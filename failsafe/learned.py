@@ -38,7 +38,7 @@ class LearnedRisk:
     def __init__(self, api_key=None, model=None, base=None, timeout=20.0, ttl=900):
         self.api_key = api_key or os.environ.get("ADAPTION_API_KEY")
         self.model = model or os.environ.get("ADAPTION_MODEL")
-        self.base = (base or os.environ.get("ADAPTION_BASE") or "https://api.adaptionlabs.ai").rstrip("/")
+        self.base = (base or os.environ.get("ADAPTION_BASE") or "https://api.prod.adaptionlabs.ai").rstrip("/")
         self.timeout = timeout
         self.ttl = ttl
         self.cache = {}
@@ -81,6 +81,10 @@ class LearnedRisk:
         for item in reply.get("output") or []:
             if not isinstance(item, dict):
                 continue
+            # a reasoning model narrates its thinking in an item of its own; the
+            # answer is the message, and only the message is parsed
+            if item.get("type") not in (None, "message"):
+                continue
             for part in item.get("content") or []:
                 if isinstance(part, dict) and isinstance(part.get("text"), str):
                     chunks.append(part["text"])
@@ -115,6 +119,11 @@ class LearnedRisk:
             "calls_this_session": (context or {}).get("session_calls"),
             "denials_this_session": (context or {}).get("denials"),
         }
+        note = (context or {}).get("note")
+        if note:
+            # a plain sentence about what this session has already done, so a
+            # visitor to the playground can put a call in context
+            facts["session_note"] = str(note)[:600]
         return json.dumps(facts, sort_keys=True)
 
     # -- the verdict ----------------------------------------------------
@@ -136,7 +145,7 @@ class LearnedRisk:
                 "model": self.model,
                 "instructions": SYSTEM,
                 "input": key,
-                "max_output_tokens": 160,
+                "max_output_tokens": 700,
                 "temperature": 0,
             })
         except (urllib.error.URLError, urllib.error.HTTPError, OSError, ValueError) as exc:
