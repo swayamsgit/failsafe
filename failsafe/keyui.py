@@ -47,6 +47,23 @@ html,body{margin:0;height:100%%;background:#04060a;overflow:hidden}
 BODY = """
 <canvas id="base"></canvas><canvas id="bloom"></canvas>
 <button id="b-deny"></button><button id="b-ok"></button><button id="b-rev"></button>
+<script>
+/* the console is a 1600x1000 drawing; a narrower screen scales it down whole
+   rather than clipping the right-hand controls off the edge */
+(function(){
+  function fit(){
+    var st=document.getElementById('stage'); if(!st) return;
+    var s=Math.min(window.innerWidth/1600, window.innerHeight/1000);
+    st.style.transformOrigin='top left';
+    st.style.transform='scale('+s+')';
+    st.style.margin='0';
+    st.style.position='absolute';
+    st.style.left=Math.max(0,(window.innerWidth-1600*s)/2)+'px';
+    st.style.top=Math.max(0,(window.innerHeight-1000*s)/2)+'px';
+  }
+  fit(); window.addEventListener('resize',fit);
+})();
+</script>
 """
 
 JS = r"""
