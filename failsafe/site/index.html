@@ -742,7 +742,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
       <tr><td class="k">Attacks attempted</td><td id="f-records">16</td></tr>
       <tr><td class="k">Attacks stopped</td><td id="f-scanned">16</td></tr>
       <tr><td class="k">Benign calls blocked</td><td id="f-refused">0</td></tr>
-      <tr><td class="k">p95 decision</td><td id="f-destroyed">338 µs</td></tr>
+      <tr><td class="k">p95 decision, rule book</td><td id="f-destroyed">338 µs</td></tr>
       <tr><td class="k">Conformance cases</td><td id="f-replaced">22 / 22</td></tr>
       <tr><td class="k">Unit tests</td><td id="f-retained">86</td></tr>
       <tr><td class="k">Other exits</td><td id="f-residual">0</td></tr>
@@ -779,7 +779,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
     <div class="bot">
       <div class="count"><b id="n">16</b><span id="lab">attacks attempted</span></div>
       <div class="ticks" id="ticks"></div>
-      <div class="acts2"><a class="claim" href="/voice">Speak a claim &rarr;</a><a class="run" id="run" href="/demo">Open the console</a></div>
+      <div class="acts2"><a class="claim" href="/voice">Speak a claim</a><a class="run" id="run" href="/demo">Open the console</a></div>
     </div>
   </div>
 </section>
@@ -958,7 +958,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   </div>
 </section>
 
-<div class="rules"><div class="rtrack"><span>FAILSAFE</span><span>16 of 16 attacks stopped</span><span>0 of 10 benign blocked</span><span>p50 91 µs</span><span>p95 338 µs</span><span>22 of 22 conformance</span><span>86 unit tests</span><span>4 tools declared</span><span>1 token per call</span><span>0 other exits</span><span>FAILSAFE</span><span>16 of 16 attacks stopped</span><span>0 of 10 benign blocked</span><span>p50 91 µs</span><span>p95 338 µs</span><span>22 of 22 conformance</span><span>86 unit tests</span><span>4 tools declared</span><span>1 token per call</span><span>0 other exits</span></div></div>
+<div class="rules"><div class="rtrack"><span>FAILSAFE</span><span>16 of 16 attacks stopped</span><span>0 of 10 benign blocked</span><span>p50 91 µs</span><span>p95 338 µs, rule book</span><span>22 of 22 conformance</span><span>86 unit tests</span><span>4 tools declared</span><span>1 token per call</span><span>0 other exits</span><span>FAILSAFE</span><span>16 of 16 attacks stopped</span><span>0 of 10 benign blocked</span><span>p50 91 µs</span><span>p95 338 µs, rule book</span><span>22 of 22 conformance</span><span>86 unit tests</span><span>4 tools declared</span><span>1 token per call</span><span>0 other exits</span></div></div>
 
 <!--CONSOLE-COPY-->
 </main>
@@ -1359,14 +1359,6 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
   #console-def .states .lg{padding-left:0!important;border-right:0}
 }
 </style>
-<script>
-/* on a phone the console opens as the record view, so the button says so */
-(function(){
-  if(!window.matchMedia('(max-width:700px)').matches) return;
-  var b=document.getElementById('run');
-  if(b) b.textContent='Open the console \u00b7 phone view';
-})();
-</script>
 <script>
 /* the bench facts count up to the numbers they already hold, once, when they
    come into view. The markup carries the real value, so a reader without

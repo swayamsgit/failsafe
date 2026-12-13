@@ -222,11 +222,22 @@ JS = """
     countEl.textContent=String(n);
     document.getElementById('c-count-label').textContent=(st.ledger&&st.ledger.ok===false?'entries, chain broken':'entries, chain valid');
   }
+  function balance(){
+    // the chain takes the height the call panel needs, so the two panels end
+    // together instead of one of them stopping short of the other
+    var left=document.querySelector('.col'), list=document.getElementById('ledger');
+    if(!left||!list) return;
+    if(window.matchMedia('(max-width:900px)').matches){ list.style.maxHeight=''; return; }
+    var head=list.parentNode.querySelector('.hd');
+    var room=left.offsetHeight-(head?head.offsetHeight:0)-34;
+    list.style.maxHeight=(room>200?room:200)+'px';
+  }
   function read(){
     return fetch('/api/demo/state',{cache:'no-store'}).then(function(r){return r.json();})
-      .then(function(st){renderCall(st);renderLedger(st);return st;})
+      .then(function(st){renderCall(st);renderLedger(st);balance();return st;})
       .catch(function(){});
   }
+  window.addEventListener('resize',balance);
   function act(verb){
     if(!pending||posting) return;
     posting=true;sign.disabled=true;refuse.disabled=true;
