@@ -251,6 +251,9 @@ button,.run{background:#58E7FF!important;color:#04121A!important;border:0!import
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.42),0 14px 30px -16px rgba(88,231,255,.9);
   transition:background .18s,box-shadow .2s,transform .12s}
 .bot .run:hover{background:#8AF2FF!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 16px 36px -14px rgba(88,231,255,1)}
+.bot .acts2{display:flex;align-items:center;gap:20px}
+.bot .claim{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.66;text-decoration:none;white-space:nowrap;border-bottom:1px solid transparent;padding-bottom:2px}
+.bot .claim:hover{opacity:1;border-bottom-color:var(--acc)}
 .bot .run:active{transform:translateY(1px)}
 .bot .run[disabled]{cursor:progress;background:#2FA9BF!important;color:#02161C!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .stage img,.stage .lit,.litband{display:none!important}
@@ -520,6 +523,8 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   .bot .count b{font-size:26px}
   .bot .count span{font-size:9px;letter-spacing:.12em;white-space:nowrap}
   .bot .ticks{display:none!important}
+  .bot .acts2{flex-direction:column;align-items:stretch;gap:8px}
+  .bot .claim{text-align:center;padding:6px 0}
   .bot .run{width:100%;text-align:center;padding:14px 10px;white-space:nowrap;font-size:11.5px}
   .side{padding:0 16px}
   .term{left:0;right:0}
@@ -774,7 +779,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
     <div class="bot">
       <div class="count"><b id="n">16</b><span id="lab">attacks attempted</span></div>
       <div class="ticks" id="ticks"></div>
-      <a class="run" id="run" href="/demo">Open the console</a>
+      <div class="acts2"><a class="claim" href="/voice">Speak a claim &rarr;</a><a class="run" id="run" href="/demo">Open the console</a></div>
     </div>
   </div>
 </section>
