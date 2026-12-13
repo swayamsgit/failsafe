@@ -287,7 +287,22 @@ def turn(body, client, manifest, ledger_path):
         try:
             update, llm_ms, usage = _extract(state, heard["transcript"])
         except RuntimeError as exc:
-            return {"ok": False, "error": str(exc), "stage": "language model",
+            text = str(exc)
+            if "429" in text or "quota" in text.lower() or "rate_limit" in text.lower():
+                # the free tier's daily token budget is spent. The server answers with the
+                # recorded run rather than an error, so a visitor still sees the whole flow
+                # and the page has nothing to decide for itself.
+                index = min(max(len(state.turns), 1), len(RECORDED)) - 1
+                out = dict(RECORDED[index])
+                out.update({
+                    "ok": True, "recorded": True, "session": session_id,
+                    "recorded_note": "recorded run: the live model is out of the free tier's "
+                                     "daily token budget until midnight IST",
+                    "live_error": text[:300],
+                    "heard_live": heard["transcript"],
+                })
+                return out
+            return {"ok": False, "error": text, "stage": "language model",
                     "session": session_id, "transcript": heard["transcript"]}
 
         claim = update.get("claim") or {}
@@ -410,17 +425,20 @@ audio{width:100%;margin-top:10px;filter:invert(.92) hue-rotate(160deg)}
 a{color:var(--cyan)}
 </style></head><body>
 <h1>FAILSAFE · <b>VOICE CLAIM INTAKE</b></h1>
-<p class="lede">A policyholder at the roadside says what happened, in Hindi, English, Odia or a mix.
-Prisma hears it, Evon fills one claim record, the claim is read back in their own language and takes
-a spoken correction, and the finished record is written through the monitor, which decides it and
-signs the decision into the same hash chain the console reads.</p>
+<p class="lede">Start with the recorded run: press a sample below and the whole flow plays from a
+run that already happened, no microphone and no model needed. The microphone is the live path, and
+today the free tier's daily token budget is spent, so it is the optional one.</p>
+<p class="lede" style="font-size:12.5px">What the flow is: a policyholder at the roadside says what
+happened, in Hindi, English, Odia or a mix. Prisma hears it, Evon fills one claim record, the claim is
+read back in their own language and takes a spoken correction, and the finished record is written
+through the monitor, which decides it and signs the decision into the same hash chain the console
+reads.</p>
 
 <div class="tabs">
   <a href="/voice" class="on">claim intake</a>
   <a href="/voice/command">voice command</a>
 </div>
 
-<button class="mic" id="mic"><span class="dot"></span><span id="mictxt">HOLD TO SPEAK</span></button>
 <div class="row">
   <button id="s-1">sample · the accident</button>
   <button id="s-2">sample · the policy number</button>
@@ -428,6 +446,7 @@ signs the decision into the same hash chain the console reads.</p>
   <button id="s-4">sample · that is right</button>
   <button id="s-reset">start over</button>
 </div>
+<button class="mic" id="mic" style="margin-top:14px"><span class="dot"></span><span id="mictxt">HOLD TO SPEAK · live, currently limited</span></button>
 
 <div id="banner" class="hide" style="border:1px solid var(--amber);color:var(--amber);padding:9px 12px;margin:0 0 16px;font-size:11px;letter-spacing:1.2px"></div>
 <section id="s-say" class="hide"><div class="k">THE AGENT SAYS</div>
@@ -522,7 +541,7 @@ async function send(payload){
     }
     else fail(b);
   } catch (e) { fail({error: 'the page could not reach the server: ' + e}); }
-  finally { busy = false; mic.disabled = false; mictxt.textContent = 'HOLD TO SPEAK'; }
+  finally { busy = false; mic.disabled = false; mictxt.textContent = 'HOLD TO SPEAK · live, currently limited'; }
 }
 
 function encodeWav(samples, rate){
@@ -586,7 +605,7 @@ function stop(){
   if (ctx) ctx.close();
   ctx = null; node = null; stream = null; chunks = [];
   const pcm = resample(all, rate, 16000);
-  if (pcm.length < 4000){ mictxt.textContent = 'HOLD TO SPEAK'; return; }
+  if (pcm.length < 4000){ mictxt.textContent = 'HOLD TO SPEAK · live, currently limited'; return; }
   send({audio_b64: toBase64(encodeWav(pcm, 16000))});
 }
 
