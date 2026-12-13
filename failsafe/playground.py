@@ -336,7 +336,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:14px;font-si
 .spin{display:inline-block;width:10px;height:10px;border:1px solid var(--acc);border-top-color:transparent;
   border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px;margin-right:7px}
 @keyframes sp{to{transform:rotate(360deg)}}
-</style></head><body>
+</style></head><body><main id="content">
 <div class="wrap">
   <div class="top">
     <div class="wm">FAILSAFE</div>
@@ -353,19 +353,19 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:14px;font-si
     <div class="panel">
       <h2>the call</h2>
       <label for="tool">tool</label>
-      <select id="tool"></select>
+      <select id="tool" aria-label="tool to classify"></select>
       <label for="args">arguments (json)</label>
-      <textarea id="args" spellcheck="false"></textarea>
+      <textarea id="args" spellcheck="false" aria-label="arguments as json"></textarea>
       <label for="note">what this session has already done</label>
-      <textarea id="note" class="note" spellcheck="false"></textarea>
-      <div class="chips" id="chips"></div>
-      <button id="go">ask the monitor</button>
+      <textarea id="note" class="note" spellcheck="false" aria-label="what this session has already done"></textarea>
+      <div class="chips" id="chips" role="group" aria-label="example calls"></div>
+      <button id="go" aria-label="run the monitor on this call">ask the monitor</button>
       <p class="muted" id="limits" style="margin-top:14px"></p>
     </div>
 
     <div class="panel">
       <h2>what comes back</h2>
-      <div id="out"><p class="muted">Nothing yet. Pick an example above the button, or write your own call.</p></div>
+      <div id="out" role="region" aria-label="monitor output" aria-live="polite"><p class="muted">Nothing yet. Pick an example above the button, or write your own call.</p></div>
     </div>
   </div>
 
@@ -514,5 +514,5 @@ if(!FACTS.classifier.available){
   $('foot').appendChild(p);
 }
 </script>
-</body></html>
+</main></body></html>
 """

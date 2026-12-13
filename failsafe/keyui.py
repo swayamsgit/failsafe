@@ -832,7 +832,7 @@ if(window.matchMedia('(max-width:700px)').matches&&!/canvas=1/.test(location.sea
 }
 </script>
 <style>__CSS__</style></head>
-<body><div id="stage">__BODY__</div>
+<body><main id="stage">__BODY__</main>
 <script>__EV__</script>
 <script>__JS__</script>
 <script>__JS2__</script>
