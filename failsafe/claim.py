@@ -254,8 +254,7 @@ def turn(body, client, manifest, ledger_path):
         index = max(0, min(index, len(RECORDED) - 1))
         out = dict(RECORDED[index])
         out.update({"ok": True, "recorded": True, "session": "recorded",
-                    "recorded_note": "a stored run from this build; the live path needs the free "
-                                     "tier's daily token budget"})
+                    "recorded_note": "a stored run from this build: the same turns, replayed"})
         return out
 
     sample = (body or {}).get("sample")
@@ -454,8 +453,7 @@ spoken correction, and the finished record is written through the monitor, which
 the decision into the same hash chain the console reads.</p>
 <p class="lede" style="font-size:12.5px">Press a sample to walk the whole thing in ten seconds. Those
 clips are real turns from this build, replayed with their own claim, read-back, decision and ledger
-entry, so you do not need a microphone to see it. The microphone below is the live path; the free
-tier's daily model budget is spent until midnight, so it is the optional one today.</p>
+entry, so you can see it without a microphone. The microphone below runs the same flow live.</p>
 
 <div class="tabs">
   <a href="/voice" class="on">claim intake</a>
@@ -469,7 +467,7 @@ tier's daily model budget is spent until midnight, so it is the optional one tod
   <button id="s-4">sample · that is right</button>
   <button id="s-reset">start over</button>
 </div>
-<button class="mic" id="mic" style="margin-top:14px"><span class="dot"></span><span><span class="lbl" id="mictxt">HOLD TO SPEAK</span><span class="sub">live path · currently limited on the free tier</span></span></button>
+<button class="mic" id="mic" style="margin-top:14px"><span class="dot"></span><span><span class="lbl" id="mictxt">HOLD TO SPEAK</span><span class="sub">live · press and hold, then speak</span></span></button>
 
 <div id="banner" class="hide"></div>
 <section id="s-say" class="hide"><div class="k">THE AGENT SAYS</div>
