@@ -278,6 +278,10 @@ def turn(body, client, manifest, ledger_path):
             if name in claim:
                 state.claim[name] = claim[name]
         normalise(state.claim)
+        if update.get("injury_first") and state.claim.get("injury") != "yes":
+            # an injury the model flagged must survive in the record even if it left
+            # the field empty, because the write is held back on that field
+            state.claim["injury"] = "yes"
         if state.claim.get("injury") == "yes":
             state.injury_announced = True
         state.read_back = bool(update.get("complete"))
