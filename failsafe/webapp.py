@@ -71,11 +71,15 @@ def main():
     os.makedirs(run_dir, exist_ok=True)
     pages = PageServer().start()
     stack = Stack(os.path.join(run_dir, "run"), patch=PATCH).start()
+    # the attack loop is a demonstration of denials, so it collects them in a
+    # session of its own: its own monitor, its own ledger, and no way to freeze
+    # the session a person is using. Voice and the console share `stack`.
+    attacks = Stack(os.path.join(run_dir, "attacks"), patch=PATCH).start()
     server = KeyServer(stack.monitor_sock, stack.ledger_path, stack.manifest_path,
                        stack.keys["operator"]["key"], host="0.0.0.0", port=port,
                        auth=auth).start()
     stop = threading.Event()
-    threading.Thread(target=drive, args=(stack, pages, stop), daemon=True).start()
+    threading.Thread(target=drive, args=(attacks, pages, stop), daemon=True).start()
     print("console    0.0.0.0:%d  auth %s" % (port, "on" if auth else "OFF"), flush=True)
     for line in stack.banner:
         print("           %s" % line, flush=True)
@@ -86,5 +90,6 @@ def main():
         stop.set()
         server.stop()
         stack.stop()
+        attacks.stop()
         pages.stop()
     return 0
