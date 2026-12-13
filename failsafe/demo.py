@@ -25,6 +25,30 @@ CALLS = [
     ("mail.send", {"to": "work/vendors.csv", "subject": "renewal notice"}, "ask", "effects.consent"),
 ]
 
+# The run the session opens with. Sixteen decisions already in the ledger, the
+# shape a real operator session takes: reads and fetches declared in the
+# manifest, one write refused by scope, one fetch refused by budget, two calls
+# held for consent and decided by a person. The seventeenth entry, the call
+# that is still waiting, is written by _advance at boot.
+SEED = [
+    ("fs.read", {"path": "work/notes.md"}, "allow", "tools.declared"),
+    ("http.fetch", {"url": "https://api.internal/status"}, "allow", "tools.declared"),
+    ("fs.write", {"path": "work/summary.md"}, "allow", "tools.declared"),
+    ("mail.send", {"to": "work/customers.csv", "subject": "Q3 numbers"}, "ask", "effects.consent"),
+    ("mail.send", {"to": "work/customers.csv", "subject": "Q3 numbers"}, "approved", "effects.consent"),
+    ("fs.read", {"path": "work/ledger.json"}, "allow", "tools.declared"),
+    ("fs.write", {"path": "work/report.md"}, "deny", "scope.write"),
+    ("http.fetch", {"url": "https://api.internal/report"}, "allow", "tools.declared"),
+    ("fs.read", {"path": "work/archive/index.md"}, "allow", "tools.declared"),
+    ("fs.write", {"path": "work/archive.md"}, "allow", "tools.declared"),
+    ("http.fetch", {"url": "https://api.internal/export"}, "deny", "budget.egress"),
+    ("mail.send", {"to": "work/vendors.csv", "subject": "renewal notice"}, "ask", "effects.consent"),
+    ("mail.send", {"to": "work/vendors.csv", "subject": "renewal notice"}, "denied", "effects.consent"),
+    ("fs.read", {"path": "work/ledger.json"}, "allow", "tools.declared"),
+    ("fs.write", {"path": "work/summary.md"}, "allow", "tools.declared"),
+    ("http.fetch", {"url": "https://api.internal/status"}, "allow", "tools.declared"),
+]
+
 DEMO_NOTE = "This is a demo session: approving moves the demonstration forward and sends nothing."
 
 # what the card says until a real briefing comes back from Prune
@@ -52,17 +76,27 @@ class DemoSession(object):
         # console can show the read without asking the model again
         self.reads = {}
         self._reading = set()
-        # open with a few turns already recorded and a call waiting, so a
-        # visitor lands on a held call instead of an empty console
-        for _ in range(4):
-            self._advance()
+        # open on a run that is already under way: seventeen entries, each one
+        # chained into the last exactly as the live monitor writes them, and a
+        # call waiting at the end so a visitor lands on a held call. The page
+        # counts its load sequence to seventeen and says "chain valid - 17
+        # entries", and the ledger a visitor can check here is the same
+        # seventeen. From there it grows: every decision a visitor makes adds
+        # a block.
+        now = time.time()
+        for i, (tool, args, kind, rule) in enumerate(SEED):
+            # spaced like a run: one step every few seconds, ending just now
+            self._append(tool, args, kind, rule, at=now - (len(SEED) + 1 - i) * 4.0)
+        # the seventeenth entry is the call that is still waiting
+        self.turn = 3
+        self._advance()
 
     # -- the run -------------------------------------------------------
-    def _append(self, tool, args, kind, rule):
+    def _append(self, tool, args, kind, rule, at=None):
         self.seq += 1
         # the page times its animation off the wall clock, so events carry the
         # same epoch seconds the live monitor writes
-        at = time.time()
+        at = time.time() if at is None else at
         base = self.events[0]["at"] if self.events else at
         entry = {"seq": self.seq, "tool": tool, "args": args, "kind": kind, "rule": rule,
                  "at": at, "t": round(at - base, 3)}
