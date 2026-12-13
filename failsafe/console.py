@@ -123,9 +123,9 @@ BODY = """
 <div class="wrap">
   <div class="cols">
     <section class="col" data-n="02" role="region" aria-label="The call waiting">
-      <div class="hd"><div class="eyebrow">02 &middot; the call waiting</div><span id="c-state" class="eyebrow">held</span></div>
-      <div id="call"></div>
-      <div class="acts" id="acts" hidden>
+      <div class="hd"><div class="eyebrow">02 &middot; the call waiting</div><span id="c-state" class="eyebrow">%s</span></div>
+      <div id="call">%s</div>
+      <div class="acts" id="acts"%s>
         <button class="act primary" id="b-sign" type="button" aria-label="Sign the turn and allow this call">Sign the turn</button>
         <button class="act no" id="b-refuse" type="button" aria-label="Refuse this call">Refuse it</button>
       </div>
@@ -257,10 +257,45 @@ JS = """
 """
 
 
+def _row(key, value, mono=True):
+    return ('<div class="row"><span class="k">%s</span><span class="v%s">%s</span></div>'
+            % (html.escape(key), " mono" if mono else "", html.escape(str(value))))
+
+
+def _call_html(pending):
+    """The held call as it first paints: the same markup the script draws, so a
+    visitor without JavaScript still sees the call, the rule and the card."""
+    if not pending:
+        return ('<p class="none">No call is waiting. The agent is between calls; '
+                'the next one appears here on its own.</p>')
+    args = pending.get("args") or {}
+    asked = "  &middot;  ".join("%s %s" % (html.escape(k), html.escape(str(v))) for k, v in args.items()) or "&mdash;"
+    advisory = pending.get("advisory") or {}
+    learned = advisory.get("learned") or {}
+    tier = learned.get("tier") or ""
+    tier_text = ("%s%s" % (tier, (" &middot; " + str(learned.get("category"))) if learned.get("category") else "")) \
+        if tier else "no read returned"
+    out = [_row("tool", pending.get("tool") or "&mdash;"),
+           _row("asked for", asked),
+           _row("rule", pending.get("rule") or "&mdash;"),
+           _row("classifier", tier_text)]
+    if learned.get("rationale"):
+        out.append('<div class="brief"><span class="who">why it is held</span><span>%s</span></div>'
+                   % html.escape(str(learned["rationale"])))
+    brief = (advisory.get("brief") or {})
+    if brief.get("text"):
+        who = "the briefing a person reads" + (" &middot; " + str(brief.get("model")) if brief.get("model") else "")
+        out.append('<div class="brief"><span class="who">%s</span><span>%s</span></div>'
+                   % (who, html.escape(str(brief["text"]))))
+    return "".join(out)
+
+
 def render(state):
     """The page as it first paints. The script keeps it current from the same
     endpoint, so the server render and the live render cannot disagree."""
     count = (state.get("ledger") or {}).get("entries") or 0
+    pending = (state.get("pending") or [None])[0]
+    call_html = _call_html(pending)
     events = state.get("events") or []
     items = []
     for e in reversed(events):
@@ -288,4 +323,5 @@ def render(state):
 </main>
 <script>%s</script>
 <noscript><div class="wrap" style="padding:20px 0;font-size:12px">This page reads the demo session's own ledger as it runs, so it needs JavaScript. The chain it shows is the same one the record page prints.</div></noscript>
-</body></html>""" % (CSS, BODY.replace('id="c-count">0<', 'id="c-count">%d<' % count), JS)
+</body></html>""" % (CSS, BODY % (call_html, "" if pending else " hidden", "held" if pending else "nothing waiting"),
+                        JS)
