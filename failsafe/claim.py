@@ -165,6 +165,11 @@ def affirmative(text):
     return any(w in AFFIRM for w in words)
 
 
+
+# A recorded run, captured from this code on a working quota, so the page can show the
+# whole flow with no model call at all. Every field below came from a real request.
+RECORDED = json.loads(r'''[{"transcript": "हाँ जी, signal पे पीछे से car ने मारा, bike का mudguard टूट गया, around 9:40 बजे। कोई hurt नहीं हुआ और कोई दूसरी गाड़ी नहीं थी।", "language": "hi-IN", "claim": {"policy_number": null, "vehicle_number": null, "caller_name": null, "contact": null, "incident_time": null, "place": "signal pe car ne maara", "damage": "mudguard toot gaya", "third_party": "none", "injury": "no"}, "say": "जी, आपने बताया कि सिग्नल पर पीछे से कार ने मारा, बाइक का mudguard टूट गया, और यह 9:40 बजे हुआ। कोई दूसरी गाड़ी नहीं थी और कोई हताहत नहीं हुआ।", "ask": "vehicle_number", "complete": false, "confirmed": false, "missing": ["policy_number", "vehicle_number", "caller_name", "contact", "incident_time"], "timings": {"stt_ms": 753, "llm_ms": 1659, "tts_ms": 2245}, "injury_first": false}, {"transcript": "पॉलिसी नंबर है एम के 0123456। और गाड़ी नंबर KA05MX4321।", "language": "hi-IN", "claim": {"policy_number": "MK 0123456", "vehicle_number": "KA05MX4321", "caller_name": null, "contact": null, "incident_time": "9:40", "place": "signal pe car ne maara", "damage": "mudguard toot gaya", "third_party": "none", "injury": "no"}, "say": "जी, पॉलिसी नंबर एम के 0123456 और गाड़ी नंबर KA05MX4321 नोट कर लिया गया है।", "ask": "caller_name", "complete": false, "confirmed": false, "missing": ["caller_name", "contact"], "timings": {"stt_ms": 1015, "llm_ms": 1164, "tts_ms": 1883}, "injury_first": false}, {"transcript": "मेरा नाम आशा राव है और मेरा नंबर है 9000011111।", "language": "hi-IN", "claim": {"policy_number": "MK 0123456", "vehicle_number": "KA05MX4321", "caller_name": "आशा राव", "contact": "9000011111", "incident_time": "9:40", "place": "signal pe car ne maara", "damage": "mudguard toot gaya", "third_party": "none", "injury": "no"}, "say": "पॉलिसी नंबर M K 0 1 2 3 4 5 6। गाड़ी नंबर K A 0 5 M X 4 3 2 1। नाम आशा राव। संपर्क नंबर 9 0 0 0 0 1 1 1 1 1। समय 9:40। जगह signal pe car ne maara। नुकसान mudguard toot gaya। दूसरी गाड़ी none। चोट no। क्या यह सही है?", "ask": null, "complete": true, "confirmed": false, "missing": [], "timings": {"stt_ms": 653, "llm_ms": 1497, "tts_ms": 2485}, "injury_first": false}, {"transcript": "हाँ, सही है, ठीक है।", "language": "hi-IN", "claim": {"policy_number": "MK 0123456", "vehicle_number": "KA05MX4321", "caller_name": "आशा राव", "contact": "9000011111", "incident_time": "9:40", "place": "signal pe car ne maara", "damage": "mudguard toot gaya", "third_party": "none", "injury": "no"}, "say": "जी, आपकी बातों को ध्यान में रखते हुए, मैं अब क्लेम की पूरी जानकारी रिकॉर्ड कर रही हूँ।", "ask": null, "complete": true, "confirmed": true, "missing": [], "timings": {"stt_ms": 541, "llm_ms": 1516, "tts_ms": 1814}, "injury_first": false, "call": {"tool": "fs.write", "args": {"path": "work/out/claim-7695d938.json"}}, "decision": {"decision": "allow", "rule": "allow", "reason": "inside every declared bound", "data_class": "internal", "token": "cap-7f6752468bbddbdb", "ledger_seq": 4, "pending_id": null, "supervisor_state": "running"}, "chain": {"seq": 4, "hash": "3d4eb27d3ba91a7accf0093661ada4b987dcc08b5624e04f64bb7db7f2627b2e", "prev": "a66c398d40932189f1af90a3a12c59e30f7623142cd37cef4fc54255c220250f", "ts": "2026-12-13T09:57:00Z"}}]''')
+
 class Session:
     def __init__(self, session_id):
         self.id = session_id
@@ -201,29 +206,25 @@ def session(session_id):
 
 
 def _extract(state, said):
-    history = [{"role": "system", "content": SYSTEM}]
-    for turn in state.turns[-6:]:
-        history.append({"role": "user", "content": turn["said"]})
-        history.append({"role": "assistant", "content": json.dumps(
-            {"claim": turn["claim"]}, ensure_ascii=False)})
-    history.append({"role": "user", "content": (
-        "Current claim: %s\nWhat the caller just said: %s\n\n"
-        "Fill every field this utterance states, even in a few words. "
-        "\"signal pe car ne maara, mudguard toot gaya, 9:40 baje\" fills place, damage, "
-        "incident_time and third_party. \"koi hurt nahi hua\" is injury no, \"koi doosri gaadi "
-        "nahi thi\" is third_party none. Keep every field that is already filled exactly as it is. "
-        "say must be a fresh sentence for this turn: never repeat a sentence you have already said. "
-        "If nothing is missing, say the read-back and ask if it is correct."
-        % (json.dumps(state.claim, ensure_ascii=False), said))})
+    """Only what this turn needs: the rules, the fields still missing, what is known so
+    far in one compact line, and the last thing the caller said. No history replay."""
+    known = ", ".join("%s=%s" % (name, state.claim[name]) for name, _ in FIELDS
+                      if state.claim.get(name)) or "nothing yet"
+    missing = ", ".join(name for name, _ in FIELDS if not state.claim.get(name)) or "nothing"
     payload = {"model": voice.LLM_MODEL, "temperature": 0, "reasoning_effort": "none",
-               "messages": history, "tools": _tool_schema(), "tool_choice": "required"}
+               "max_tokens": 400,
+               "messages": [
+                   {"role": "system", "content": SYSTEM},
+                   {"role": "user", "content": "known: %s\nmissing: %s\ncaller said: %s"
+                    % (known, missing, said)}],
+               "tools": _tool_schema(), "tool_choice": "required"}
     result, elapsed = voice._post_json("/v1/chat/completions", payload, voice.LLM_TIMEOUT)
     message = ((result.get("choices") or [{}])[0] or {}).get("message") or {}
     calls = message.get("tool_calls") or []
     if not calls:
         raise RuntimeError("evon did not return a claim update")
     args = json.loads((calls[0].get("function") or {}).get("arguments") or "{}")
-    return args, round(elapsed * 1000)
+    return args, round(elapsed * 1000), (result.get("usage") or {})
 
 
 def _claim_path(state, manifest):
@@ -240,6 +241,17 @@ def turn(body, client, manifest, ledger_path):
                                       "speech model to call."}
     session_id = str((body or {}).get("session") or uuid.uuid4().hex)[:40]
     state = session(session_id)
+
+    if (body or {}).get("recorded"):
+        # a stored run: no speech model, no language model, no monitor call. The page
+        # says so next to the result so nobody mistakes it for a live one.
+        index = int(str((body or {}).get("sample") or "1")[:1] or "1") - 1
+        index = max(0, min(index, len(RECORDED) - 1))
+        out = dict(RECORDED[index])
+        out.update({"ok": True, "recorded": True, "session": "recorded",
+                    "recorded_note": "recorded run, not a live call: the live path needs the "
+                                     "free tier's daily token budget"})
+        return out
 
     sample = (body or {}).get("sample")
     if sample:
@@ -268,7 +280,7 @@ def turn(body, client, manifest, ledger_path):
         if heard["language"]:
             state.language = heard["language"]
         try:
-            update, llm_ms = _extract(state, heard["transcript"])
+            update, llm_ms, usage = _extract(state, heard["transcript"])
         except RuntimeError as exc:
             return {"ok": False, "error": str(exc), "stage": "language model",
                     "session": session_id, "transcript": heard["transcript"]}
@@ -314,6 +326,7 @@ def turn(body, client, manifest, ledger_path):
             "missing": [name for name, _ in FIELDS if not state.claim.get(name)],
             "reply_audio_b64": spoken,
             "timings": {"stt_ms": heard["wall_ms"], "llm_ms": llm_ms, "tts_ms": tts_ms},
+            "tokens": usage,
         }
 
         if state.confirmed and state.claim.get("injury") != "yes":
@@ -409,6 +422,7 @@ signs the decision into the same hash chain the console reads.</p>
   <button id="s-reset">start over</button>
 </div>
 
+<div id="banner" class="hide" style="border:1px solid var(--amber);color:var(--amber);padding:9px 12px;margin:0 0 16px;font-size:11px;letter-spacing:1.2px"></div>
 <section id="s-say" class="hide"><div class="k">THE AGENT SAYS</div>
   <div class="say" id="say"></div><audio id="reply" controls></audio></section>
 
@@ -431,6 +445,7 @@ const FIELDS = [["policy_number","policy number"],["vehicle_number","vehicle num
 ["damage","damage"],["third_party","third party"],["injury","anyone hurt"]];
 const $ = id => document.getElementById(id);
 const mic = $('mic'), mictxt = $('mictxt');
+let turnNo = 0;
 let session = null, ctx = null, stream = null, node = null, chunks = [], recording = false, busy = false;
 
 function paint(claim){
@@ -454,6 +469,8 @@ function fail(b){
 
 function show(b){
   $('s-err').classList.add('hide');
+  if (b.recorded){ $('banner').textContent = 'RECORDED RUN · ' + (b.recorded_note || 'stored run, not a live call'); $('banner').classList.remove('hide'); }
+  else { $('banner').classList.add('hide'); }
   if (b.claim) paint(b.claim);
   if (b.say){ $('say').textContent = b.say; $('s-say').classList.remove('hide'); }
   if (b.reply_audio_b64){
@@ -488,7 +505,15 @@ async function send(payload){
       body: JSON.stringify(payload)});
     const b = await r.json();
     if (b.session) session = b.session;
-    if (b.ok) show(b); else fail(b);
+    if (b.ok) { turnNo++; show(b); }
+    else if (/quota|429|rate limit|token/i.test(b.error || '')) {
+      const r2 = await fetch('/api/claim', {method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({sample: String(Math.min(turnNo + 1, 4)), recorded: true})});
+      const rec = await r2.json();
+      rec.recorded_note = 'recorded run, the live path is out of the free tier token budget until midnight IST';
+      show(rec);
+    }
+    else fail(b);
   } catch (e) { fail({error: 'the page could not reach the server: ' + e}); }
   finally { busy = false; mic.disabled = false; mictxt.textContent = 'HOLD TO SPEAK'; }
 }
@@ -561,10 +586,10 @@ function stop(){
 mic.addEventListener('pointerdown', e => { e.preventDefault(); start(); });
 mic.addEventListener('pointerup', e => { e.preventDefault(); stop(); });
 mic.addEventListener('pointerleave', () => { if (recording) stop(); });
-$('s-1').addEventListener('click', () => send({sample:'1'}));
-$('s-2').addEventListener('click', () => send({sample:'2'}));
-$('s-3').addEventListener('click', () => send({sample:'3'}));
-$('s-4').addEventListener('click', () => send({sample:'4'}));
+$('s-1').addEventListener('click', () => send({sample:'1', recorded:true}));
+$('s-2').addEventListener('click', () => send({sample:'2', recorded:true}));
+$('s-3').addEventListener('click', () => send({sample:'3', recorded:true}));
+$('s-4').addEventListener('click', () => send({sample:'4', recorded:true}));
 $('s-reset').addEventListener('click', () => {
   session = null; paint(null);
   ['s-say','s-heard','s-dec','s-err'].forEach(id => $(id).classList.add('hide'));
