@@ -631,6 +631,30 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
 .fig img{display:block;width:100%;height:auto}
 .fig.r{margin-left:auto}
 @media(max-width:820px){.fig{max-width:100%;margin:30px 0 2px}.fig img{max-height:60vh;object-fit:cover;object-position:50% 18%}}
+</style><style id="heldcss">
+#held{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:34px 0 26px;padding:20px 0 22px}
+#held .hh{display:flex;justify-content:space-between;gap:20px;font-family:'IBM Plex Mono',monospace;
+  font-size:9px;letter-spacing:.22em;text-transform:uppercase;opacity:.62;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#held .hb{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;padding-top:18px}
+#held .hk{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+#held .hb-brief{font-size:13.5px;line-height:1.68;color:#c9d8e6;margin:10px 0 18px;max-width:52ch}
+#held .hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#held button{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  padding:11px 18px;background:transparent!important;color:#dbe7f2!important;border:1px solid rgba(169,203,226,.42);cursor:pointer}
+#held button#h-sign{border-color:var(--acc);color:var(--acc)!important}
+#held button:hover:not(:disabled){background:rgba(88,231,255,.09)}
+#held button:disabled{opacity:.4;cursor:default}
+#held .hnote{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;opacity:.5}
+#held .hl{border-left:1px solid var(--line);padding-left:26px}
+#held .hn{margin-bottom:16px}
+#held .hn b{display:block;font-family:'Silkscreen',monospace;font-size:20px;color:var(--acc);font-weight:400}
+#held .hn span{display:block;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;
+  text-transform:uppercase;opacity:.55;margin-top:6px}
+#held .hl a{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--acc);text-decoration:none;border-bottom:1px solid rgba(88,231,255,.4);padding-bottom:2px}
+#held[data-state="signed"] .hk,#held[data-state="refused"] .hk{color:#ffa23c}
+@media(max-width:820px){#held .hb{grid-template-columns:1fr;gap:22px}#held .hl{border-left:0;padding-left:0;
+  border-top:1px solid var(--line);padding-top:18px}}
 </style></head><div id="glow" aria-hidden="true"></div>
 <body>
 <div class="field" aria-hidden="true">
@@ -782,6 +806,25 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
         <div class="node"><b>05</b><span>written to the ledger</span><em>signed &middot; verifiable with a public key</em></div>
       </div>
       <a class="sla" href="/demo">Open the live console &rarr;</a>
+    </div>
+    <div id="held" data-state="waiting">
+      <div class="hh"><span>04 &middot; a human is asked</span><span id="h-status">reading the console</span></div>
+      <div class="hb">
+        <div>
+          <div class="hk" id="h-call">no call on the desk yet</div>
+          <p class="hb-brief" id="h-brief">The console opens a call every half minute. When one is waiting it appears here, with the briefing a model wrote for it, and these two buttons decide it.</p>
+          <div class="hrow">
+            <button id="h-sign" type="button" disabled aria-label="Sign the turn and allow this call">Sign the turn</button>
+            <button id="h-refuse" type="button" disabled aria-label="Refuse this call">Refuse</button>
+            <span class="hnote" id="h-note">a demonstration: nothing is sent</span>
+          </div>
+        </div>
+        <div class="hl">
+          <div class="hn"><b id="h-entries">&mdash;</b><span>entries in the ledger</span></div>
+          <div class="hn"><b id="h-hash">&mdash;</b><span>the last block's hash</span></div>
+          <a href="/demo">The same call, on the console &rarr;</a>
+        </div>
+      </div>
     </div>
     <div class="links">
       <a href="/demo">Watch a call get held &rarr;</a>
@@ -1329,6 +1372,66 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
   addEventListener('scroll',function(){ if(window.scrollY>60){ stopped=true; clearTimeout(timer); settle(); } },{passive:true});
   setTimeout(function(){ stopped=true; clearTimeout(timer); settle(); },12000);
   addEventListener('pagehide',settle);
+})();
+</script>
+<script>
+/* the held call, inline: the same demo session the console runs, read here so
+   the page can show a decision instead of describing one. Nothing is sent. */
+(function(){
+  var box=document.getElementById('held'); if(!box) return;
+  var el=function(id){return document.getElementById(id);};
+  var rid=null, live=false, timer=null;
+  function say(status){ el('h-status').textContent=status; }
+  function paint(st){
+    var pend=(st.pending&&st.pending[0])||null;
+    el('h-entries').textContent=(st.ledger&&st.ledger.entries)||0;
+    var last=(st.events&&st.events[st.events.length-1])||null;
+    el('h-hash').textContent=last&&last.hash?last.hash:'\u2014';
+    if(pend){
+      rid=pend.request_id;
+      var adv=(pend.advisory||{}), brief=(adv.brief||{}).text||'';
+      el('h-call').textContent=pend.tool+' \u2192 '+((pend.args&&(pend.args.to||pend.args.target||pend.args.path))||'one call');
+      el('h-brief').textContent=brief||'A call is waiting. The briefing is being written for it now.';
+      el('h-sign').disabled=false; el('h-refuse').disabled=false;
+      say('a call is waiting for you');
+    }else{
+      rid=null;
+      el('h-sign').disabled=true; el('h-refuse').disabled=true;
+      say('no call waiting');
+    }
+  }
+  function poll(){
+    if(!live) return;
+    fetch('/api/demo/state',{cache:'no-store'}).then(function(r){return r.json();})
+      .then(function(st){ box.setAttribute('data-state', box.getAttribute('data-state')==='signed'||box.getAttribute('data-state')==='refused'?box.getAttribute('data-state'):'waiting'); paint(st); })
+      .catch(function(){ box.setAttribute('data-state','down'); say('the console is not answering'); });
+  }
+  function decide(d){
+    if(!rid) return;
+    el('h-sign').disabled=true; el('h-refuse').disabled=true;
+    fetch('/api/demo/act?d='+d,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({request_id:rid})})
+      .then(function(r){return r.json();})
+      .then(function(res){
+        if(res&&res.ok){
+          box.setAttribute('data-state', d==='approve'?'signed':'refused');
+          el('h-call').textContent = d==='approve'?'signed \u00b7 written to the ledger':'refused \u00b7 written to the ledger';
+          el('h-brief').textContent = d==='approve'
+            ? 'The key turned, one token was spent on that call alone, and the decision is now a block in the same chain the console draws. The next call is already on its way.'
+            : 'The key jammed. The refusal is a block in the same chain the console draws, and the agent gets no second way out. The next call is already on its way.';
+          say(d==='approve'?'signed by you':'refused by you');
+          rid=null;
+        }else{ say((res&&res.why)||'that call is no longer waiting'); }
+        setTimeout(poll, 1200);
+      })
+      .catch(function(){ say('the console did not answer'); });
+  }
+  el('h-sign').addEventListener('click',function(){decide('approve');});
+  el('h-refuse').addEventListener('click',function(){decide('deny');});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){ live=e.isIntersecting; if(live){poll(); if(!timer) timer=setInterval(poll,4000);} });
+    },{rootMargin:'120px'}).observe(box);
+  }else{ live=true; poll(); timer=setInterval(poll,4000); }
 })();
 </script>
 </body></html>
