@@ -943,6 +943,7 @@ class KeyServer:
         self.bench_lock = threading.Lock()
         self.bench_last = None
         self.manifest_path = manifest_path
+        self.ledger_path = ledger_path
         self.operator_key = operator_key
         # the public playground: one call, two opinions, metered
         self.playground = None
@@ -976,11 +977,17 @@ class KeyServer:
                 self.send_header("x-content-type-options", "nosniff")
                 self.send_header("referrer-policy", "no-referrer")
                 self.send_header("strict-transport-security", "max-age=63072000; includeSubDomains")
-                self.send_header("permissions-policy", "geolocation=(), microphone=(), camera=()")
+                # the voice page is the one surface that asks for a microphone, and the
+                # one that plays the verdict back from a data: URL; everything else keeps
+                # the policy a scanner expects
+                voice_path = self.path.split("?")[0].startswith("/voice")
+                self.send_header("permissions-policy", "geolocation=(), camera=(), microphone=%s"
+                                 % ("(self)" if voice_path else "()"))
                 self.send_header("content-security-policy",
                                  "default-src 'self'; script-src 'self' 'unsafe-inline'; "
                                  "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-                                 "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+                                 "media-src 'self' data:; connect-src 'self'; "
+                                 "frame-ancestors 'none'; base-uri 'none'")
                 self.end_headers()
                 self.wfile.write(data)
 
@@ -1002,7 +1009,8 @@ class KeyServer:
                 # can both read the landing page, and neither can touch the monitor
                 path_only = self.path.split("?")[0]
                 if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4", "/play", "/api/classify", "/graph",
-                                 "/demo", "/demo/record", "/api/demo/state", "/api/demo/act", "/api/bench/run") \
+                                 "/demo", "/demo/record", "/api/demo/state", "/api/demo/act", "/api/bench/run",
+                                 "/voice", "/api/voice") \
                         or path_only.startswith("/site/"):
                     return False
                 if self._authorized():
@@ -1050,6 +1058,10 @@ class KeyServer:
                     return self._send("view missing: %s" % name, "text/plain; charset=utf-8", 404)
                 if path == "/api/state":
                     return self._send(json.dumps(outer.state()))
+                if path == "/voice":
+                    # the voice front door: hold the button, the monitor decides
+                    from .voice import page as voice_page
+                    return self._send(voice_page(), "text/html; charset=utf-8")
                 if path in ("/demo", "/demo/record"):
                     # the console a judge can open with no credential, and the
                     # address a phone used to get a second page at. One page now:
@@ -1124,6 +1136,7 @@ class KeyServer:
                                 ".woff2": "font/woff2", ".css": "text/css", ".ico": "image/x-icon",
                                 ".mp4": "video/mp4", ".webm": "video/webm",
                                 ".webp": "image/webp",
+                                ".wav": "audio/wav",
                                 ".html": "text/html; charset=utf-8"}.get(ext)
                         if kind:
                             with open(full, "rb") as fh:
@@ -1162,6 +1175,24 @@ class KeyServer:
                         return self._send(json.dumps({"ok": True}))
                     if path == "/captured":
                         return self._send(json.dumps({"ok": True, "frames": outer.captured}))
+                    if path == "/api/voice":
+                        # speech in, one capability call out, decided by the live monitor
+                        from . import voice
+                        doc = {}
+                        if outer.manifest_path and os.path.exists(outer.manifest_path):
+                            try:
+                                with open(outer.manifest_path, "r", encoding="utf-8") as fh:
+                                    doc = json.load(fh)
+                            except (OSError, ValueError):
+                                doc = {}
+                        if not outer.socket_path:
+                            return self._send(json.dumps({"ok": False, "error": "no monitor is running"}))
+                        run_dir = os.environ.get("FAILSAFE_RUN_DIR") or "/tmp/failsafe-web"
+                        root = os.path.join(run_dir, "run", "root")
+                        samples = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "voice")
+                        client = MonitorClient(outer.socket_path, timeout=30.0)
+                        return self._send(json.dumps(voice.handle(
+                            body, client, doc, root, outer.ledger_path, samples)))
                     if path == "/api/classify":
                         if not outer.playground:
                             return self._send(json.dumps({"error": "the playground is not configured"}), code=503)
