@@ -314,6 +314,69 @@ function counts(now){
   });
   return {a:a,d:d,h:h};
 }
+
+/* the ledger as a thing you can see: one block per entry, each carrying the
+   hash it was written with, newest at the right with the light on it. Drawn in
+   the same materials as the key, on the same dark ground. */
+function drawChain(c2,hashes,x0,y0,maxW,maxH){
+  if(!hashes.length) return;
+  c2.save();                     /* text alignment and fonts go back afterwards */
+  const n=hashes.length;
+  const baseW=Math.min(104,maxW/n-14), baseH=Math.min(74,maxH), baseD=baseW*0.34;
+  const gap=Math.min(18,baseW*0.18);
+  const scale=[]; let total=0;
+  for(let i=0;i<n;i++){ scale.push(1-0.055*(n-1-i)); total+=baseW*scale[i]+(i?gap*scale[i]:0); }
+  let x=x0+Math.max(0,(maxW-total)/2);
+  const boxes=[];
+  for(let i=0;i<n;i++){
+    const w=baseW*scale[i], h=baseH*scale[i], d=baseD*scale[i];
+    boxes.push({x:x,y:y0-h+Math.sin(i*0.9)*4,w:w,h:h,d:d,i:i});
+    x+=w+(i<n-1?gap*scale[i]:0);
+  }
+  const last=boxes[n-1];
+  const gl=c2.createRadialGradient(last.x+last.w/2,last.y+last.h+4,3,last.x+last.w/2,last.y+last.h+4,last.w*1.1);
+  gl.addColorStop(0,'rgba(88,231,255,.15)');gl.addColorStop(1,'rgba(88,231,255,0)');
+  c2.fillStyle=gl;c2.fillRect(last.x-70,last.y+last.h-14,last.w+140,36);
+  boxes.forEach(function(b,idx){
+    const x=b.x,y=b.y,w=b.w,h=b.h,d=b.d,i=b.i,dw=d*0.55,dh=d*0.34;
+    const hot=(i===n-1), dim=0.58+0.42*(scale[i]-scale[0])/((1-scale[0])||1);
+    if(i){
+      const prev=boxes[idx-1], ly=y+h*0.46;
+      c2.fillStyle='rgba(16,22,28,.95)';c2.fillRect(prev.x+prev.w,ly-4,(x-(prev.x+prev.w)),8);
+      c2.fillStyle='rgba(150,178,198,'+(0.30*dim)+')';c2.fillRect(prev.x+prev.w,ly-4,(x-(prev.x+prev.w)),1);
+    }
+    c2.beginPath();c2.moveTo(x+w,y);c2.lineTo(x+w+dw,y-dh);c2.lineTo(x+w+dw,y-dh+h);c2.lineTo(x+w,y+h);c2.closePath();
+    const sg=c2.createLinearGradient(x+w,y,x+w+dw,y-dh);
+    sg.addColorStop(0,'rgba(20,27,34,'+dim+')');sg.addColorStop(1,'rgba(9,13,18,'+dim+')');
+    c2.fillStyle=sg;c2.fill();
+    c2.beginPath();c2.moveTo(x,y);c2.lineTo(x+dw,y-dh);c2.lineTo(x+w+dw,y-dh);c2.lineTo(x+w,y);c2.closePath();
+    const tg=c2.createLinearGradient(x,y-dh,x+w,y);
+    tg.addColorStop(0,'rgba(146,166,182,'+(0.85*dim)+')');
+    tg.addColorStop(0.5,'rgba(96,112,126,'+(0.9*dim)+')');
+    tg.addColorStop(1,'rgba(58,70,80,'+(0.95*dim)+')');
+    c2.fillStyle=tg;c2.fill();
+    const fg=c2.createLinearGradient(x,y,x,y+h);
+    fg.addColorStop(0,'rgba(46,56,66,'+dim+')');
+    fg.addColorStop(0.42,'rgba(30,38,46,'+dim+')');
+    fg.addColorStop(1,'rgba(14,19,25,'+dim+')');
+    c2.fillStyle=fg;c2.fillRect(x,y,w,h);
+    c2.fillStyle='rgba(214,236,250,'+(0.34*dim)+')';c2.fillRect(x,y,w,1);
+    c2.strokeStyle='rgba(150,178,198,'+(0.13*dim)+')';c2.lineWidth=1;c2.strokeRect(x+0.5,y+0.5,w-1,h-1);
+    if(hot){
+      c2.strokeStyle='rgba(88,231,255,.7)';
+      c2.beginPath();c2.moveTo(x,y+h);c2.lineTo(x,y);c2.lineTo(x+dw,y-dh);c2.lineTo(x+w+dw,y-dh);c2.stroke();
+      c2.strokeRect(x+0.5,y+0.5,w-1,h-1);
+    }
+    c2.textAlign='center';
+    c2.font=Math.max(7,Math.round(10*scale[i]))+'px '+MONO;
+    c2.fillStyle=hot?'#9AF4FF':'rgba(196,220,236,'+(0.66*dim)+')';
+    c2.fillText(hashes[i],x+w/2,y+h-10);
+    c2.font=Math.max(6,Math.round(7*scale[i]))+'px '+MONO;
+    c2.fillStyle='rgba(169,203,226,'+(0.38*dim)+')';
+    c2.fillText('#'+(i+1),x+w/2,y+h-24);
+  });
+  c2.restore();
+}
 function paint(s){
   const c=counts(s.now);
   const K1='rgba(150,180,200,.52)', K2='rgba(214,234,247,.90)', K3='rgba(138,166,186,.42)';
@@ -330,6 +393,11 @@ function paint(s){
   txt(String(c.a),1290,118,{size:27,font:DISP,color:K2,align:'right'});
   txt(String(c.d),1408,118,{size:27,font:DISP,color:'#ffa23c',align:'right'});
   txt(String(c.h),1536,118,{size:27,font:DISP,color:K2,align:'right'});
+
+  // the ledger chain, one block per entry, newest on the right
+  const evs=(EV.events||[]).slice(-8);
+  const hashes=evs.map(function(e){ return (e.hash||'').slice(0,4) || ('000'+String(e.seq||0)).slice(-4); });
+  try{ drawChain(ctx,hashes,560,930,976,96); }catch(e){ /* the console must never break over the chain */ }
 
   txt('LAST DECISION',64,404,{size:9,track:3.4,color:K1});
   const e=s.last;
