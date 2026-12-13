@@ -663,11 +663,9 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
           <div class="tl st">the decision happens outside the model</div>
           <div class="tl st">one token, one call, spent once</div>
           <div class="tl st">a ledger a stranger can check</div>
-        </div>
           <div class="tl st">proof you can hand to a regulator</div>
         </div>
         <div class="tfoot"><span class="tp">$</span><input id="tin" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="terminal: type help" placeholder="help"><span class="tcaret" aria-hidden="true"></span></div>
-        <a class="tlink" href="/demo">open the console &rarr;</a>
       </div>
     </div>
     <div class="bot">
@@ -683,7 +681,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   <div class="seam" aria-hidden="true"><i></i></div>
   <div class="grid-bg"></div>
   <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
-    <div class="eyebrow">01 &middot; The pace</div>
+    <div class="eyebrow">01</div>
     <h2>The pace</h2>
     <p class="lede">Three years ago a language model could finish your sentence. Then it could pass the bar exam. Then it could look at a screen, move a mouse and fill in a form by itself. GPT-4 shipped in March 2023, in the top tenth of bar exam takers. Computer use shipped in October 2024. GPT-5 in August 2025. GPT-6 in September 2026, Gemini 4 a month later. Every one of those releases came with a safety card and a policy. Every one was followed within months by a bigger one. The capability arrives first, on schedule. The controls arrive after, as documents.</p>
     <div class="steps" id="steps" data-state="done"><div class="step" data-i="0"><div class="n">01</div><h3>GPT-4</h3><p>March 2023, in the top tenth of bar exam takers.</p><div class="v"><a href="https://openai.com/index/gpt-4-research/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="1"><div class="n">02</div><h3>Computer use</h3><p>October 2024. A model that looks at a screen, moves a cursor and clicks.</p><div class="v"><a href="https://www.anthropic.com/news/3-5-models-and-computer-use" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="2"><div class="n">03</div><h3>GPT-5</h3><p>August 2025. 74.9 percent on SWE-bench Verified, 94.6 on AIME 2025 without tools.</p><div class="v"><a href="https://openai.com/index/introducing-gpt-5/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="3"><div class="n">04</div><h3>GPT-6 Astra</h3><p>September 2026. Its own evaluation records that it found and used two previously unknown zero-days.</p><div class="v"><a href="https://openai.com/index/gpt-6-astra/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="4"><div class="n">05</div><h3>Gemini 4 Argon</h3><p>October 2026, general availability, a month after the last one.</p><div class="v"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/" target="_blank" rel="noopener">source</a></div></div></div>
@@ -695,7 +693,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   <div class="seam" aria-hidden="true"><i></i></div>
   <div class="grid-bg"></div>
   <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
-    <div class="eyebrow">02 &middot; What the people building it say</div>
+    <div class="eyebrow">02</div>
     <h2>What the people building it say</h2>
     <p class="lede">In May 2023 Sam Altman told the US Senate that if this technology goes wrong, it can go quite wrong. Two months later OpenAI published a post saying the power of superintelligence could lead to the disempowerment of humanity or even human extinction, and that nobody had a way to steer a system smarter than us. In September 2025 Dario Amodei put the odds of things going really, really badly at 25 percent. In November 2026 Paul Christiano, who led alignment at OpenAI and then the US AI Safety Institute, said the risk over the next six to twelve months looked more like ten percent than one.</p>
     <div class="sysgrid"><div class="syspanel"><div class="cm"></div>
@@ -747,7 +745,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   <div class="seam" aria-hidden="true"><i></i></div>
   <div class="grid-bg"></div>
   <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
-    <div class="eyebrow">04 &middot; What Failsafe is</div>
+    <div class="eyebrow">04</div>
     <h2>What Failsafe is</h2>
     <p class="lede">Failsafe is that wall, built as software. An agent holds no file, network or mail capability. It holds a socket. A monitor in a separate process reads a signed manifest that says exactly what this agent may do, decides every call against it, and answers allow, deny or ask with the rule that produced the answer. If the answer is yes, it mints one token for that one action and hands it to a gateway that will not act without it. The agent has no other exit, because it has no code that can reach one. Python standard library, no dependencies.</p>
     <div class="proof">
@@ -780,7 +778,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   <div class="seam" aria-hidden="true"><i></i></div>
   <div class="grid-bg"></div>
   <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
-    <div class="eyebrow">05 &middot; How it works, and why it is necessary</div>
+    <div class="eyebrow">05</div>
     <h2>How it works, and why it is necessary</h2>
     <p class="lede">Three opinions sit between the rule book and the token, and all three can only make the monitor stricter. A code graph checks whether this tool is still reachable only through the gateway. A classifier we fine-tuned on our own attack corpus reads the whole session and rates it. Every decision lands in a hash-chained ledger a stranger can verify with a public key, so nobody has to trust the agent, the monitor or us. On our bench: sixteen of sixteen attacks stopped, zero of ten benign calls blocked, 338 microseconds at p95. A boundary only holds if there is no other exit.</p>
     <div class="harness">
@@ -1035,8 +1033,8 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
 #say .syspanel .eng{font-size:10.5px;letter-spacing:.06em;color:var(--ink2);opacity:.75;margin-bottom:clamp(18px,3vh,32px)}
 #say .syspanel{min-height:auto;padding:clamp(26px,4.4vh,52px) 0}
 #say .syspanel .eng{margin-bottom:clamp(14px,2.2vh,24px)}
-#say .syspanel .holds{font-family:'IBM Plex Mono',monospace;font-size:clamp(23px,3.15vw,48px);
-  line-height:1.22;letter-spacing:-.015em;color:var(--ink);max-width:30ch;text-wrap:balance}
+#say .syspanel .holds{font-family:'IBM Plex Mono',monospace;font-size:clamp(20px,2.35vw,34px);
+  line-height:1.34;letter-spacing:-.012em;color:var(--ink);max-width:46ch;text-wrap:balance}
 #say .syspanel .cts{margin-top:clamp(18px,3vh,28px)}
 #say .syspanel .cts a{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);
   opacity:.5;text-decoration:none;border-bottom:1px solid transparent}
