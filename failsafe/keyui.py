@@ -587,7 +587,8 @@ class KeyServer:
             def _gate(self):
                 # the story is public, the console is not: a scanner and a visitor
                 # can both read the landing page, and neither can touch the monitor
-                if self.path.split("?")[0] in ("/", "/health", "/favicon.ico"):
+                path_only = self.path.split("?")[0]
+                if path_only in ("/", "/health", "/favicon.ico") or path_only.startswith("/site/"):
                     return False
                 if self._authorized():
                     return False
