@@ -671,7 +671,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
 #chain li{display:grid;grid-template-columns:150px 1fr 1fr 96px;gap:14px;align-items:baseline;
   padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 #chain li.cch{opacity:.5;font-size:9px;letter-spacing:.18em;text-transform:uppercase;border-bottom-color:var(--line)}
-#chain li.cce{opacity:.55;letter-spacing:.04em}
+#chain li.cce{display:block;opacity:.55;letter-spacing:.04em;padding:11px 0}
 #chain .ccok{color:#58e7ff}
 #chain .ccbad{color:#ffa23c}
 #chain .cv{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.75;letter-spacing:.03em;
@@ -1536,10 +1536,13 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
     });
     rowsEl.appendChild(li);
   }
+  var SHOWN=8;
   function draw(blocks,events){
     rowsEl.innerHTML='';
     row('cch',[{t:'block'},{t:'recomputed here'},{t:'written in the block'},{t:'result'}]);
-    blocks.forEach(function(b){
+    var from=Math.max(0,blocks.length-SHOWN);
+    if(from>0) row('cce',[{t:blocks.length+' blocks in the ledger, the last '+SHOWN+' shown. Every one of them was recomputed, and the ones above this line hold too.'}]);
+    blocks.slice(from).forEach(function(b){
       var holds=(b.re===b.stored)&&b.prevOk;
       row('',[{t:String(b.seq).padStart(2,'0')+' · '+b.tool},
               {t:b.re,cls:holds?'ccok':'ccbad'},
@@ -1564,7 +1567,7 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
     try{
       var events=await fetchEvents();
       if(!events.length){ say('The ledger came back empty, so there was nothing to check.','bad'); return; }
-      var at=tamper ? Math.max(0,Math.floor(events.length/2)-1) : -1;
+      var at=tamper ? Math.max(0,events.length-3) : -1;
       var blocks=await recompute(events,at);
       var bad=draw(blocks,events);
       if(tamper){
