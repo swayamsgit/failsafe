@@ -1,0 +1,491 @@
+"""PS2: voice claim intake after a road accident, with the monitor deciding the write.
+
+A caller speaks. Prisma hears it, Evon fills one claim record, the page reads the
+record back in the caller's own language and takes a correction by voice, and when
+the caller confirms, the finished claim is written through the monitor like any
+other capability: one call, one signed decision, one row in the same hash chain.
+
+Three things from the track's criteria shape the loop:
+
+  * the policy number and the vehicle number are copied exactly as spoken, digits
+    not words, and never invented. A field nobody said stays empty and gets asked
+    for, one question at a time;
+  * an injury leads. The moment it is mentioned the caller is told to call 112
+    first and the claim is paused, before any policy number is asked for;
+  * the read-back and the spoken correction are part of the flow, not a nicety:
+    the correction updates the field and the claim is read back again.
+
+State is per session in this process. That is enough for one deployment and one
+judge at a time, and it is honest about being that.
+"""
+
+import base64
+import json
+import os
+import threading
+import time
+import uuid
+
+from . import voice
+
+FIELDS = [
+    ("policy_number", "the policy number"),
+    ("vehicle_number", "the vehicle registration number"),
+    ("caller_name", "the caller's name"),
+    ("contact", "a phone number to reach the caller on"),
+    ("incident_time", "when it happened"),
+    ("place", "where it happened"),
+    ("damage", "what was damaged"),
+    ("third_party", "whether anyone else was involved"),
+    ("injury", "whether anyone is hurt"),
+]
+
+SYSTEM = (
+    "You are a motor-insurance claim intake agent on a phone call with a policyholder standing "
+    "next to a damaged vehicle. They speak Hindi, English, Odia or a mix, and they may be hard to "
+    "hear. You fill one claim record and you talk like a calm person on the phone, in their own "
+    "language.\n\n"
+    "Rules you never break:\n"
+    "1. Only put in a field what the caller actually said. Never invent, never guess, never fill a "
+    "field from the example. A field nobody said stays null.\n"
+    "2. policy_number and vehicle_number are copied exactly as heard, as digits and letters, never "
+    "as words, never reformatted. If the caller says 'KA 05 MX 4321', the field is 'KA 05 MX 4321'.\n"
+    "3. If anyone is hurt, injury is 'yes', injury_first is true, and say must tell them to call 112 "
+    "first and that the claim is paused. Nothing about policy numbers or damage comes before that.\n"
+    "4. Ask for one missing field at a time, shortest useful question, in the caller's language.\n"
+    "5. When every field is filled, read the claim back in two or three short sentences and ask if "
+    "it is correct. Only set confirmed true when the caller has said yes to that read-back: a short "
+    "affirmation after your read-back ('haan', 'sahi hai', 'theek hai', 'yes') is a yes, so set "
+    "confirmed true and close with one short line. Never read the same claim back twice.\n"
+    "6. If the caller corrects something ('nahi, MX nahi, MK'), change only that field, keep every "
+    "other field as it was, and read the claim back again.\n\n"
+    "Return the whole claim every turn, not a patch."
+)
+
+
+def _tool_schema():
+    claim_props = {name: {"type": ["string", "null"]} for name, _ in FIELDS}
+    claim_props["injury"] = {"type": ["string", "null"], "enum": ["yes", "no", None]}
+    return [{
+        "type": "function",
+        "function": {
+            "name": "update_claim",
+            "description": "Return the claim after this turn, and the one line to say next.",
+            "parameters": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "claim": {"type": "object", "additionalProperties": False,
+                              "properties": claim_props, "required": list(claim_props)},
+                    "say": {"type": "string",
+                            "description": "Exactly what to speak to the caller now, in their language."},
+                    "ask": {"type": ["string", "null"],
+                            "description": "The field being asked for, or null."},
+                    "injury_first": {"type": "boolean"},
+                    "complete": {"type": "boolean"},
+                    "confirmed": {"type": "boolean"},
+                },
+                "required": ["claim", "say", "ask", "injury_first", "complete", "confirmed"],
+            },
+        },
+    }]
+
+
+class Session:
+    def __init__(self, session_id):
+        self.id = session_id
+        self.claim = {name: None for name, _ in FIELDS}
+        self.language = ""
+        self.turns = []
+        self.injury_announced = False
+        self.read_back = False
+        self.confirmed = False
+        self.created = time.time()
+        self.lock = threading.Lock()
+
+    def public(self):
+        return {"id": self.id, "claim": self.claim, "language": self.language,
+                "turns": len(self.turns), "injury_announced": self.injury_announced,
+                "read_back": self.read_back, "confirmed": self.confirmed}
+
+
+SESSIONS = {}
+SESSIONS_LOCK = threading.Lock()
+MAX_SESSIONS = 40
+
+
+def session(session_id):
+    with SESSIONS_LOCK:
+        if session_id in SESSIONS:
+            return SESSIONS[session_id]
+        if len(SESSIONS) >= MAX_SESSIONS:
+            oldest = sorted(SESSIONS.values(), key=lambda s: s.created)[0]
+            SESSIONS.pop(oldest.id, None)
+        SESSIONS[session_id] = Session(session_id)
+        return SESSIONS[session_id]
+
+
+def _extract(state, said):
+    history = [{"role": "system", "content": SYSTEM}]
+    for turn in state.turns[-6:]:
+        history.append({"role": "user", "content": turn["said"]})
+        history.append({"role": "assistant", "content": json.dumps(
+            {"claim": turn["claim"]}, ensure_ascii=False)})
+    history.append({"role": "user", "content": (
+        "Current claim: %s\nWhat the caller just said: %s\n\n"
+        "Fill every field this utterance states, even in a few words. "
+        "\"signal pe car ne maara, mudguard toot gaya, 9:40 baje\" fills place, damage, "
+        "incident_time and third_party. \"koi hurt nahi hua\" is injury no, \"koi doosri gaadi "
+        "nahi thi\" is third_party none. Keep every field that is already filled exactly as it is. "
+        "say must be a fresh sentence for this turn: never repeat a sentence you have already said. "
+        "If nothing is missing, say the read-back and ask if it is correct."
+        % (json.dumps(state.claim, ensure_ascii=False), said))})
+    payload = {"model": voice.LLM_MODEL, "temperature": 0, "reasoning_effort": "none",
+               "messages": history, "tools": _tool_schema(), "tool_choice": "required"}
+    result, elapsed = voice._post_json("/v1/chat/completions", payload, voice.LLM_TIMEOUT)
+    message = ((result.get("choices") or [{}])[0] or {}).get("message") or {}
+    calls = message.get("tool_calls") or []
+    if not calls:
+        raise RuntimeError("evon did not return a claim update")
+    args = json.loads((calls[0].get("function") or {}).get("arguments") or "{}")
+    return args, round(elapsed * 1000)
+
+
+def _claim_path(state, manifest):
+    roots = (((manifest or {}).get("tools") or {}).get("fs.write", {}).get("scopes") or {}).get("roots") or []
+    root = roots[0] if roots else "work/out/"
+    safe = "".join(c for c in state.id if c.isalnum())[:8] or uuid.uuid4().hex[:8]
+    return "%sclaim-%s.json" % (root, safe)
+
+
+def turn(body, client, manifest, ledger_path):
+    """One caller turn: hear it, update the claim, say the next thing."""
+    if not voice.configured():
+        return {"ok": False, "error": "GNANI_API_KEY is not set on this deployment, so there is no "
+                                      "speech model to call."}
+    session_id = str((body or {}).get("session") or uuid.uuid4().hex)[:40]
+    state = session(session_id)
+
+    sample = (body or {}).get("sample")
+    if sample:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "claim",
+                            "turn-%s.wav" % os.path.basename(str(sample)))
+        if not os.path.exists(path):
+            return {"ok": False, "error": "no sample turn called %r" % (sample,)}
+        audio = open(path, "rb").read()
+    else:
+        raw = (body or {}).get("audio_b64") or ""
+        if not raw:
+            return {"ok": False, "error": "no audio arrived", "session": session_id}
+        audio = base64.b64decode(raw.split(",")[-1])
+
+    with state.lock:
+        if body.get("reset"):
+            state.claim = {name: None for name, _ in FIELDS}
+            state.turns = []
+            state.injury_announced = False
+            state.read_back = False
+            state.confirmed = False
+        try:
+            heard = voice.transcribe(audio)
+        except RuntimeError as exc:
+            return {"ok": False, "error": str(exc), "stage": "speech to text", "session": session_id}
+        if heard["language"]:
+            state.language = heard["language"]
+        try:
+            update, llm_ms = _extract(state, heard["transcript"])
+        except RuntimeError as exc:
+            return {"ok": False, "error": str(exc), "stage": "language model",
+                    "session": session_id, "transcript": heard["transcript"]}
+
+        claim = update.get("claim") or {}
+        for name, _ in FIELDS:
+            if name in claim:
+                state.claim[name] = claim[name]
+        if state.claim.get("injury") == "yes":
+            state.injury_announced = True
+        state.read_back = bool(update.get("complete"))
+        state.confirmed = bool(update.get("confirmed"))
+        say = (update.get("say") or "").strip()
+        state.turns.append({"said": heard["transcript"], "say": say, "claim": dict(state.claim)})
+
+        spoken, tts_ms = voice.speak(say, state.language or "hi-IN")
+
+        out = {
+            "ok": True,
+            "session": session_id,
+            "transcript": heard["transcript"],
+            "language": heard["language"],
+            "claim": dict(state.claim),
+            "say": say,
+            "ask": update.get("ask"),
+            "injury_first": bool(update.get("injury_first")),
+            "injury_announced": state.injury_announced,
+            "complete": bool(update.get("complete")),
+            "confirmed": state.confirmed,
+            "missing": [name for name, _ in FIELDS if not state.claim.get(name)],
+            "reply_audio_b64": spoken,
+            "timings": {"stt_ms": heard["wall_ms"], "llm_ms": llm_ms, "tts_ms": tts_ms},
+        }
+
+        if state.confirmed and state.claim.get("injury") != "yes":
+            path = _claim_path(state, manifest)
+            content = json.dumps({"claim": state.claim, "source": "voice intake",
+                                  "session": state.id, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                                                                           time.gmtime())},
+                                 ensure_ascii=False, indent=2)
+            try:
+                decision = client.call("fs.write", {"path": path, "content": content})
+            except Exception as exc:
+                out["decision_error"] = "the monitor did not answer: %s" % (exc,)
+                return out
+            out["call"] = {"tool": "fs.write", "args": {"path": path}}
+            out["decision"] = {k: decision.get(k) for k in
+                               ("decision", "rule", "reason", "data_class", "token",
+                                "ledger_seq", "pending_id", "supervisor_state")}
+            out["chain"] = voice.chain_entry(ledger_path, decision.get("ledger_seq"))
+        elif state.confirmed and state.claim.get("injury") == "yes":
+            out["held_back"] = ("the caller reported an injury, so the claim is not written until "
+                                "someone has called 112 and the claim is resumed")
+        return out
+
+
+# -------------------------------------------------------------------- the page
+
+PAGE = """<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>failsafe · voice claim intake</title>
+<style>
+:root{--ink:#dbeaf6;--dim:rgba(198,220,236,.62);--line:rgba(169,203,226,.22);--bg:#04060a;
+--cyan:#58e7ff;--amber:#ffa23c;--red:#ff5f56;--green:#4be08a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+font:14px/1.55 "IBM Plex Mono",ui-monospace,"DejaVu Sans Mono",monospace}
+body{padding:22px 18px 70px;max-width:900px;margin:0 auto}
+h1{font-size:11px;letter-spacing:3.4px;color:var(--dim);font-weight:400;margin:0 0 4px}
+h1 b{color:var(--cyan);font-weight:400}
+p.lede{color:var(--dim);margin:0 0 20px;max-width:64ch}
+.tabs{display:flex;gap:8px;margin:0 0 20px}
+.tabs a{flex:1;text-align:center;padding:9px 10px;border:1px solid var(--line);color:var(--dim);
+text-decoration:none;font-size:11px;letter-spacing:1.6px}
+.tabs a.on{color:var(--ink);border-color:var(--cyan)}
+.mic{width:100%;border:1px solid var(--line);background:rgba(9,15,22,.9);color:var(--ink);
+padding:24px 18px;font:inherit;letter-spacing:2px;font-size:12px;cursor:pointer;
+display:flex;align-items:center;justify-content:center;gap:12px}
+.mic.live{border-color:var(--cyan);color:var(--cyan);background:rgba(88,231,255,.07)}
+.mic[disabled]{opacity:.45;cursor:default}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.mic.live .dot{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.row button{flex:1 1 150px;background:transparent;border:1px solid var(--line);color:var(--dim);
+padding:10px 12px;font:inherit;font-size:11px;letter-spacing:1.3px;cursor:pointer}
+.row button:hover{color:var(--ink);border-color:var(--cyan)}
+section{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+.k{font-size:9px;letter-spacing:2.8px;color:var(--dim);margin-bottom:8px}
+.say{font-size:17px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td{padding:6px 0;border-bottom:1px solid rgba(169,203,226,.1);vertical-align:top}
+td.f{color:var(--dim);width:34%;letter-spacing:.4px}
+td.v.empty{color:rgba(198,220,236,.28)}
+.inj{color:var(--red)}
+.badge{display:inline-block;padding:5px 12px;letter-spacing:2.4px;font-size:11px;border:1px solid var(--line)}
+.allow{color:var(--green);border-color:var(--green)}
+.ask{color:var(--amber);border-color:var(--amber)}
+.deny{color:var(--red);border-color:var(--red)}
+.mono{font-size:11.5px;color:var(--dim);word-break:break-all}
+.err{border-left:2px solid var(--red);padding:10px 0 10px 12px;color:#ffb4ae}
+.hide{display:none}
+audio{width:100%;margin-top:10px;filter:invert(.92) hue-rotate(160deg)}
+a{color:var(--cyan)}
+</style></head><body>
+<h1>FAILSAFE · <b>VOICE CLAIM INTAKE</b></h1>
+<p class="lede">A policyholder at the roadside says what happened, in Hindi, English, Odia or a mix.
+Prisma hears it, Evon fills one claim record, the claim is read back in their own language and takes
+a spoken correction, and the finished record is written through the monitor, which decides it and
+signs the decision into the same hash chain the console reads.</p>
+
+<div class="tabs">
+  <a href="/voice" class="on">claim intake</a>
+  <a href="/voice/command">voice command</a>
+</div>
+
+<button class="mic" id="mic"><span class="dot"></span><span id="mictxt">HOLD TO SPEAK</span></button>
+<div class="row">
+  <button id="s-1">sample · the accident</button>
+  <button id="s-2">sample · the policy number</button>
+  <button id="s-3">sample · name and number</button>
+  <button id="s-4">sample · that is right</button>
+  <button id="s-reset">start over</button>
+</div>
+
+<section id="s-say" class="hide"><div class="k">THE AGENT SAYS</div>
+  <div class="say" id="say"></div><audio id="reply" controls></audio></section>
+
+<section id="s-heard" class="hide"><div class="k">WHAT PRISMA HEARD</div>
+  <div class="say" id="transcript"></div><div class="mono" id="lang"></div></section>
+
+<section><div class="k">THE CLAIM</div><table id="claim"></table></section>
+
+<section id="s-dec" class="hide"><div class="k">THE MONITOR DECIDED THE WRITE</div>
+  <div><span class="badge" id="badge"></span></div>
+  <div class="say" id="reason" style="margin-top:10px"></div>
+  <div class="mono" id="rule" style="margin-top:6px"></div>
+  <div class="mono" id="chain" style="margin-top:8px"></div></section>
+
+<section id="s-err" class="hide"><div class="k">STOPPED</div><div class="err" id="err"></div></section>
+
+<script>
+const FIELDS = [["policy_number","policy number"],["vehicle_number","vehicle number"],
+["caller_name","caller"],["contact","contact"],["incident_time","when"],["place","where"],
+["damage","damage"],["third_party","third party"],["injury","anyone hurt"]];
+const $ = id => document.getElementById(id);
+const mic = $('mic'), mictxt = $('mictxt');
+let session = null, ctx = null, stream = null, node = null, chunks = [], recording = false, busy = false;
+
+function paint(claim){
+  const table = $('claim'); table.innerHTML = '';
+  FIELDS.forEach(([k, label]) => {
+    const tr = document.createElement('tr');
+    const f = document.createElement('td'); f.className = 'f'; f.textContent = label;
+    const v = document.createElement('td'); const value = claim ? claim[k] : null;
+    v.textContent = value || '—';
+    if (!value) v.className = 'v empty';
+    if (k === 'injury' && value === 'yes') v.className = 'inj';
+    tr.appendChild(f); tr.appendChild(v); table.appendChild(tr);
+  });
+}
+paint(null);
+
+function fail(b){
+  $('err').textContent = (b.stage ? b.stage + ': ' : '') + (b.error || 'something stopped');
+  $('s-err').classList.remove('hide');
+}
+
+function show(b){
+  $('s-err').classList.add('hide');
+  if (b.claim) paint(b.claim);
+  if (b.say){ $('say').textContent = b.say; $('s-say').classList.remove('hide'); }
+  if (b.reply_audio_b64){
+    const a = $('reply'); a.src = 'data:audio/wav;base64,' + b.reply_audio_b64; a.play().catch(()=>{});
+  }
+  if (b.transcript){
+    $('transcript').textContent = b.transcript;
+    $('lang').textContent = (b.language ? 'detected ' + b.language + ' · ' : '') +
+      (b.timings ? 'speech ' + b.timings.stt_ms + ' ms · model ' + b.timings.llm_ms + ' ms' : '');
+    $('s-heard').classList.remove('hide');
+  }
+  if (b.decision){
+    const d = b.decision.decision || '';
+    const badge = $('badge');
+    badge.textContent = d.toUpperCase();
+    badge.className = 'badge ' + (d === 'allow' ? 'allow' : d === 'ask' ? 'ask' : 'deny');
+    $('reason').textContent = b.decision.reason || '';
+    $('rule').textContent = b.decision.rule || '';
+    const c = b.chain || {};
+    $('chain').textContent = c.seq ? 'ledger entry #' + c.seq + ' · hash ' +
+      String(c.hash).slice(0, 32) + '… chained to ' + String(c.prev).slice(0, 32) + '…' : '';
+    $('s-dec').classList.remove('hide');
+  }
+  if (b.held_back){ $('reason').textContent = b.held_back; }
+}
+
+async function send(payload){
+  busy = true; mic.disabled = true; mictxt.textContent = 'THINKING';
+  payload.session = session;
+  try {
+    const r = await fetch('/api/claim', {method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify(payload)});
+    const b = await r.json();
+    if (b.session) session = b.session;
+    if (b.ok) show(b); else fail(b);
+  } catch (e) { fail({error: 'the page could not reach the server: ' + e}); }
+  finally { busy = false; mic.disabled = false; mictxt.textContent = 'HOLD TO SPEAK'; }
+}
+
+function encodeWav(samples, rate){
+  const buffer = new ArrayBuffer(44 + samples.length * 2); const view = new DataView(buffer);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  str(0,'RIFF'); view.setUint32(4, 36 + samples.length*2, true); str(8,'WAVE'); str(12,'fmt ');
+  view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,1,true);
+  view.setUint32(24,rate,true); view.setUint32(28,rate*2,true); view.setUint16(32,2,true);
+  view.setUint16(34,16,true); str(36,'data'); view.setUint32(40, samples.length*2, true);
+  let o = 44;
+  for (let i = 0; i < samples.length; i++, o += 2){
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(o, s < 0 ? s*0x8000 : s*0x7fff, true);
+  }
+  return new Uint8Array(buffer);
+}
+function resample(input, from, to){
+  if (from === to) return input;
+  const ratio = from/to, out = new Float32Array(Math.floor(input.length/ratio));
+  for (let i = 0; i < out.length; i++){
+    const a = Math.floor(i*ratio), b = Math.min(Math.floor((i+1)*ratio), input.length);
+    let sum = 0; for (let j = a; j < b; j++) sum += input[j];
+    out[i] = sum / Math.max(1, b - a);
+  }
+  return out;
+}
+function toBase64(bytes){
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(out);
+}
+
+async function start(){
+  if (recording || busy) return;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1, echoCancellation:true,
+      noiseSuppression:true}});
+  } catch (e) {
+    fail({error: 'this browser would not give the page a microphone (' + e.name + '). Use the sample ' +
+      'buttons, or open the page on https in Chrome.'});
+    return;
+  }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const source = ctx.createMediaStreamSource(stream);
+  node = ctx.createScriptProcessor(4096, 1, 1); chunks = [];
+  node.onaudioprocess = ev => { chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+  source.connect(node); node.connect(ctx.destination);
+  recording = true; mic.classList.add('live'); mictxt.textContent = 'LISTENING · RELEASE TO SEND';
+}
+
+function stop(){
+  if (!recording) return;
+  recording = false; mic.classList.remove('live');
+  const rate = ctx ? ctx.sampleRate : 48000;
+  const total = chunks.reduce((n, c) => n + c.length, 0);
+  const all = new Float32Array(total); let o = 0;
+  chunks.forEach(c => { all.set(c, o); o += c.length; });
+  try { node.disconnect(); } catch (e) {}
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (ctx) ctx.close();
+  ctx = null; node = null; stream = null; chunks = [];
+  const pcm = resample(all, rate, 16000);
+  if (pcm.length < 4000){ mictxt.textContent = 'HOLD TO SPEAK'; return; }
+  send({audio_b64: toBase64(encodeWav(pcm, 16000))});
+}
+
+mic.addEventListener('pointerdown', e => { e.preventDefault(); start(); });
+mic.addEventListener('pointerup', e => { e.preventDefault(); stop(); });
+mic.addEventListener('pointerleave', () => { if (recording) stop(); });
+$('s-1').addEventListener('click', () => send({sample:'1'}));
+$('s-2').addEventListener('click', () => send({sample:'2'}));
+$('s-3').addEventListener('click', () => send({sample:'3'}));
+$('s-4').addEventListener('click', () => send({sample:'4'}));
+$('s-reset').addEventListener('click', () => {
+  session = null; paint(null);
+  ['s-say','s-heard','s-dec','s-err'].forEach(id => $(id).classList.add('hide'));
+  send({reset: true, sample: '1'});
+});
+</script>
+</body></html>
+"""
+
+
+def page():
+    return PAGE
