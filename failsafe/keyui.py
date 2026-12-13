@@ -377,6 +377,48 @@ function drawChain(c2,hashes,x0,y0,maxW,maxH){
   });
   c2.restore();
 }
+
+/* the token: minted for one call, spent when the turn is signed, and it
+   cannot come back. Drawn on the same ground as the key, at the decision. */
+function drawToken(c2,x,y,r,mode){
+  c2.save();
+  const rx=r, ry=r*0.70;
+  const spent=(mode==='spent'), live=(mode==='minted');
+  const dim=spent?0.55:1;
+  c2.translate(x,y);
+  /* the face */
+  const fg=c2.createLinearGradient(0,-ry,0,ry);
+  fg.addColorStop(0,'rgba(74,86,97,'+dim+')');
+  fg.addColorStop(0.45,'rgba(40,50,59,'+dim+')');
+  fg.addColorStop(1,'rgba(18,24,30,'+dim+')');
+  c2.beginPath();c2.ellipse(0,0,rx,ry,0,0,Math.PI*2);c2.fillStyle=fg;c2.fill();
+  /* rim and a fine inner bevel */
+  c2.lineWidth=2;c2.strokeStyle=live?'rgba(88,231,255,.55)':'rgba(190,215,235,'+(0.30*dim)+')';
+  c2.beginPath();c2.ellipse(0,0,rx,ry,0,0,Math.PI*2);c2.stroke();
+  c2.lineWidth=1;c2.strokeStyle='rgba(214,236,250,'+(0.22*dim)+')';
+  c2.beginPath();c2.ellipse(0,-1,rx*0.80,ry*0.78,0,0,Math.PI*2);c2.stroke();
+  /* the punched notch on the rim */
+  c2.fillStyle='rgba(6,10,14,.85)';
+  c2.beginPath();c2.arc(0,-ry+1,r*0.10,0,Math.PI*2);c2.fill();
+  /* the stamped code on the face */
+  c2.strokeStyle=spent?'rgba(150,170,185,.30)':'rgba(206,228,242,.55)';
+  c2.lineWidth=2;
+  for(let i=0;i<3;i++){
+    const w=rx*0.46-i*r*0.06;
+    c2.beginPath();c2.moveTo(-w,-6+i*10);c2.lineTo(w,-6+i*10);c2.stroke();
+  }
+  if(spent){
+    /* one crack, and the light gone out of it */
+    c2.strokeStyle='rgba(255,162,60,.75)';c2.lineWidth=1.4;
+    c2.beginPath();c2.moveTo(-rx*0.45,-ry*0.45);c2.lineTo(-rx*0.05,0);c2.lineTo(rx*0.22,ry*0.12);
+    c2.lineTo(rx*0.5,ry*0.5);c2.stroke();
+  }else if(live){
+    const gl=c2.createRadialGradient(0,0,r*0.2,0,0,r*1.6);
+    gl.addColorStop(0,'rgba(88,231,255,.16)');gl.addColorStop(1,'rgba(88,231,255,0)');
+    c2.fillStyle=gl;c2.beginPath();c2.ellipse(0,0,r*1.6,r*1.2,0,0,Math.PI*2);c2.fill();
+  }
+  c2.restore();
+}
 function paint(s){
   const c=counts(s.now);
   const K1='rgba(150,180,200,.52)', K2='rgba(214,234,247,.90)', K3='rgba(138,166,186,.42)';
@@ -393,6 +435,18 @@ function paint(s){
   txt(String(c.a),1290,118,{size:27,font:DISP,color:K2,align:'right'});
   txt(String(c.d),1408,118,{size:27,font:DISP,color:'#ffa23c',align:'right'});
   txt(String(c.h),1536,118,{size:27,font:DISP,color:K2,align:'right'});
+
+  // the token for this call: minted while it waits, spent once it is signed
+  const tokEv=s.last;
+  const tokSpent=tokEv && (tokEv.kind==='approved'||tokEv.kind==='deny') && s.since<6;
+  if(tokEv && (tokEv.kind==='ask'||tokSpent)){
+    const spent=!!tokSpent;
+    try{
+      drawToken(ctx,1384,268,52,spent?'spent':'minted');
+      txt(spent?'SPENT':'MINTED',1384,352,{size:8,track:3,color:spent?'rgba(255,162,60,.8)':'rgba(88,231,255,.85)',align:'center'});
+      txt('ONE CALL',1384,368,{size:7,track:2.6,color:'rgba(169,203,226,.45)',align:'center'});
+    }catch(err){}
+  }
 
   // the ledger chain, one block per entry, newest on the right
   const evs=(EV.events||[]).slice(-8);
