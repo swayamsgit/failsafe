@@ -557,6 +557,17 @@ class KeyServer:
                 self.send_header("content-type", ctype)
                 self.send_header("content-length", str(len(data)))
                 self.send_header("cache-control", "no-store")
+                # the console is a security surface, so it carries the headers a
+                # scanner looks for: no framing, no sniffing, no referrer leaks,
+                # and a policy that allows only what the page actually uses
+                self.send_header("x-frame-options", "DENY")
+                self.send_header("x-content-type-options", "nosniff")
+                self.send_header("referrer-policy", "no-referrer")
+                self.send_header("permissions-policy", "geolocation=(), microphone=(), camera=()")
+                self.send_header("content-security-policy",
+                                 "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                                 "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                                 "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
                 self.end_headers()
                 self.wfile.write(data)
 
