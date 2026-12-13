@@ -70,7 +70,7 @@ section.band>.wrap{position:relative;z-index:1}
 .none{font-size:12px;opacity:.6;padding:16px 0 6px}
 
 /* the chain */
-#ledger{list-style:none;overflow:auto;margin-top:10px;padding-right:10px;scrollbar-width:thin;flex:1;min-height:180px}
+#ledger{list-style:none;overflow:auto;margin-top:10px;padding-right:10px;scrollbar-width:thin;flex:1;min-height:180px;max-height:560px}
 #ledger li{display:grid;grid-template-columns:26px 1fr auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11.5px}
 #ledger .sq{font-family:var(--disp);font-size:11px;opacity:.5;font-variant-numeric:tabular-nums}
 #ledger .tl{letter-spacing:.02em}
