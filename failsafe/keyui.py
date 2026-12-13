@@ -663,7 +663,8 @@ class KeyServer:
                         ext = os.path.splitext(full)[1].lower()
                         kind = {".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml",
                                 ".woff2": "font/woff2", ".css": "text/css", ".ico": "image/x-icon",
-                                ".mp4": "video/mp4", ".webm": "video/webm"}.get(ext)
+                                ".mp4": "video/mp4", ".webm": "video/webm",
+                                ".html": "text/html; charset=utf-8"}.get(ext)
                         if kind:
                             with open(full, "rb") as fh:
                                 return self._send(fh.read(), kind)

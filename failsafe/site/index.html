@@ -1,10 +1,19 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" class="no-js"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style id="faces">
+/* the two faces, served from this origin, so nothing falls back to a system font */
+@font-face{font-family:'Silkscreen';font-style:normal;font-weight:400;font-display:swap;src:url('/site/assets/Silkscreen-400.woff2') format('woff2')}
+@font-face{font-family:'Silkscreen';font-style:normal;font-weight:700;font-display:swap;src:url('/site/assets/Silkscreen-700.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url('/site/assets/IBMPlexMono-400.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url('/site/assets/IBMPlexMono-500.woff2') format('woff2')}
+</style>
+<link rel="preload" as="font" type="font/woff2" href="/site/assets/Silkscreen-700.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/site/assets/IBMPlexMono-400.woff2" crossorigin>
 <title>FAILSAFE — a boundary at the action, not a request</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060A'/%3E%3Cpath d='M9 8h15v4H14v5h9v4h-9v7h-5z' fill='%2358E7FF'/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
 <style>
 :root{--mint:#05060A;--ink:#D7F2FA;--ink2:#9FC6D2;--line:rgba(150,225,255,.16);--line2:rgba(150,225,255,.30);--acc:#58E7FF;--mono:'IBM Plex Mono',ui-monospace,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -536,7 +545,8 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   .cnr{display:none}
   section.band[data-n]::before{font-size:96px;opacity:.55}
 }
-</style></head><div id="glow" aria-hidden="true"></div>
+</style><script>document.documentElement.className="js";</script>
+</head><div id="glow" aria-hidden="true"></div>
 <body>
 <div class="field" aria-hidden="true">
   <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i><i class="b b5"></i>
@@ -646,8 +656,8 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   <div class="grid-bg"></div>
   <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
     <div class="eyebrow">03 &middot; The turn</div>
-    <h2>The turn</h2>
-    <p class="lede">Read those again and notice what they are. They are warnings, not mechanisms. What exists today is research, evaluations and policy: papers that measure the risk, benchmarks that score a model, laws that ask a company to describe what it did. All of it sits above the action. None of it sits at the action. When an agent decides to mail a customer list to an address it just read on a web page, there is no boundary at that call. There is a rule in a prompt, written by the same model an attacker is talking to. That is the gap. A warning is not a wall.</p>
+    <p class="lede">Read those again and notice what they are. They are warnings, not mechanisms. What exists today is research, evaluations and policy: papers that measure the risk, benchmarks that score a model, laws that ask a company to describe what it did. All of it sits above the action. None of it sits at the action. When an agent decides to mail a customer list to an address it just read on a web page, there is no boundary at that call. There is a rule in a prompt, written by the same model an attacker is talking to. That is the gap.</p>
+    <p class="boom">A warning<br>is not a wall.</p>
     <div class="gate">
       <div class="l">
         <div class="eyebrow">What exists, and where it sits</div>
@@ -772,7 +782,7 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
   const ctx=cv.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const buf=document.createElement('canvas'), bx=buf.getContext('2d');
-  const img=new Image(); img.decoding='async'; img.src='/site/character.png';
+  const img=new Image(); img.decoding='async'; img.src='/site/character.jpg';
   let W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,1.6),ps=[],base=null,ox=0,oy=0,dw=0,dh=0;
   let t0=performance.now(),waiting=false,flareT=0;
   window.addEventListener('erasure:run',function(){flareT=performance.now();});
@@ -888,4 +898,184 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
 })();
 
 </script>
+<style id="act2">
+/* ============================================================
+   act two: rhythm, evidence, and weight
+   the same words, arranged so the page has a pulse: a section
+   that accelerates, quotes that stop the clock, a turn that is
+   almost empty, and a product section that gets dense.
+   ============================================================ */
+
+/* --- the spine of the reading: every band breathes differently --- */
+.band{--pad:clamp(64px,9vh,120px)}
+#pace{--pad:clamp(48px,7vh,88px)}
+#say{--pad:clamp(40px,6vh,72px)}
+#turn{--pad:clamp(72px,12vh,160px)}
+#what-it-is{--pad:clamp(56px,8vh,96px)}
+#how{--pad:clamp(56px,8vh,96px)}
+.band>.wrap{padding-top:var(--pad);padding-bottom:var(--pad)}
+
+/* headings carry the weight, the lede steps back so it can */
+.band h2{font-size:clamp(26px,3.2vw,46px)!important;line-height:1.05!important;max-width:24ch}
+.band .eyebrow{opacity:.5}
+.band .lede{max-width:58ch}
+
+/* ---------- 01 the pace: it accelerates ---------- */
+#pace .steps{display:block;margin-top:clamp(24px,4vh,48px);border-top:1px solid var(--line)}
+#pace .step{display:grid;grid-template-columns:76px 1fr auto;grid-template-areas:"n h v" "n p v";
+  gap:2px 22px;align-items:baseline;border-bottom:1px solid var(--line);
+  padding:26px 4px;transition:background .25s ease}
+/* each row arrives faster than the one before it: the section speeds up as it reads */
+#pace .step:nth-child(2){padding:21px 4px}
+#pace .step:nth-child(3){padding:16px 4px}
+#pace .step:nth-child(4){padding:11px 4px}
+#pace .step:nth-child(5){padding:7px 4px}
+#pace .step .n{grid-area:n;font-family:'Silkscreen',monospace;font-size:13px;color:var(--acc);opacity:.85;
+  text-align:right;padding-right:2px}
+#pace .step h3{grid-area:h;font-family:'Silkscreen',monospace;font-weight:400;font-size:clamp(13px,1.5vw,19px);
+  letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
+#pace .step p{grid-area:p;font-size:11.5px;line-height:1.5;color:var(--ink2);max-width:62ch}
+#pace .step .v{grid-area:v;font-size:9px;letter-spacing:.16em;text-transform:uppercase;opacity:.45}
+#pace .step .v a{color:inherit}
+#pace .step:hover{background:rgba(88,231,255,.03)}
+#pace .step:hover .v{opacity:.9;color:var(--acc)}
+
+/* ---------- 02 what they say: the clock stops ---------- */
+#say .lede{max-width:52ch;opacity:.8}
+#say .sysgrid{display:block;margin-top:clamp(20px,4vh,40px)}
+#say .syspanel{display:flex;flex-direction:column;justify-content:center;
+  min-height:min(74vh,620px);border:0;border-top:1px solid var(--line);padding:clamp(36px,7vh,72px) 0;
+  background:none;max-width:min(1080px,92%)}
+#say .syspanel:last-child{border-bottom:1px solid var(--line)}
+#say .syspanel .cm,#say .syspanel .cellfield{display:none}
+#say .syspanel .nm{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+#say .syspanel .eng{font-size:10.5px;letter-spacing:.06em;color:var(--ink2);opacity:.75;margin-bottom:clamp(18px,3vh,32px)}
+#say .syspanel{min-height:auto;padding:clamp(26px,4.4vh,52px) 0}
+#say .syspanel .eng{margin-bottom:clamp(14px,2.2vh,24px)}
+#say .syspanel .holds{font-family:'IBM Plex Mono',monospace;font-size:clamp(23px,3.15vw,48px);
+  line-height:1.22;letter-spacing:-.015em;color:var(--ink);max-width:30ch;text-wrap:balance}
+#say .syspanel .cts{margin-top:clamp(18px,3vh,28px)}
+#say .syspanel .cts a{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);
+  opacity:.5;text-decoration:none;border-bottom:1px solid transparent}
+#say .syspanel .cts a:hover{opacity:1;color:var(--acc);border-bottom-color:var(--acc)}
+
+/* ---------- 03 the turn: the emptiest, heaviest moment ---------- */
+#turn{min-height:100vh;display:flex;align-items:center}
+#turn .wrap{width:100%}
+#turn h2{font-size:clamp(12px,1.1vw,14px)!important;font-family:'IBM Plex Mono',monospace!important;
+  letter-spacing:.24em!important;text-transform:uppercase;opacity:.45;max-width:none}
+#turn .lede{font-size:11.5px!important;line-height:1.7!important;max-width:46ch!important;opacity:.55;
+  margin-top:18px}
+#turn .boom{display:block;margin:clamp(30px,7vh,70px) 0 0;font-family:'Silkscreen',monospace;
+  font-size:clamp(30px,4.9vw,66px);line-height:1.02;letter-spacing:-.015em;text-transform:uppercase;
+  color:var(--ink);max-width:22ch}
+#turn .gate{margin-top:clamp(40px,9vh,96px);opacity:.42;font-size:10px;transition:opacity .4s ease}
+#turn .gate:hover{opacity:.85}
+#turn .gate .eyebrow{font-size:8.5px}
+
+/* ---------- 04 what failsafe is: dense and technical ---------- */
+#what-it-is .proof{border:1px solid var(--line2);margin-top:clamp(20px,3vh,34px)}
+#what-it-is .proof div{border-right:1px solid var(--line);padding:18px 16px}
+#what-it-is .proof .big{font-family:'Silkscreen',monospace;font-size:clamp(26px,3vw,40px);line-height:1;color:var(--acc)}
+#what-it-is .proof .lab{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-top:8px}
+#what-it-is .spec{margin-top:14px;border:1px solid var(--line)}
+#what-it-is .spec .sh{padding:9px 14px;font-size:8.5px;letter-spacing:.16em;opacity:.55}
+#what-it-is .spec .chain{display:grid;grid-template-columns:repeat(5,1fr)}
+#what-it-is .spec .node{border-right:1px solid var(--line);padding:14px 12px;font-size:10px;line-height:1.45}
+#what-it-is .spec .node:last-child{border-right:0}
+#what-it-is .spec .node b{display:block;font-family:'Silkscreen',monospace;font-size:10px;color:var(--acc);margin-bottom:8px}
+#what-it-is .spec .node span{display:block;opacity:.9}
+#what-it-is .spec .node em{display:block;font-style:normal;opacity:.5;margin-top:6px;font-size:9.5px}
+#what-it-is .spec .sla{display:inline-block;margin:0;padding:11px 14px;border-top:1px solid var(--line);width:100%;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+#what-it-is .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#what-it-is .links a{border:1px solid var(--line2);padding:9px 13px;font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink);text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+#what-it-is .links a:hover{background:var(--acc);color:#04121A;border-color:var(--acc)}
+
+/* ---------- 05 how it holds: a numbered instrument ---------- */
+#how .harness{margin-top:clamp(20px,3vh,34px);border:1px solid var(--line)}
+#how .harness .hd{padding:10px 14px;font-size:8.5px;letter-spacing:.16em;border-bottom:1px solid var(--line);opacity:.6}
+#how .harness ol{list-style:none;counter-reset:h}
+#how .harness li{display:block!important;counter-increment:h;position:relative;
+  padding:12px 16px 12px 56px!important;font-size:11.5px;line-height:1.6;border-bottom:1px solid var(--line);
+  color:var(--ink2);max-width:88ch}
+#how .harness li:last-child{border-bottom:0}
+#how .harness li:before{content:counter(h,decimal-leading-zero);position:absolute;left:16px;top:11px;
+  font-family:'Silkscreen',monospace;font-size:10px;color:var(--acc);opacity:.8}
+
+
+/* the pale panels from the old page would shout here; the page is dark, the
+   evidence is the only thing allowed to be bright */
+#turn .gate .r{background:transparent!important;color:var(--ink2)!important;
+  border-left:1px solid var(--line)!important}
+#turn .gate .r .row{border-bottom-color:var(--line)!important}
+#how .harness,#how .harness .hd,#how .harness ol,#how .harness li{background:transparent!important}
+#how .harness{color:var(--ink2)!important}
+#how .harness .hd{color:var(--ink2)!important}
+#how .harness li{color:var(--ink2)!important}
+
+/* ---------- motion, with restraint ---------- */
+@media (prefers-reduced-motion: no-preference){
+  html.js .rise{opacity:0;transform:translateY(16px);
+    transition:opacity .85s cubic-bezier(.22,.7,.2,1),transform .85s cubic-bezier(.22,.7,.2,1)}
+  html.js .rise.in{opacity:1;transform:none}
+  #say .syspanel .holds{transition-delay:.06s}
+}
+
+/* ---------- 390 first: the phone is the judge's first screen ---------- */
+@media (max-width:640px){
+  .band>.wrap{padding-left:18px!important;padding-right:18px!important}
+  .band h2{font-size:clamp(22px,7.2vw,30px)!important;max-width:20ch}
+  .band .lede{font-size:11.5px!important}
+  #pace .step{grid-template-columns:44px 1fr;grid-template-areas:"n h" "n p" "n v";gap:3px 12px;
+    padding:16px 2px!important}
+  #pace .step .n{font-size:11px;text-align:left}
+  #pace .step h3{font-size:12.5px}
+  #pace .step .v{font-size:8.5px;opacity:.55}
+  #say .syspanel{min-height:auto;padding:34px 0;max-width:100%}
+  #say .syspanel .holds{font-size:20px;line-height:1.3;max-width:none}
+  #turn{min-height:auto}
+  #turn .lede{font-size:11px!important;max-width:none!important}
+  #turn .boom{font-size:clamp(26px,7.6vw,40px);margin-top:26px;line-height:1.06}
+  #what-it-is .proof{grid-template-columns:1fr 1fr}
+  #what-it-is .proof div{border-bottom:1px solid var(--line)}
+  #what-it-is .proof div:nth-child(2n){border-right:0}
+  #what-it-is .spec .chain{grid-template-columns:1fr}
+  #what-it-is .spec .node{border-right:0;border-bottom:1px solid var(--line)}
+  #how .harness li{font-size:10.5px;padding-left:46px}
+  #spinelabel{bottom:10px;left:10px;font-size:8px;padding:4px 7px}
+}
+
+</style>
+<script>
+/* one reveal per block, barely there: 16px and a slow curve, nothing bouncing */
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  var targets=[].slice.call(document.querySelectorAll(
+    '#pace .step, #say .syspanel, #turn .lede, #what-it-is .proof, #what-it-is .spec, #what-it-is .links, #how .harness, .band h2'));
+  targets.forEach(function(el,i){
+    el.classList.add('rise');
+    el.style.transitionDelay=(Math.min(i%6,5)*45)+'ms';
+  });
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{rootMargin:'0px 0px -12% 0px',threshold:0.08});
+  targets.forEach(function(el){ io.observe(el); });
+})();
+</script>
+<style id="act3">
+/* ---- mobile (390 first) ---- */
+@media (max-width:640px){
+  .side{position:absolute!important;left:0!important;right:0!important;top:auto!important;
+        bottom:82px!important;width:auto!important;max-width:none!important;padding:0 14px!important}
+  .bot{height:auto!important;min-height:66px!important;padding:12px 14px!important}
+  .refuse li{flex-direction:column!important;gap:2px!important}
+  .refuse li b{min-width:0!important}
+  #spinelabel{display:none!important}
+  .wrap{padding-left:18px!important;padding-right:18px!important}
+  #how .harness li{padding-left:44px!important}
+  #how .harness li:before{left:12px!important}
+}
+</style>
 </body></html>
