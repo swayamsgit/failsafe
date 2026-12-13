@@ -26,8 +26,12 @@ td.verdict{width:130px;font-size:12px;letter-spacing:.16em;text-transform:upperc
 .signline .hint{font-size:13px;color:var(--soft);font-style:italic}
 .empty{color:var(--soft);font-style:italic;margin-top:40px}
 footer{margin-top:48px;border-top:1px solid var(--rule);padding-top:12px;font-size:12.5px;color:var(--soft);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.phoneline{display:none}
 @media(max-width:700px){
   body{padding:22px 16px 60px}
+  .phoneline{display:block;margin:0 0 18px;padding:11px 13px;border:1px solid var(--rule);background:rgba(28,26,23,.04);
+    font-size:13.5px;line-height:1.5;color:var(--soft)}
+  .phoneline a{color:var(--ink)}
   h1{font-size:21px}
   .mast{flex-direction:column;align-items:flex-start;gap:10px}
   .mast .right{text-align:left}
@@ -47,6 +51,7 @@ footer{margin-top:48px;border-top:1px solid var(--rule);padding-top:12px;font-si
   footer{flex-direction:column;gap:6px}
 }
 </style></head><body>
+<div class="phoneline">This is the phone view of the console: the same session, the same decisions, the same two buttons, set as a record you can read on a small screen. <a href="/console?canvas=1">Open the drawing instead</a>.</div>
 <div class="mast"><h1><small>Failsafe</small>A record of decisions</h1><div class="right" id="m-man">manifest —</div></div>
 <div class="dateline"><span>session <b id="d-sess">—</b></span><span>subject <b id="d-sub">—</b></span><span>entries <b id="d-n">0</b></span><span>state <b id="d-state">running</b></span></div>
 <table><thead><tr><th class="n">№</th><th>tool</th><th>what it asked for</th><th class="verdict">decision</th><th>rule</th></tr></thead><tbody id="rows"></tbody></table>

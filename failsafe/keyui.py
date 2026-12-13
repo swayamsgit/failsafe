@@ -509,11 +509,12 @@ if(window.matchMedia('(max-width:700px)').matches&&!/canvas=1/.test(location.sea
 
 
 def page_html(css, body, ev, mode):
-    return (PAGE.replace("__CSS__", css)
+    from .pointerlight import inject
+    return inject(PAGE.replace("__CSS__", css)
                 .replace("__BODY__", body)
                 .replace("__EV__", "window.EV=%s;" % json.dumps(ev))
                 .replace("__JS__", JS.replace("__MODE__", mode))
-                .replace("__JS2__", JS2.replace("__MODE__", mode)))
+                .replace("__JS2__", JS2.replace("__MODE__", mode))))
 
 
 def _target_of(args):
@@ -696,8 +697,9 @@ class KeyServer:
                     name = {"/v1": "terminal.html", "/v2": "ledger.html", "/v3": "control.html"}[path]
                     view = os.path.join(os.path.dirname(os.path.abspath(__file__)), "views", name)
                     if os.path.exists(view):
+                        from .pointerlight import inject
                         with open(view, "r", encoding="utf-8") as fh:
-                            return self._send(fh.read(), "text/html; charset=utf-8")
+                            return self._send(inject(fh.read()), "text/html; charset=utf-8")
                     return self._send("view missing: %s" % name, "text/plain; charset=utf-8", 404)
                 if path == "/api/state":
                     return self._send(json.dumps(outer.state()))

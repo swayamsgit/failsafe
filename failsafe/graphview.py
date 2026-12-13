@@ -137,10 +137,12 @@ def render(declared):
         % (summary.get("nodes", 0), summary.get("edges", 0), summary.get("communities", 0))
     ) if data.get("available") else data.get("why", "no graph")
 
-    return PAGE.replace("__DIAGRAM__", diagram(data)) \
+    out = PAGE.replace("__DIAGRAM__", diagram(data)) \
                .replace("__ROWS__", "".join(rows)) \
                .replace("__DRIFT__", drift_line) \
                .replace("__HEAD__", head)
+    from .pointerlight import inject
+    return inject(out)
 
 
 PAGE = r"""<!doctype html>

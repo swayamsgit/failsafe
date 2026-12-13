@@ -45,7 +45,7 @@ def render(copy=None):
     proof = "".join('<div class="stat"><div class="n">%s</div><div class="l">%s</div></div>'
                     % (_esc(s.get("n")), _esc(s.get("l"))) for s in copy.get("proof") or [])
     cta = copy.get("cta") or {}
-    return TEMPLATE.format(
+    out = TEMPLATE.format(
         kicker=_esc(copy.get("kicker")),
         headline=_esc(copy.get("headline")),
         standfirst=_esc(copy.get("standfirst")),
@@ -56,6 +56,8 @@ def render(copy=None):
         cta_href=_esc(cta.get("href") or "/console"),
         cta_note=_esc(cta.get("note")),
     )
+    from ..pointerlight import inject
+    return inject(out)
 
 
 TEMPLATE = """<!doctype html>

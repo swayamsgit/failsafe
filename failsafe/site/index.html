@@ -404,7 +404,17 @@ section.band{counter-increment:sec}
   #top{min-height:100vh}
 }
 @media(max-width:700px){
-  .tlog{max-height:150px}
+  /* the hero becomes a stack on a phone: the art keeps the top, then the
+     terminal at full height, then the button with clear space under it.
+     Nothing sits on top of the terminal, so no line is ever covered. */
+  #top{height:auto!important;min-height:100svh!important;display:flex;flex-direction:column;
+       justify-content:flex-end;padding-top:58svh}
+  .chrome{position:static!important}
+  .side{position:static!important;bottom:auto!important;padding:0 16px!important}
+  .term{position:static!important;margin:0 0 18px!important;max-height:none!important}
+  .tlog{max-height:none!important;overflow:visible!important}
+  .bot{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;
+       height:auto!important;margin:0!important}
   .word{font-size:clamp(34px,11vw,52px)!important}
 }
 </style><style>
@@ -1112,4 +1122,12 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
 #how .adxlinks a{color:var(--acc);text-decoration:none;opacity:.85;border-bottom:1px solid rgba(88,231,255,.3)}
 #how .adxlinks a:hover{opacity:1}
 </style>
+<script>
+/* on a phone the console opens as the record view, so the button says so */
+(function(){
+  if(!window.matchMedia('(max-width:700px)').matches) return;
+  var b=document.getElementById('run');
+  if(b) b.textContent='Open the console \u00b7 phone view';
+})();
+</script>
 </body></html>

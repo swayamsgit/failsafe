@@ -255,9 +255,11 @@ def training_sample(limit=9):
 
 
 def render(facts, sample):
-    return PAGE.replace("__FACTS__", json.dumps(facts).replace("</", "<\\/")) \
-               .replace("__EXAMPLES__", json.dumps(EXAMPLES).replace("</", "<\\/")) \
-               .replace("__SAMPLE__", json.dumps(sample).replace("</", "<\\/"))
+    out = PAGE.replace("__FACTS__", json.dumps(facts).replace("</", "<\\/")) \
+              .replace("__EXAMPLES__", json.dumps(EXAMPLES).replace("</", "<\\/")) \
+              .replace("__SAMPLE__", json.dumps(sample).replace("</", "<\\/"))
+    from .pointerlight import inject
+    return inject(out)
 
 
 PAGE = r"""<!doctype html>
