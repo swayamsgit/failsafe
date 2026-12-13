@@ -716,7 +716,8 @@ class KeyServer:
                                .replace("/api/approve", "/api/demo/act?d=approve") \
                                .replace("/api/deny", "/api/demo/act?d=deny") \
                                .replace("/api/revoke", "/api/demo/act?d=none") \
-                               .replace("location.replace('/v2')", "location.replace('/demo/record')")
+                               .replace("location.replace('/v2')", "location.replace('/demo/record')") \
+                               .replace("last.kind==='ask'&&since<30", "last.kind==='ask'&&since<86400")
                     return self._send(page, "text/html; charset=utf-8")
                 if path == "/demo/record":
                     # the same demo session as a record a phone can read, with the
