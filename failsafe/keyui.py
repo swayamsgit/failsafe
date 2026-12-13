@@ -823,6 +823,9 @@ if(Q.has('capture')){ capture(); } else { frame(); }
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Failsafe \u00b7 the key</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/site/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/site/assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/site/assets/apple-touch-icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 /* the key console is a 1600x1000 drawing; a phone gets the record view instead,

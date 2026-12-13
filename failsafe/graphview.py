@@ -149,6 +149,9 @@ PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Failsafe - the code graph</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/site/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/site/assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/site/assets/apple-touch-icon-180.png">
 <style>
 @font-face{font-family:'Silkscreen';src:url('/site/assets/Silkscreen-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'IBM Plex Mono';src:url('/site/assets/IBMPlexMono-400.woff2') format('woff2');font-weight:400;font-display:swap}
