@@ -585,6 +585,10 @@ class KeyServer:
                 return raw == outer.auth
 
             def _gate(self):
+                # the story is public, the console is not: a scanner and a visitor
+                # can both read the landing page, and neither can touch the monitor
+                if self.path.split("?")[0] in ("/", "/health"):
+                    return False
                 if self._authorized():
                     return False
                 self.send_response(401)
