@@ -514,7 +514,7 @@ def page_html(css, body, ev, mode):
                 .replace("__BODY__", body)
                 .replace("__EV__", "window.EV=%s;" % json.dumps(ev))
                 .replace("__JS__", JS.replace("__MODE__", mode))
-                .replace("__JS2__", JS2.replace("__MODE__", mode))))
+                .replace("__JS2__", JS2.replace("__MODE__", mode)))
 
 
 def _target_of(args):
@@ -597,6 +597,7 @@ class KeyServer:
         self.socket_path = socket_path
         self.host = host
         self.auth = auth
+        self.demo = None
         self.manifest_path = manifest_path
         self.operator_key = operator_key
         # the public playground: one call, two opinions, metered
@@ -655,7 +656,8 @@ class KeyServer:
                 # the story is public, the console is not: a scanner and a visitor
                 # can both read the landing page, and neither can touch the monitor
                 path_only = self.path.split("?")[0]
-                if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4", "/play", "/api/classify", "/graph") \
+                if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4", "/play", "/api/classify", "/graph",
+                                 "/demo", "/demo/record", "/api/demo/state", "/api/demo/act") \
                         or path_only.startswith("/site/"):
                     return False
                 if self._authorized():
@@ -703,6 +705,38 @@ class KeyServer:
                     return self._send("view missing: %s" % name, "text/plain; charset=utf-8", 404)
                 if path == "/api/state":
                     return self._send(json.dumps(outer.state()))
+                if path == "/demo":
+                    # the console a judge can open with no credential: a scripted
+                    # demo session with its own ledger, nothing to do with the gateway
+                    if outer.demo is None:
+                        from .demo import DemoSession
+                        outer.demo = DemoSession().start()
+                    page = page_html(CSS % {"mono": MONO, "disp": DISP}, BODY, outer.demo.state(), "live")
+                    page = page.replace("/api/state", "/api/demo/state") \
+                               .replace("/api/approve", "/api/demo/act?d=approve") \
+                               .replace("/api/deny", "/api/demo/act?d=deny") \
+                               .replace("/api/revoke", "/api/demo/act?d=none") \
+                               .replace("location.replace('/v2')", "location.replace('/demo/record')")
+                    return self._send(page, "text/html; charset=utf-8")
+                if path == "/demo/record":
+                    # the same demo session as a record a phone can read, with the
+                    # same two buttons wired to the demo
+                    if outer.demo is None:
+                        from .demo import DemoSession
+                        outer.demo = DemoSession().start()
+                    from .pointerlight import inject
+                    view = os.path.join(os.path.dirname(os.path.abspath(__file__)), "views", "ledger.html")
+                    with open(view, "r", encoding="utf-8") as fh:
+                        page = fh.read()
+                    page = page.replace("/api/state", "/api/demo/state") \
+                               .replace("/api/approve", "/api/demo/act?d=approve") \
+                               .replace("/api/deny", "/api/demo/act?d=deny")
+                    return self._send(inject(page), "text/html; charset=utf-8")
+                if path == "/api/demo/state":
+                    if outer.demo is None:
+                        from .demo import DemoSession
+                        outer.demo = DemoSession().start()
+                    return self._send(json.dumps(outer.demo.state()))
                 if path == "/graph":
                     declared = sorted(outer.playground.facts()["tools"]) if outer.playground else \
                         ["fs.read", "fs.write", "http.fetch", "mail.send"]
@@ -788,6 +822,15 @@ class KeyServer:
                         code, payload = outer.playground.classify(
                             body.get("tool"), body.get("args") or {}, body.get("note") or "", ip)
                         return self._send(json.dumps(payload), code=code)
+                    if path == "/api/demo/act":
+                        if outer.demo is None:
+                            return self._send(json.dumps({"ok": False, "why": "no demo running"}), code=404)
+                        decision = "approve"
+                        if "?" in self.path:
+                            for part in self.path.split("?", 1)[1].split("&"):
+                                if part.startswith("d="):
+                                    decision = "deny" if part[2:] == "deny" else "approve"
+                        return self._send(json.dumps(outer.demo.act(body.get("request_id"), decision)))
                     if path == "/api/revoke":
                         return self._send(json.dumps(outer.revoke(body.get("reason") or "the operator withdrew the key")))
                 except Exception as exc:

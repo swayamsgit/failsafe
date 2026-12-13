@@ -47,14 +47,20 @@ JS = """
 """
 
 BLOCK = '<div id="glow" aria-hidden="true"></div><style>' + CSS + '</style><script>' + JS + '</script>'
+DRIVER = '<style>' + CSS + '</style><script>' + JS + '</script>'
 
 
 def inject(html):
-    """Add the pointer light to a page, once."""
-    if not html or 'id="glow"' in html:
+    """Add the pointer light to a page, once.
+
+    The landing page already carries an empty #glow div from its own markup, so
+    there the driver goes in on its own; everywhere else the div comes with it.
+    """
+    if not html or 'x+=(tx-x)*.22' in html:
         return html
     low = html.lower()
+    block = DRIVER if 'id="glow"' in low else BLOCK
     cut = low.rfind("</body>")
     if cut < 0:
-        return html + BLOCK
-    return html[:cut] + BLOCK + html[cut:]
+        return html + block
+    return html[:cut] + block + html[cut:]
