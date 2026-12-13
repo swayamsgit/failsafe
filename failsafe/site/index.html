@@ -719,6 +719,17 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
       <div class="hd"><span>failsafe 0.2.0 &middot; python standard library</span><span>16 / 16 attacks stopped &middot; 0 / 10 benign blocked</span></div>
       <ol id="h-steps"><li>A signed manifest says what this agent may do: four tools, their scopes, their budgets, their effect facts.</li><li>The agent sends every call to a monitor in another process over a socket. It has no other way out.</li><li>The rule book answers allow, deny or ask, and names the rule that produced the answer.</li><li>The code graph checks whether this tool is still reachable only through the gateway.</li><li>A classifier fine-tuned on our own attack corpus reads the session and rates the call.</li><li>A human is asked for anything the manifest requires consent for, and the briefing they read comes from Prune.</li><li>One token is minted for one call, spent once, and the decision lands in a hash-chained ledger.</li></ol>
     </div>
+    <div class="adx">
+      <div class="hd"><span>The classifier, and what it is allowed to do</span><span>Adaption &middot; AutoScientist</span></div>
+      <dl>
+        <dt>Training set</dt><dd>1,242 labelled rows, generated from the same taxonomy the bench attacks come from.</dd>
+        <dt>Model</dt><dd>openai/gpt-oss-120b, fine-tuned on Adaption through AutoScientist, served from its inference gateway.</dd>
+        <dt>What it reads</dt><dd>One call, in the context of what this session has already done. A write that looks harmless alone is not harmless after untrusted content entered the session.</dd>
+        <dt>What it may change</dt><dd>An allow may become a hold. A deny never becomes an allow.</dd>
+        <dt>When it is absent</dt><dd>No key, no model, a timeout, a refusal or a malformed answer all collapse to no opinion, and the monitor behaves exactly as it did before the model existed.</dd>
+        <dt>Run record</dt><dd><a href="https://github.com/swayamsgit/failsafe/blob/main/adaption-run.json" target="_blank" rel="noopener">adaption-run.json &rarr;</a></dd>
+      </dl>
+    </div>
   </div>
 </section>
 
@@ -1076,6 +1087,20 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
   .wrap{padding-left:18px!important;padding-right:18px!important}
   #how .harness li{padding-left:44px!important}
   #how .harness li:before{left:12px!important}
+}
+
+#how .adx{margin-top:clamp(24px,4vh,44px);border:1px solid var(--line)}
+#how .adx .hd{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;
+  border-bottom:1px solid var(--line);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+#how .adx dl{display:grid;grid-template-columns:180px 1fr;margin:0}
+#how .adx dt,#how .adx dd{margin:0;padding:11px 16px;border-bottom:1px solid var(--line);font-size:11.5px;line-height:1.6}
+#how .adx dt{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);opacity:.85}
+#how .adx dd{color:var(--ink2)}
+#how .adx dd a{color:var(--acc);text-decoration:none;border-bottom:1px solid rgba(88,231,255,.35)}
+@media (max-width:640px){
+  #how .adx dl{grid-template-columns:1fr}
+  #how .adx dt{padding-bottom:2px;border-bottom:0}
+  #how .adx dd{padding-top:0}
 }
 </style>
 </body></html>
