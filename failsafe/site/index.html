@@ -1130,4 +1130,55 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
   if(b) b.textContent='Open the console \u00b7 phone view';
 })();
 </script>
+<script>
+/* the bench facts count up to the numbers they already hold, once, when they
+   come into view. The markup carries the real value, so a reader without
+   JavaScript, with reduced motion, or on a slow connection sees the number
+   itself and never a zero left behind by an animation. */
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(!('IntersectionObserver' in window)) return;
+  var cells=[].slice.call(document.querySelectorAll('.facts td[id^="f-"]'));
+  var targets=[];
+  cells.forEach(function(td){
+    var raw=(td.textContent||'').trim();
+    var m=raw.match(/^(\d[\d,]*)(.*)$/);
+    if(!m) return;
+    var n=parseInt(m[1].replace(/,/g,''),10);
+    if(!isFinite(n)||n===0) return;
+    targets.push({el:td,n:n,tail:m[2],group:m[1].indexOf(',')>=0});
+    td.textContent='0'+m[2];
+  });
+  if(!targets.length) return;
+  function settle(){
+    targets.forEach(function(t){ t.el.textContent=(t.group?t.n.toLocaleString('en-US'):String(t.n))+t.tail; });
+  }
+  function run(){
+    var t0=null,dur=760;
+    function frame(now){
+      if(t0===null) t0=now;
+      var p=Math.min(1,(now-t0)/dur);
+      var e=1-Math.pow(1-p,3);
+      targets.forEach(function(t){
+        var v=(p>=1)?t.n:Math.round(t.n*e);
+        t.el.textContent=(t.group?v.toLocaleString('en-US'):String(v))+t.tail;
+      });
+      if(p<1) requestAnimationFrame(frame); else settle();
+    }
+    requestAnimationFrame(frame);
+    /* a hard stop as well as the last frame: whatever happens to the frame
+       loop, the number on the page is the real one within a second */
+    setTimeout(settle,dur+260);
+  }
+  var box=document.querySelector('.facts');
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ io.disconnect(); run(); }
+    });
+  },{threshold:0.35});
+  io.observe(box||targets[0].el);
+  /* a number must never be left wrong */
+  addEventListener('pagehide',settle);
+})();
+</script>
 </body></html>
