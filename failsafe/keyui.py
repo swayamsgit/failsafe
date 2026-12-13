@@ -419,6 +419,78 @@ function drawToken(c2,x,y,r,mode){
   }
   c2.restore();
 }
+/* the boundary: the plane every side effect has to cross. It stands open
+   while the ledger is turning, and it is shut the moment a call needs a
+   person. Nothing crosses it while a call is still waiting. */
+function drawGate(c2,x,y,hw,mode){
+  c2.save();
+  const open=(mode==='open'), sealed=(mode==='sealed');
+  const dw=13, dh=7, pw=11, H=88, Hs=H-13;
+  const x1=x-hw, oL=x-hw+pw, oR=x+hw-pw;
+  /* the ground it stands on */
+  const sh=c2.createRadialGradient(x,y+3,3,x,y+3,hw*1.4);
+  sh.addColorStop(0,'rgba(0,0,0,.6)');sh.addColorStop(1,'rgba(0,0,0,0)');
+  c2.fillStyle=sh;
+  c2.beginPath();c2.ellipse(x,y+3,hw*1.45,15,0,0,Math.PI*2);c2.fill();
+  /* the threshold: the line itself */
+  c2.beginPath();c2.moveTo(oL,y-5);c2.lineTo(oL+dw,y-5-dh);c2.lineTo(oR+dw,y-5-dh);c2.lineTo(oR,y-5);c2.closePath();
+  c2.fillStyle='rgba(58,70,80,.85)';c2.fill();
+  const tg=c2.createLinearGradient(0,y-5,0,y);
+  tg.addColorStop(0,'rgba(40,50,59,1)');tg.addColorStop(1,'rgba(14,19,25,1)');
+  c2.fillStyle=tg;c2.fillRect(oL,y-5,oR-oL,5);
+  if(open){
+    const lg=c2.createLinearGradient(0,y-6,0,y+1);
+    lg.addColorStop(0,'rgba(88,231,255,.75)');lg.addColorStop(1,'rgba(88,231,255,.06)');
+    c2.fillStyle=lg;c2.fillRect(oL,y-6,oR-oL,2);
+    const shaft=c2.createLinearGradient(0,y-6,0,y-6-Hs*0.8);
+    shaft.addColorStop(0,'rgba(88,231,255,.10)');shaft.addColorStop(1,'rgba(88,231,255,0)');
+    c2.fillStyle=shaft;c2.fillRect(oL,y-6-Hs*0.8,oR-oL,Hs*0.8);
+  }
+  /* the shutter, lifted when the way is clear */
+  const lift=open?Hs-5:0;
+  c2.save();
+  c2.beginPath();c2.rect(oL,y-5-Hs,oR-oL,Hs);c2.clip();
+  const sg=c2.createLinearGradient(oL,0,oR,0);
+  sg.addColorStop(0,'rgba(60,72,82,.95)');sg.addColorStop(.5,'rgba(34,43,51,.98)');sg.addColorStop(1,'rgba(18,24,30,.98)');
+  c2.fillStyle=sg;c2.fillRect(oL,y-5-Hs-lift,oR-oL,Hs);
+  c2.strokeStyle='rgba(150,178,198,.16)';c2.lineWidth=1;
+  for(let i=1;i<7;i++){
+    const ly=y-5-Hs-lift+i*(Hs/7);
+    c2.beginPath();c2.moveTo(oL,ly+.5);c2.lineTo(oR,ly+.5);c2.stroke();
+  }
+  if(sealed){
+    c2.strokeStyle='rgba(255,162,60,.85)';c2.lineWidth=1.6;
+    c2.beginPath();c2.moveTo(oL,y-6-lift);c2.lineTo(oR,y-6-lift);c2.stroke();
+    const ag=c2.createLinearGradient(0,y-6,0,y-30);
+    ag.addColorStop(0,'rgba(255,162,60,.14)');ag.addColorStop(1,'rgba(255,162,60,0)');
+    c2.fillStyle=ag;c2.fillRect(oL,y-30,oR-oL,24);
+  }
+  c2.restore();
+  /* the two posts, in the key's steel */
+  function post(px){
+    const fg=c2.createLinearGradient(px,0,px+pw,0);
+    fg.addColorStop(0,'rgba(126,146,162,.95)');fg.addColorStop(.45,'rgba(74,88,99,1)');fg.addColorStop(1,'rgba(30,38,46,1)');
+    c2.fillStyle=fg;c2.fillRect(px,y-H,pw,H);
+    c2.beginPath();c2.moveTo(px,y-H);c2.lineTo(px+dw,y-H-dh);c2.lineTo(px+pw+dw,y-H-dh);c2.lineTo(px+pw,y-H);c2.closePath();
+    const t=c2.createLinearGradient(px,y-H-dh,px+pw,y-H);
+    t.addColorStop(0,'rgba(178,196,210,.9)');t.addColorStop(1,'rgba(96,112,126,.95)');
+    c2.fillStyle=t;c2.fill();
+    c2.beginPath();c2.moveTo(px+pw,y-H);c2.lineTo(px+pw+dw,y-H-dh);c2.lineTo(px+pw+dw,y-dh);c2.lineTo(px+pw,y);c2.closePath();
+    c2.fillStyle='rgba(12,17,22,.92)';c2.fill();
+    c2.strokeStyle='rgba(214,236,250,.20)';c2.lineWidth=1;
+    c2.beginPath();c2.moveTo(px+.5,y);c2.lineTo(px+.5,y-H);c2.stroke();
+  }
+  post(x1);post(oR);
+  /* the lintel the shutter rides behind */
+  c2.fillStyle='rgba(46,56,66,1)';c2.fillRect(oL,y-H,oR-oL,9);
+  c2.beginPath();c2.moveTo(oL,y-H);c2.lineTo(oL+dw,y-H-dh);c2.lineTo(oR+dw,y-H-dh);c2.lineTo(oR,y-H);c2.closePath();
+  const lt=c2.createLinearGradient(oL,y-H-dh,oR,y-H);
+  lt.addColorStop(0,'rgba(150,168,182,.9)');lt.addColorStop(1,'rgba(84,98,110,.9)');
+  c2.fillStyle=lt;c2.fill();
+  c2.strokeStyle=open?'rgba(88,231,255,.45)':'rgba(150,178,198,.22)';
+  c2.lineWidth=1;c2.strokeRect(oL+.5,y-H+.5,oR-oL-1,8);
+  c2.restore();
+}
 function paint(s){
   const c=counts(s.now);
   const K1='rgba(150,180,200,.52)', K2='rgba(214,234,247,.90)', K3='rgba(138,166,186,.42)';
@@ -447,6 +519,18 @@ function paint(s){
       txt('ONE CALL',1384,368,{size:7,track:2.6,color:'rgba(169,203,226,.45)',align:'center'});
     }catch(err){}
   }
+
+  // the boundary the effect crosses, and whether it is standing open
+  const gKind=(s.last&&s.last.kind)||'';
+  const crossed=(EV.events||[]).filter(function(v){return v.kind==='allow'||v.kind==='approved';}).length;
+  const gMode=(gKind==='ask')?'held':(gKind==='deny'?'sealed':(gKind?'open':'held'));
+  try{
+    drawGate(ctx,1400,560,110,gMode);
+    txt('THE BOUNDARY',1400,432,{size:8,track:3,color:K1,align:'center'});
+    txt(gMode==='open'?'OPEN':(gMode==='sealed'?'SEALED':'SHUT'),1400,594,{size:9,track:3,
+        color:gMode==='open'?'rgba(88,231,255,.85)':(gMode==='sealed'?'rgba(255,162,60,.85)':'rgba(196,216,232,.62)'),align:'center'});
+    txt(crossed+' CROSSED',1400,610,{size:7,track:2.4,color:'rgba(169,203,226,.45)',align:'center'});
+  }catch(err){ /* the console must never break over the gate */ }
 
   // the ledger chain, one block per entry, newest on the right
   const evs=(EV.events||[]).slice(-8);
