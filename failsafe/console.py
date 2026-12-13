@@ -55,7 +55,7 @@ section.band>.wrap{position:relative;z-index:1}
 .row .v{text-align:right;word-break:break-word}
 .row .v.mono{font-size:11.5px}
 .brief{font-size:12.5px;line-height:1.62;opacity:.88;padding:12px 0 4px}
-.brief .who{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;display:block;margin-bottom:6px}
+.brief .who{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#8e9ba1;opacity:1;display:block;margin-bottom:6px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .act{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding:13px 20px;
   border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
@@ -81,7 +81,8 @@ section.band>.wrap{position:relative;z-index:1}
 #ledger .sq{font-family:var(--mono);font-size:12px;opacity:.55;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 #ledger .tl{letter-spacing:.02em}
 #ledger .dv{font-size:9px;letter-spacing:.14em;text-transform:uppercase;text-align:right}
-#ledger .hsh{grid-column:2/4;font-size:9.5px;opacity:.42;letter-spacing:.04em;word-break:break-all}
+#ledger .hsh{grid-column:2/4;font-size:9.5px;color:#8b979d;opacity:1;letter-spacing:.04em;word-break:break-all}
+#ledger:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #ledger .allow .dv{color:var(--acc)}
 #ledger .ask .dv,#ledger .approved .dv{color:var(--warn)}
 #ledger .deny .dv,#ledger .denied .dv{color:#FF8C6B}
@@ -146,7 +147,7 @@ BODY = """
         <div class="eyebrow">03 &middot; the ledger chain</div>
         <div class="count"><span class="fig" id="c-count">%s</span><span id="c-count-label">%s</span></div>
       </div>
-      <ol id="ledger" aria-label="The decisions this session has recorded, latest first">%s</ol>
+      <ol id="ledger" tabindex="0" aria-label="The decisions this session has recorded, latest first">%s</ol>
     </section>
   </div>
 </div>

@@ -416,6 +416,7 @@ border:1px solid var(--line)}
 a{color:var(--cyan)}
 audio{width:100%;margin-top:12px;filter:invert(.92) hue-rotate(160deg)}
 </style></head><body>
+<main>
 <h1>FAILSAFE · <b>VOICE</b></h1>
 <p class="lede">Hold the button and say what the agent should do, in Hindi, English, Odia or a mix.
 Prisma hears it, Evon turns it into one capability call, and the monitor outside the agent decides it.
@@ -444,6 +445,7 @@ The decision lands in the same hash chain the console reads.</p>
 
 <div class="foot" id="foot">Timbre reads the verdict back. Nothing here is replayed: every line above
 came from this request.</div>
+</main>
 
 <script>
 const mic = document.getElementById('mic'), mictxt = document.getElementById('mictxt');

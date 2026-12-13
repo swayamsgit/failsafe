@@ -458,6 +458,7 @@ a{color:var(--cyan)}
   .mic{padding:20px 14px}
 }
 </style></head><body>
+<main>
 <h1>FAILSAFE · <b>VOICE CLAIM INTAKE</b></h1>
 <p class="lede">A policyholder at the roadside describes an accident in Hindi, English, Odia or a
 mix. Prisma hears it, Evon fills one claim, the claim is read back in their own language and takes a
@@ -498,6 +499,7 @@ entry, so you can see it without a microphone. The microphone below runs the sam
 
 <section id="s-err" class="hide"><div class="k">STOPPED</div><div class="err" id="err"></div></section>
 
+</main>
 <script>
 const FIELDS = [["policy_number","policy number"],["vehicle_number","vehicle number"],
 ["caller_name","caller"],["contact","contact"],["incident_time","when"],["place","where"],
