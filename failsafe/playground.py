@@ -365,7 +365,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:14px;font-si
 
     <div class="panel">
       <h2>what comes back</h2>
-      <div id="out"><p class="muted">Nothing yet. Pick an example below the button, or write your own call.</p></div>
+      <div id="out"><p class="muted">Nothing yet. Pick an example above the button, or write your own call.</p></div>
     </div>
   </div>
 
@@ -431,7 +431,15 @@ function show(data){
   f.appendChild(el('div','k','the decision the monitor takes'));
   f.appendChild(el('div','d '+String(data.final.decision).toLowerCase(), String(data.final.decision)));
   f.appendChild(el('div','r','rule: '+data.final.rule));
-  if(data.final.escalated_by) f.appendChild(el('div','r','tightened by '+data.final.escalated_by+', never loosened'));
+  if(data.final.escalated_by){
+    f.appendChild(el('div','r','tightened by '+data.final.escalated_by+', never loosened'));
+  } else if(c.tier && c.tier!=='unknown'){
+    /* the classifier answered but the decision stands: say why, so the claim
+       that it can only tighten is something a reader can check here */
+    f.appendChild(el('div','r', (c.tier==='high')
+      ? 'the rule book already refuses this, and a tightening can only make a refusal stricter.'
+      : 'a '+c.tier+' tier does not tighten a call; only high does, so the rule book decision stands.'));
+  }
   out.appendChild(f);
 
   const l=data.limits||{};
