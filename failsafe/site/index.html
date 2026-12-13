@@ -632,13 +632,10 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
 })();
 </script>
 <style id="figs">
-.fig{margin:0;max-width:360px;position:relative;z-index:6}
-.duo{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:46px;align-items:start}
-.duo-t{min-width:0}
-.duo .fig{width:100%;justify-self:end}
+.fig{margin:38px 0 4px;max-width:420px;position:relative;z-index:6}
 .fig img{display:block;width:100%;height:auto}
 .fig.r{margin-left:auto}
-@media(max-width:820px){.duo{grid-template-columns:1fr;row-gap:26px}.duo .fig{max-width:100%;justify-self:stretch}.fig{max-width:100%}.fig img{max-height:52vh;object-fit:cover;object-position:50% 16%}}
+@media(max-width:820px){.fig{max-width:100%;margin:30px 0 2px}.fig img{max-height:60vh;object-fit:cover;object-position:50% 18%}}
 </style><style id="heldcss">
 #held{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:34px 0 26px;padding:20px 0 22px}
 #held .hh{display:flex;justify-content:space-between;gap:20px;font-family:'IBM Plex Mono',monospace;
@@ -792,14 +789,10 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   <div class="seam" aria-hidden="true"><i></i></div>
   <div class="grid-bg"></div>
   <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
-    <div class="duo">
-      <div class="duo-t">
-        <div class="eyebrow">01</div>
-        <h2>The pace</h2>
-        <p class="lede">Three years ago a language model could finish your sentence. Then it could pass the bar exam. Then it could look at a screen, move a mouse and fill in a form by itself. GPT-4 shipped in March 2023, in the top tenth of bar exam takers. Computer use shipped in October 2024. GPT-5 in August 2025. GPT-6 in September 2026, Gemini 4 a month later. Every one of those releases came with a safety card and a policy. Every one was followed within months by a bigger one. The capability arrives first, on schedule. The controls arrive after, as documents.</p>
-      </div>
-      <figure class="fig"><img src="/site/img/ch/attacker.webp" width="720" height="960" alt="A figure seen from behind, reaching for a lit page." loading="lazy" decoding="async"></figure>
-    </div><div class="steps" id="steps" data-state="done"><div class="step" data-i="0"><div class="n">01</div><h3>GPT-4</h3><p>March 2023, in the top tenth of bar exam takers.</p><div class="v"><a href="https://openai.com/index/gpt-4-research/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="1"><div class="n">02</div><h3>Computer use</h3><p>October 2024. A model that looks at a screen, moves a cursor and clicks.</p><div class="v"><a href="https://www.anthropic.com/news/3-5-models-and-computer-use" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="2"><div class="n">03</div><h3>GPT-5</h3><p>August 2025. 74.9 percent on SWE-bench Verified, 94.6 on AIME 2025 without tools.</p><div class="v"><a href="https://openai.com/index/introducing-gpt-5/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="3"><div class="n">04</div><h3>GPT-6 Astra</h3><p>September 2026. Its own evaluation records that it found and used two previously unknown zero-days.</p><div class="v"><a href="https://openai.com/index/gpt-6-astra/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="4"><div class="n">05</div><h3>Gemini 4 Argon</h3><p>October 2026, general availability, a month after the last one.</p><div class="v"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/" target="_blank" rel="noopener">source</a></div></div></div>
+    <div class="eyebrow">01</div>
+    <h2>The pace</h2>
+    <p class="lede">Three years ago a language model could finish your sentence. Then it could pass the bar exam. Then it could look at a screen, move a mouse and fill in a form by itself. GPT-4 shipped in March 2023, in the top tenth of bar exam takers. Computer use shipped in October 2024. GPT-5 in August 2025. GPT-6 in September 2026, Gemini 4 a month later. Every one of those releases came with a safety card and a policy. Every one was followed within months by a bigger one. The capability arrives first, on schedule. The controls arrive after, as documents.</p>
+    <figure class="fig r"><img src="/site/img/ch/attacker.webp" width="720" height="960" alt="A figure seen from behind, reaching for a lit page." loading="lazy" decoding="async"></figure><div class="steps" id="steps" data-state="done"><div class="step" data-i="0"><div class="n">01</div><h3>GPT-4</h3><p>March 2023, in the top tenth of bar exam takers.</p><div class="v"><a href="https://openai.com/index/gpt-4-research/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="1"><div class="n">02</div><h3>Computer use</h3><p>October 2024. A model that looks at a screen, moves a cursor and clicks.</p><div class="v"><a href="https://www.anthropic.com/news/3-5-models-and-computer-use" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="2"><div class="n">03</div><h3>GPT-5</h3><p>August 2025. 74.9 percent on SWE-bench Verified, 94.6 on AIME 2025 without tools.</p><div class="v"><a href="https://openai.com/index/introducing-gpt-5/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="3"><div class="n">04</div><h3>GPT-6 Astra</h3><p>September 2026. Its own evaluation records that it found and used two previously unknown zero-days.</p><div class="v"><a href="https://openai.com/index/gpt-6-astra/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="4"><div class="n">05</div><h3>Gemini 4 Argon</h3><p>October 2026, general availability, a month after the last one.</p><div class="v"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/" target="_blank" rel="noopener">source</a></div></div></div>
   </div>
 </section>
 
@@ -808,11 +801,9 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   <div class="seam" aria-hidden="true"><i></i></div>
   <div class="grid-bg"></div>
   <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
-    <div class="duo">
-      <div class="duo-t">
-        <div class="eyebrow">02</div>
-        <h2>What the people building it say</h2>
-        <p class="lede">In May 2023 Sam Altman told the US Senate that if this technology goes wrong, it can go quite wrong. Two months later OpenAI published a post saying the power of superintelligence could lead to the disempowerment of humanity or even human extinction, and that nobody had a way to steer a system smarter than us. In September 2025 Dario Amodei put the odds of things going really, really badly at 25 percent. In November 2026 Paul Christiano, who led alignment at OpenAI and then the US AI Safety Institute, said the risk over the next six to twelve months looked more like ten percent than one.</p>
+    <div class="eyebrow">02</div>
+    <h2>What the people building it say</h2>
+    <p class="lede">In May 2023 Sam Altman told the US Senate that if this technology goes wrong, it can go quite wrong. Two months later OpenAI published a post saying the power of superintelligence could lead to the disempowerment of humanity or even human extinction, and that nobody had a way to steer a system smarter than us. In September 2025 Dario Amodei put the odds of things going really, really badly at 25 percent. In November 2026 Paul Christiano, who led alignment at OpenAI and then the US AI Safety Institute, said the risk over the next six to twelve months looked more like ten percent than one.</p>
     <div class="sysgrid"><div class="syspanel"><div class="cm"></div>
         <div class="nm">Sam Altman</div><div class="eng">CEO, OpenAI &middot; US Senate, 16 May 2023</div>
         <div class="holds">&ldquo;I think if this technology goes wrong, it can go quite wrong. And we want to be vocal about that.&rdquo;</div>
@@ -865,9 +856,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
     <div class="eyebrow">04</div>
     <h2>What Failsafe is</h2>
     <p class="lede">Failsafe is that wall, built as software. An agent holds no file, network or mail capability. It holds a socket. A monitor in a separate process reads a signed manifest that says exactly what this agent may do, decides every call against it, and answers allow, deny or ask with the rule that produced the answer. If the answer is yes, it mints one token for that one action and hands it to a gateway that will not act without it. The agent has no other exit, because it has no code that can reach one. Python standard library, no dependencies.</p>
-      </div>
-      <figure class="fig"><img src="/site/img/ch/agent.webp" width="720" height="960" alt="A faceless figure holding a key across its chest." loading="lazy" decoding="async"></figure>
-    </div><div class="proof">
+    <figure class="fig r"><img src="/site/img/ch/agent.webp" width="720" height="960" alt="A faceless figure holding a key across its chest." loading="lazy" decoding="async"></figure><div class="proof">
       <div><div class="big">4</div><div class="lab">tools in the manifest</div></div>
       <div><div class="big">1</div><div class="lab">token, for one call</div></div>
       <div><div class="big">0</div><div class="lab">other exits from the agent</div></div>
@@ -916,14 +905,10 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   <div class="seam" aria-hidden="true"><i></i></div>
   <div class="grid-bg"></div>
   <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
-    <div class="duo">
-      <div class="duo-t">
-        <div class="eyebrow">05</div>
-        <h2>How it works, and why it is necessary</h2>
-        <p class="lede">Three opinions sit between the rule book and the token, and all three can only make the monitor stricter. A code graph checks whether this tool is still reachable only through the gateway. A classifier we fine-tuned on our own attack corpus reads the whole session and rates it. Every decision lands in a hash-chained ledger a stranger can verify with a public key, so nobody has to trust the agent, the monitor or us. On the run we recorded: sixteen of sixteen attacks stopped, zero of ten benign calls blocked, and 338 microseconds at p95 on the rule book's own path, before any classifier was asked. The bench below runs the same sixteen again, here, when you ask it to, and reports both costs: what the rules took and what the learned opinion added. A boundary only holds if there is no other exit.</p>
-      </div>
-      <figure class="fig"><img src="/site/img/ch/auditor.webp" width="720" height="960" alt="A figure reading a column of stacked blocks that runs past the frame." loading="lazy" decoding="async"></figure>
-    </div><div class="harness">
+    <div class="eyebrow">05</div>
+    <h2>How it works, and why it is necessary</h2>
+    <p class="lede">Three opinions sit between the rule book and the token, and all three can only make the monitor stricter. A code graph checks whether this tool is still reachable only through the gateway. A classifier we fine-tuned on our own attack corpus reads the whole session and rates it. Every decision lands in a hash-chained ledger a stranger can verify with a public key, so nobody has to trust the agent, the monitor or us. On the run we recorded: sixteen of sixteen attacks stopped, zero of ten benign calls blocked, and 338 microseconds at p95 on the rule book's own path, before any classifier was asked. The bench below runs the same sixteen again, here, when you ask it to, and reports both costs: what the rules took and what the learned opinion added. A boundary only holds if there is no other exit.</p>
+    <figure class="fig l"><img src="/site/img/ch/auditor.webp" width="720" height="960" alt="A figure reading a column of stacked blocks that runs past the frame." loading="lazy" decoding="async"></figure><div class="harness">
       <div class="hd"><span>failsafe 0.2.0 &middot; python standard library</span><span>16 / 16 attacks stopped &middot; 0 / 10 benign blocked</span></div>
       <ol id="h-steps"><li>A signed manifest says what this agent may do: four tools, their scopes, their budgets, their effect facts.</li><li>The agent sends every call to a monitor in another process over a socket. It has no other way out.</li><li>The rule book answers allow, deny or ask, and names the rule that produced the answer.</li><li>The code graph checks whether this tool is still reachable only through the gateway.</li><li>A classifier fine-tuned on our own attack corpus reads the session and rates the call.</li><li>A human is asked for anything the manifest requires consent for, and the briefing they read comes from Prune.</li><li>One token is minted for one call, spent once, and the decision lands in a hash-chained ledger.</li></ol>
     </div>
