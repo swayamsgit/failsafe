@@ -275,6 +275,17 @@ function txt(str,x,y,o){
   ctx.textAlign='left';
   chars.forEach(function(c){ctx.fillText(c,cx,y);cx+=ctx.measureText(c).width+track;});
 }
+function wrapText(str,n){
+  str=String(str||'').replace(/\s+/g,' ').trim();
+  const out=[];let line='';
+  str.split(' ').forEach(function(word){
+    if(!line){line=word;return;}
+    if((line+' '+word).length<=n){line+=' '+word;return;}
+    out.push(line);line=word;
+  });
+  if(line)out.push(line);
+  return out;
+}
 function cut(str,n){str=String(str||'');return str.length>n?str.slice(0,n-1)+'\u2026':str;}
 function counts(now){
   let a=0,d=0,h=0;
@@ -352,6 +363,19 @@ function paint(s){
     ctx.strokeStyle='#ffa23c';
     ctx.strokeRect(176.5,716.5,116,34);
     txt('SIGN THE TURN',234,738,{size:9,track:1.4,color:'#ffa23c',align:'center'});
+    // the briefing the person holding the button actually reads, written by Prune
+    const brief=(((pend.advisory||{}).brief||{}).text||'').trim();
+    if(brief){
+      ctx.fillStyle='rgba(169,203,226,.22)';
+      ctx.fillRect(68,758,344,1);
+      txt('THE BRIEFING A PERSON READS',68,776,{size:8,track:2.4,color:K1});
+      const lines=wrapText(brief,54);
+      const shown=lines.slice(0,5);
+      if(lines.length>5) shown[4]=cut(shown[4],51);
+      shown.forEach(function(line,i){
+        txt(line,68,794+i*14,{size:10,color:'rgba(198,220,236,.86)'});
+      });
+    }
   }
 }
 function cutTeeth(now){
