@@ -1050,34 +1050,16 @@ class KeyServer:
                     return self._send("view missing: %s" % name, "text/plain; charset=utf-8", 404)
                 if path == "/api/state":
                     return self._send(json.dumps(outer.state()))
-                if path == "/demo":
-                    # the console a judge can open with no credential: a scripted
-                    # demo session with its own ledger, nothing to do with the gateway
+                if path in ("/demo", "/demo/record"):
+                    # the console a judge can open with no credential, and the
+                    # address a phone used to get a second page at. One page now:
+                    # what it is, the call it is holding and its decision on the
+                    # left, the hash chain on the right, one column on a phone.
                     if outer.demo is None:
                         from .demo import DemoSession
                         outer.demo = DemoSession().start()
-                    page = page_html(CSS % {"mono": MONO, "disp": DISP}, BODY, outer.demo.state(), "live")
-                    page = page.replace("/api/state", "/api/demo/state") \
-                               .replace("/api/approve", "/api/demo/act?d=approve") \
-                               .replace("/api/deny", "/api/demo/act?d=deny") \
-                               .replace("/api/revoke", "/api/demo/act?d=none") \
-                               .replace("location.replace('/v2')", "location.replace('/demo/record')") \
-                               .replace("last.kind==='ask'&&since<30", "last.kind==='ask'&&since<86400")
-                    return self._send(page, "text/html; charset=utf-8")
-                if path == "/demo/record":
-                    # the same demo session as a record a phone can read, with the
-                    # same two buttons wired to the demo
-                    if outer.demo is None:
-                        from .demo import DemoSession
-                        outer.demo = DemoSession().start()
-                    from .pointerlight import inject
-                    view = os.path.join(os.path.dirname(os.path.abspath(__file__)), "views", "ledger.html")
-                    with open(view, "r", encoding="utf-8") as fh:
-                        page = fh.read()
-                    page = page.replace("/api/state", "/api/demo/state") \
-                               .replace("/api/approve", "/api/demo/act?d=approve") \
-                               .replace("/api/deny", "/api/demo/act?d=deny")
-                    return self._send(inject(page), "text/html; charset=utf-8")
+                    from .console import render as render_console
+                    return self._send(render_console(outer.demo.state()), "text/html; charset=utf-8")
                 if path == "/api/bench/run":
                     # the bench, run here rather than quoted: every attack gets a
                     # fresh session, the benign set runs as one session, and the
