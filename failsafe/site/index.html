@@ -1688,7 +1688,7 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
   function run(){
     btn.disabled=true;
     status.textContent='running';
-    say('Running the bench on this server. Sixteen fresh stacks and one session of ten, which takes a few seconds.');
+    say('Running the bench on this server. Sixteen fresh stacks and one session of ten, and the classifier is asked for real rather than replayed, so this takes about a minute on this host rather than a few seconds.');
     fetch('/api/bench/run',{cache:'no-store'})
       .then(function(r){ return r.json().then(function(j){ return {code:r.status, body:j}; }); })
       .then(function(res){
