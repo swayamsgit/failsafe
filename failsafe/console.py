@@ -72,7 +72,7 @@ section.band>.wrap{position:relative;z-index:1}
 /* the chain */
 #ledger{list-style:none;overflow:auto;margin-top:10px;padding-right:10px;scrollbar-width:thin;flex:1;min-height:180px;max-height:560px}
 #ledger li{display:grid;grid-template-columns:26px 1fr auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11.5px}
-#ledger .sq{font-family:var(--disp);font-size:11px;opacity:.5;font-variant-numeric:tabular-nums}
+#ledger .sq{font-family:var(--mono);font-size:12px;opacity:.55;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 #ledger .tl{letter-spacing:.02em}
 #ledger .dv{font-size:9px;letter-spacing:.14em;text-transform:uppercase;text-align:right}
 #ledger .hsh{grid-column:2/4;font-size:9.5px;opacity:.42;letter-spacing:.04em;word-break:break-all}
