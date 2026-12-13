@@ -13,6 +13,7 @@ still frames and the video are captured.
 """
 
 import argparse
+import base64
 import json
 import os
 import threading
@@ -528,12 +529,14 @@ class LedgerTail:
 class KeyServer:
     def __init__(self, socket_path=None, ledger_path=None, manifest_path=None,
                  operator_key=None, operator_key_id="fk-operator-1", replay=None, port=8770,
-                 capture_dir=None):
+                 capture_dir=None, host="127.0.0.1", auth=None):
         self.capture_dir = capture_dir
         self.captured = 0
         if capture_dir:
             os.makedirs(capture_dir, exist_ok=True)
         self.socket_path = socket_path
+        self.host = host
+        self.auth = auth
         self.manifest_path = manifest_path
         self.operator_key = operator_key
         self.operator_key_id = operator_key_id
@@ -557,7 +560,31 @@ class KeyServer:
                 self.end_headers()
                 self.wfile.write(data)
 
+            def _authorized(self):
+                """HTTP basic auth, for a console that is reachable from outside."""
+                if not outer.auth:
+                    return True
+                header = self.headers.get("authorization") or ""
+                if not header.lower().startswith("basic "):
+                    return False
+                try:
+                    raw = base64.b64decode(header.split(None, 1)[1]).decode("utf-8", "replace")
+                except Exception:
+                    return False
+                return raw == outer.auth
+
+            def _gate(self):
+                if self._authorized():
+                    return False
+                self.send_response(401)
+                self.send_header("www-authenticate", 'Basic realm="failsafe"')
+                self.send_header("content-length", "0")
+                self.end_headers()
+                return True
+
             def do_GET(self):
+              if self._gate():
+                return
               try:
                 path = self.path.split("?")[0]
                 if path in ("/", "/key"):
@@ -588,6 +615,8 @@ class KeyServer:
                 return self._send(traceback.format_exc(), "text/plain; charset=utf-8", 500)
 
             def do_POST(self):
+                if self._gate():
+                    return
                 length = int(self.headers.get("content-length") or 0)
                 raw = self.rfile.read(length) if length else b"{}"
                 try:
@@ -622,7 +651,7 @@ class KeyServer:
             def log_message(self, *args):
                 pass
 
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+        self.httpd = ThreadingHTTPServer((self.host, port), Handler)
         self.httpd.daemon_threads = True
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
 

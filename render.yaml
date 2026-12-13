@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: failsafe
+    runtime: python
+    plan: free
+    buildCommand: "true"
+    startCommand: "python3 -m failsafe web"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: FAILSAFE_USER
+        value: "operator"
+      - key: FAILSAFE_PASS
+        sync: false
+      - key: PRUNE_API_KEY
+        sync: false
+      - key: PRUNE_MODEL
+        sync: false
+      - key: ADAPTION_API_KEY
+        sync: false
+      - key: ADAPTION_MODEL
+        sync: false

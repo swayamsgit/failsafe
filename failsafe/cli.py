@@ -194,6 +194,11 @@ def cmd_bench(args):
     return bench_main()
 
 
+def cmd_web(args):
+    from . import webapp
+    return webapp.main()
+
+
 def cmd_graph_check(args):
     from . import graphctx
     graph = graphctx.load(args.graph, root=args.root)
@@ -342,6 +347,9 @@ def build_parser():
     p = sub.add_parser("conformance", help="run the conformance suite against the monitor")
     p.add_argument("--cases", default=None)
     p.set_defaults(func=cmd_conformance)
+
+    p = sub.add_parser("web", help="serve the console on PORT, with a scripted live session")
+    p.set_defaults(func=cmd_web)
 
     p = sub.add_parser("graph-check", help="ask the code graph what the dispatch table can reach")
     p.add_argument("--graph", default=None)
