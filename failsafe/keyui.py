@@ -1010,7 +1010,7 @@ class KeyServer:
                 path_only = self.path.split("?")[0]
                 if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4", "/play", "/api/classify", "/graph",
                                  "/demo", "/demo/record", "/api/demo/state", "/api/demo/act", "/api/bench/run",
-                                 "/voice", "/voice/command", "/api/voice", "/api/claim") \
+                                 "/voice", "/voice/command", "/api/voice", "/api/claim", "/robots.txt") \
                         or path_only.startswith("/site/"):
                     return False
                 if self._authorized():
@@ -1111,6 +1111,10 @@ class KeyServer:
                                       "text/html; charset=utf-8")
                 if path == "/health":
                     return self._send(json.dumps({"ok": True}))
+                if path == "/robots.txt":
+                    # a crawler asks for this before it reads anything; a 401 here
+                    # reads as a locked site rather than a public story
+                    return self._send("User-agent: *\nAllow: /\n", "text/plain; charset=utf-8")
                 if path == "/favicon.ico":
                     # a browser asks for this before anyone reads a word; answering
                     # with a 401 puts a password box on the story, so it is public
