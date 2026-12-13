@@ -215,8 +215,13 @@ def _extract(state, said):
                "max_tokens": 400,
                "messages": [
                    {"role": "system", "content": SYSTEM},
-                   {"role": "user", "content": "known: %s\nmissing: %s\ncaller said: %s"
-                    % (known, missing, said)}],
+                   {"role": "user", "content": (
+                       "known: %s\nmissing: %s\ncaller said: %s\n\n"
+                       "Fill every field this utterance states, even in a few words: "
+                       "\"signal pe car ne maara, mudguard toot gaya, 9:40 baje\" fills place, damage "
+                       "and incident_time; \"koi hurt nahi hua\" is injury no; \"koi doosri gaadi "
+                       "nahi thi\" is third_party none. Keep every field already known exactly as it is."
+                       % (known, missing, said))}],
                "tools": _tool_schema(), "tool_choice": "required"}
     result, elapsed = voice._post_json("/v1/chat/completions", payload, voice.LLM_TIMEOUT)
     message = ((result.get("choices") or [{}])[0] or {}).get("message") or {}
@@ -287,7 +292,9 @@ def turn(body, client, manifest, ledger_path):
 
         claim = update.get("claim") or {}
         for name, _ in FIELDS:
-            if name in claim:
+            # the model only sends what it heard this turn; a null is "nothing new",
+            # never an instruction to forget a field that is already known
+            if claim.get(name) not in (None, "", []):
                 state.claim[name] = claim[name]
         normalise(state.claim)
         if update.get("injury_first") and state.claim.get("injury") != "yes":
