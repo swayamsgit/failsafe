@@ -27,7 +27,8 @@ def render(copy=None):
     page = os.path.join(HERE, "index.html")
     if os.path.exists(page):
         with open(page, "r", encoding="utf-8") as fh:
-            return fh.read()
+            from ..pointerlight import inject
+            return inject(fh.read())
     copy = copy or load()
     sections = []
     for section in copy.get("sections") or []:
