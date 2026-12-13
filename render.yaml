@@ -21,3 +21,5 @@ services:
         sync: false
       - key: ADAPTION_MODEL
         sync: false
+      - key: GNANI_API_KEY
+        sync: false
