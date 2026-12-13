@@ -569,7 +569,7 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
     if(sessionStorage.getItem('fs-booted')) return;
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var c=navigator.connection||{};
-    if(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')) return;
+    if(c.saveData||/^(slow-2g|2g)$/.test(c.effectiveType||'')) return;
     var st=document.createElement('style');
     st.textContent='#boot{position:fixed;inset:0;z-index:9999;background:#04060a;display:flex;flex-direction:column;'+
       'align-items:center;justify-content:center;gap:18px;transition:opacity .26s ease}'+
