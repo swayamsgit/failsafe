@@ -167,7 +167,10 @@ class DemoSession(object):
                         self.brief = r["text"].rstrip() + " " + DEMO_NOTE
                         if self.pending:
                             adv = dict(self.pending.get("advisory") or {})
-                            adv["brief"] = {"text": self.brief}
+                            adv["brief"] = {"text": self.brief,
+                                            "receipt": r.get("receipt"),
+                                            "model": r.get("model"),
+                                            "cost": r.get("cost_usd")}
                             self.pending["advisory"] = adv
             except Exception as exc:
                 import sys

@@ -28,13 +28,15 @@ SYSTEM = (
 )
 
 
-# A zero balance on the provider side should not take the console down. These
-# are free OpenRouter models; the first that answers is the one the receipt
-# will name. Verified against openrouter.ai/api/v1/models on 13 Dec 2026.
+# Models Prune's gateway fronts, in the order the briefing tries them. The
+# first is the cheapest and it caches, so a repeated call is billed at zero;
+# the rest are there so one provider's limit cannot take the card down.
+# Verified through https://api.withprune.com/v1 on 13 Dec 2026: every one of
+# these answered 200 with prune_metadata and a receipt_signature.
 FREE_FALLBACKS = (
-    "liquid/lfm-3-1.7b:free",
-    "google/gemma-4-31b-it:free",
-    "recursive/flint-v1.1:free",
+    "gemini/gemini-2.5-flash-lite",
+    "gpt-4.1-nano",
+    "gemini/gemini-3.5-flash-lite",
 )
 
 
@@ -128,5 +130,9 @@ class Triage:
             "model": reply.get("model") or model,
             "receipt": meta.get("receipt_signature"),
             "optimizations": meta.get("optimizations"),
-            "cost_usd": meta.get("cost_usd") or meta.get("cost"),
+            "cost_usd": (meta.get("cost_with_prune_usd")
+                         if meta.get("cost_with_prune_usd") is not None
+                         else meta.get("cost_usd", meta.get("cost"))),
+            "cost_without_usd": meta.get("cost_without_prune_usd"),
+            "optimizations": meta.get("optimizations_applied"),
         }

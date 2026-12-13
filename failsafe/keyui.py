@@ -724,6 +724,14 @@ function paint(s){
       lines.forEach(function(line,i){
         txt(line,68,794+i*14,{size:10,color:'rgba(198,220,236,.86)'});
       });
+      // the receipt Prune signed for the call that wrote this briefing, so the
+      // person deciding can see the words were bought and by whom
+      const rc=(pend.advisory||{}).brief||{};
+      if(rc.receipt){
+        const cst=(typeof rc.cost==='number')?('$'+rc.cost.toFixed(6)):'';
+        txt('PRUNE RECEIPT '+String(rc.receipt).slice(0,26)+'\u2026 '+(rc.model||'')+' '+cst,
+            68,794+lines.length*14+6,{size:8,track:.6,color:'rgba(143,233,255,.62)'});
+      }
     }
   }
 }
