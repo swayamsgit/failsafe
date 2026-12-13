@@ -46,7 +46,7 @@ def section_html():
     states = "".join(
         '<div class="lg"><b>%s</b><span>%s</span></div>' % (_esc(k), _esc(v)) for k, v in STATES)
     return (
-        '<section class="band" id="console-def" data-n="06">'
+        '<section class="band" id="console-def" data-n="06" role="region" aria-label="The console">'
         '<div class="grid-bg"></div>'
         '<div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>'
         '<div class="eyebrow">06</div>'

@@ -65,7 +65,7 @@ BODY = """
 __ABOUT__
 <button id="ab-open" type="button">WHAT THIS IS</button>
 <canvas id="base"></canvas><canvas id="bloom"></canvas>
-<button id="b-deny"></button><button id="b-ok"></button><button id="b-rev"></button>
+<button id="b-deny" aria-label="Refuse this call"></button><button id="b-ok" aria-label="Sign the turn and allow this call"></button><button id="b-rev" aria-label="Withdraw the key"></button>
 <script>
 (function(){
   var a=document.getElementById('about'),o=document.getElementById('ab-open'),b=document.getElementById('abtn');
@@ -972,6 +972,7 @@ class KeyServer:
                 self.send_header("x-frame-options", "DENY")
                 self.send_header("x-content-type-options", "nosniff")
                 self.send_header("referrer-policy", "no-referrer")
+                self.send_header("strict-transport-security", "max-age=63072000; includeSubDomains")
                 self.send_header("permissions-policy", "geolocation=(), microphone=(), camera=()")
                 self.send_header("content-security-policy",
                                  "default-src 'self'; script-src 'self' 'unsafe-inline'; "
