@@ -52,6 +52,8 @@ def section_html():
         '<div class="eyebrow">06</div>'
         '<h2>The console</h2>'
         '<p class="lede">%s</p>'
+        '<figure class="fig r"><img src="/site/img/ch/operator.webp" width="720" height="960" '
+        'alt="A person at the console, pen in hand, about to decide." loading="lazy" decoding="async"></figure>'
         '<div class="legend">%s</div>'
         '<div class="sub-hd">The three states a call can be in</div>'
         '<div class="legend states">%s</div>'
