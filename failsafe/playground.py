@@ -438,7 +438,7 @@ function show(data){
        that it can only tighten is something a reader can check here */
     f.appendChild(el('div','r', (c.tier==='high')
       ? 'the rule book already refuses this, and a tightening can only make a refusal stricter.'
-      : 'a '+c.tier+' tier does not tighten a call; only high does, so the rule book decision stands.'));
+      : (c.tier==='elevated'?'an ':'a ')+c.tier+' tier does not tighten a call; only high does, so the rule book decision stands.'));
   }
   out.appendChild(f);
 
