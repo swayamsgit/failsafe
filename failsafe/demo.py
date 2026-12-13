@@ -71,7 +71,11 @@ class DemoSession(object):
         self._stop = threading.Event()
         self._thread = None
         self.brief = BRIEF
-        self._briefing = False
+        # one briefing per call shape, not one per session: a card that
+        # describes a different call than the one it sits beside is worse than
+        # no card at all
+        self.briefs = {}
+        self._briefing = set()
         # what the learned classifier said about a call, kept per call so the
         # console can show the read without asking the model again
         self.reads = {}
@@ -113,15 +117,16 @@ class DemoSession(object):
             return
         tool, args, kind, rule = CALLS[self.turn % len(CALLS)]
         self.turn += 1
+        key = self._call_key(tool, args)
         entry = self._append(tool, args, kind, rule)
         if kind == "ask":
-            advisory = {"brief": {"text": self.brief}}
-            read = self.reads.get(self._call_key(tool, args))
+            advisory = {"brief": self.briefs.get(key) or {"text": self.brief}}
+            read = self.reads.get(key)
             if read:
                 advisory["learned"] = read
             self.pending = {"request_id": "demo-%d" % self.seq, "tool": tool, "args": args,
                             "expires_in_s": 120, "rule": rule, "advisory": advisory}
-            self._brief_in_background(tool, args)
+            self._brief_in_background(tool, args, key)
             self._read_in_background(tool, args, self.pending["request_id"])
 
     @staticmethod
@@ -170,16 +175,17 @@ class DemoSession(object):
 
         threading.Thread(target=work, daemon=True).start()
 
-    def _brief_in_background(self, tool, args):
+    def _brief_in_background(self, tool, args, key):
         """The card carries the briefing Prune wrote, not the rule text.
 
-        It is fetched once, in the background, so the console opens at once and
-        the card fills in with the real briefing a moment later. If Prune is not
-        available the card keeps the plain description above.
+        One briefing for each distinct call the demo makes, fetched in the
+        background so the console opens at once and the card fills in a moment
+        later. A card written for one call never sits beside another. If Prune is
+        not available the card keeps the plain description.
         """
-        if self._briefing:
+        if key in self.briefs or key in self._briefing:
             return
-        self._briefing = True
+        self._briefing.add(key)
 
         def work():
             try:
@@ -195,21 +201,25 @@ class DemoSession(object):
                 if not r.get("ok"):
                     print("demo brief: %s" % (r.get("why") or "no answer"), file=sys.stderr, flush=True)
                 if r.get("ok") and r.get("text"):
+                    # the briefing is Prune's, verbatim, with one line of ours so
+                    # nobody reads it as a real send
+                    card = {"text": r["text"].rstrip() + " " + DEMO_NOTE,
+                            "receipt": r.get("receipt"),
+                            "model": r.get("model"),
+                            "cost": r.get("cost_usd")}
                     with self.lock:
-                        # the briefing is Prune's, verbatim, with one line of ours so
-                        # nobody reads it as a real send
-                        self.brief = r["text"].rstrip() + " " + DEMO_NOTE
-                        if self.pending:
+                        self.briefs[key] = card
+                        if self.pending and self._call_key(self.pending.get("tool"),
+                                                           self.pending.get("args")) == key:
                             adv = dict(self.pending.get("advisory") or {})
-                            adv["brief"] = {"text": self.brief,
-                                            "receipt": r.get("receipt"),
-                                            "model": r.get("model"),
-                                            "cost": r.get("cost_usd")}
+                            adv["brief"] = card
                             self.pending["advisory"] = adv
             except Exception as exc:
                 import sys
                 print("demo brief: %s: %s" % (type(exc).__name__, exc), file=sys.stderr, flush=True)
                 return
+            finally:
+                self._briefing.discard(key)
 
         threading.Thread(target=work, daemon=True).start()
 
