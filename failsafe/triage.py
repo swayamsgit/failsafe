@@ -32,16 +32,16 @@ SYSTEM = (
 # are free OpenRouter models; the first that answers is the one the receipt
 # will name. Verified against openrouter.ai/api/v1/models on 13 Dec 2026.
 FREE_FALLBACKS = (
-    "google/gemma-4-31b-it:free",
-    "nvidia/nemotron-3.5-lightning:free",
     "liquid/lfm-3-1.7b:free",
+    "google/gemma-4-31b-it:free",
+    "recursive/flint-v1.1:free",
 )
 
 
 class Triage:
-    def __init__(self, api_key=None, model=None, base=None, timeout=25.0):
+    def __init__(self, api_key=None, model=None, base=None, timeout=50.0):
         self.api_key = api_key or os.environ.get("PRUNE_API_KEY")
-        self.model = model or os.environ.get("PRUNE_MODEL") or "gpt-4o-mini"
+        self.model = model or os.environ.get("PRUNE_MODEL") or FREE_FALLBACKS[0]
         self.base = (base or os.environ.get("PRUNE_BASE") or "https://api.withprune.com/v1").rstrip("/")
         self.timeout = timeout
         self.stats = {"calls": 0, "errors": 0}
@@ -80,7 +80,7 @@ class Triage:
         body = {
             "model": model,
             "temperature": 0,
-            "max_tokens": 160,
+            "max_tokens": 1500,  # free models spend most of this on reasoning first
             "messages": [
                 {"role": "system", "content": SYSTEM},
                 {"role": "user", "content": json.dumps(payload, sort_keys=True)},
@@ -105,12 +105,18 @@ class Triage:
                     detail = exc.read(400).decode("utf-8", "replace")
                 except OSError:
                     detail = ""
-            return {"ok": False, "why": "%s: %s" % (type(exc).__name__, (detail or exc)[:200])}
+            return {"ok": False, "why": "%s: %s" % (type(exc).__name__, str(detail or exc)[:200])}
         ms = round((time.perf_counter() - started) * 1000, 1)
         try:
-            text = reply["choices"][0]["message"]["content"].strip()
-        except (KeyError, IndexError, TypeError, AttributeError):
+            message = reply["choices"][0]["message"]
+        except (KeyError, IndexError, TypeError):
             return {"ok": False, "why": "unexpected reply shape", "ms": ms}
+        text = (message.get("content") or "").strip()
+        if not text:
+            # a reasoning model can spend the whole budget thinking and return no
+            # answer; that is a failed briefing, not an empty one
+            finish = (reply["choices"][0].get("finish_reason") or "?")
+            return {"ok": False, "why": "empty content (finish %s)" % finish, "ms": ms}
         meta = reply.get("prune_metadata") or {}
         return {
             "ok": True,
