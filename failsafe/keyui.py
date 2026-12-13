@@ -369,10 +369,19 @@ function paint(s){
       ctx.fillStyle='rgba(169,203,226,.22)';
       ctx.fillRect(68,758,344,1);
       txt('THE BRIEFING A PERSON READS',68,776,{size:8,track:2.4,color:K1});
-      const lines=wrapText(brief,54);
-      const shown=lines.slice(0,5);
-      if(lines.length>5) shown[4]=cut(shown[4],51);
-      shown.forEach(function(line,i){
+      // the whole brief if it fits, and if it cannot, a full stop rather than a
+      // sentence cut in half: this is the text a person reads before deciding
+      let lines=wrapText(brief,54);
+      if(lines.length>8){
+        const joined=lines.slice(0,8).join(' ');
+        const stop=Math.max(joined.lastIndexOf('. '),joined.lastIndexOf('.'));
+        if(stop>60){
+          lines=wrapText(joined.slice(0,stop+1),54);
+        }else{
+          lines=lines.slice(0,8);lines[7]=cut(lines[7],51);
+        }
+      }
+      lines.forEach(function(line,i){
         txt(line,68,794+i*14,{size:10,color:'rgba(198,220,236,.86)'});
       });
     }
@@ -466,7 +475,14 @@ if(Q.has('capture')){ capture(); } else { frame(); }
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Failsafe \u00b7 the key</title>
-<meta name="viewport" content="width=1600">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* the key console is a 1600x1000 drawing; a phone gets the record view instead,
+   which is the same state as readable text with the same two buttons */
+if(window.matchMedia('(max-width:700px)').matches&&!/canvas=1/.test(location.search)){
+  location.replace('/v2');
+}
+</script>
 <style>__CSS__</style></head>
 <body><div id="stage">__BODY__</div>
 <script>__EV__</script>

@@ -179,8 +179,18 @@ th{font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.5;font-w
 .contained{color:#8AF2FF}.bypass{color:#FF7A7A}.unknown{color:var(--ink2)}
 h2{font-family:'Silkscreen',monospace;font-size:11px;letter-spacing:.1em;margin:26px 0 8px;opacity:.75}
 .muted{font-size:11px;opacity:.62}
+.swipe{display:none;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.5;margin:6px 0 2px}
+@media(max-width:700px){.swipe{display:block}}
 footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:10.5px;opacity:.6;max-width:80ch}
-@media(max-width:700px){.bs{font-size:8px}.bt{font-size:10px}}
+@media(max-width:700px){
+  .bs{font-size:8px}.bt{font-size:10px}
+  .card{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .dg{min-width:620px}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .scroll table{min-width:640px}
+  h1{max-width:none}
+  .wrap{padding:20px 14px 70px}
+}
 </style></head><body>
 <div class="wrap">
   <div class="top"><div class="wm">FAILSAFE</div><a href="/">&larr; the story</a></div>
@@ -191,6 +201,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
   because that is a question about the shape of the program. The monitor asks it before it mints a token. This is the
   same answer, from the same module, drawn from the graph Graphify built out of the source.</p>
 
+  <p class="swipe">swipe the graph sideways on a phone</p>
   <div class="card">__DIAGRAM__</div>
   <p class="legend"><span class="dash"></span> the edge a bypass would need. The graph has none: nothing in the agent
   reaches an effect directly, and every caller of an effect is the dispatch table.</p>
@@ -198,8 +209,9 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
   <p class="muted" style="margin-top:10px">__HEAD__</p>
 
   <h2>what the check says</h2>
-  <table><thead><tr><th>tool</th><th>verdict</th><th>chokepoint</th><th>callers of the effect</th><th>reason</th></tr></thead>
-  <tbody>__ROWS__</tbody></table>
+  <p class="swipe">swipe the table sideways on a phone</p>
+  <div class="scroll"><table><thead><tr><th>tool</th><th>verdict</th><th>chokepoint</th><th>callers of the effect</th><th>reason</th></tr></thead>
+  <tbody>__ROWS__</tbody></table></div>
 
   <h2>drift</h2>
   <p class="lede">__DRIFT__</p>

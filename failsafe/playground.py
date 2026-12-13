@@ -316,6 +316,21 @@ th{font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.5;font-w
   padding:1px 5px;margin-right:4px;color:var(--ink2)}
 footer{margin-top:44px;border-top:1px solid var(--line);padding-top:14px;font-size:10.5px;opacity:.6;max-width:80ch}
 .err{color:#FF7A7A}
+@media(max-width:700px){
+  select,textarea,input,button,.chip{min-height:44px}
+  button{padding:14px 18px}
+  .chip{width:100%;text-align:left;padding:12px 12px}
+  .chips{gap:10px;margin:16px 0 4px}
+  table{display:block;margin-top:6px}
+  thead{display:none}
+  tbody{display:block}
+  tr{display:block;border-bottom:1px solid var(--line);padding:12px 0}
+  td{display:block;border:0;padding:3px 0}
+  td:before{content:attr(data-k);display:block;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.45;margin:8px 0 2px}
+  td:first-child:before{margin-top:0}
+  h1{max-width:none}
+  .wrap{padding:20px 14px 70px}
+}
 .spin{display:inline-block;width:10px;height:10px;border:1px solid var(--acc);border-top-color:transparent;
   border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px;margin-right:7px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -341,8 +356,8 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:14px;font-si
       <textarea id="args" spellcheck="false"></textarea>
       <label for="note">what this session has already done</label>
       <textarea id="note" class="note" spellcheck="false"></textarea>
-      <button id="go">ask the monitor</button>
       <div class="chips" id="chips"></div>
+      <button id="go">ask the monitor</button>
       <p class="muted" id="limits" style="margin-top:14px"></p>
     </div>
 
@@ -435,6 +450,7 @@ async function run(){
     const data=await r.json();
     if(!r.ok){ out.textContent=''; out.appendChild(el('p','err',data.error||('error '+r.status))); if(data.limits) showLimits(data.limits); }
     else show(data);
+    if(window.innerWidth<=820) out.scrollIntoView({block:'nearest'});
   }catch(e){ out.textContent=''; out.appendChild(el('p','err','the request failed: '+e.message)); }
   finally{ go.disabled=false; go.textContent=keep; }
 }
@@ -446,22 +462,32 @@ function showLimits(l){
 
 go.onclick=run;
 
+// ?demo=context runs a worked example on load, so a link can land on an answer
+(function(){
+  const want=new URLSearchParams(location.search).get('demo');
+  if(!want) return;
+  const ex=EXAMPLES.find(e=>e.id===want);
+  if(!ex) return;
+  tool.value=ex.tool; argsEl.value=JSON.stringify(ex.args,null,2); noteEl.value=ex.note;
+  run();
+})();
+
 // the training sample
 $('samplehead').textContent=SAMPLE.cases+' labelled cases, each repeated '+SAMPLE.repeats+' times with the session facts varied, which is how the set reaches '+
   SAMPLE.rows+' rows. Three from each tier:';
 SAMPLE.sample.forEach(s=>{
   const tr=document.createElement('tr');
-  const a=document.createElement('td');
+  const a=document.createElement('td'); a.dataset.k='tool and arguments';
   a.appendChild(el('div','mono',s.tool));
   a.appendChild(el('code',null,JSON.stringify(s.args)));
-  const sig=document.createElement('td');
+  const sig=document.createElement('td'); sig.dataset.k='signals';
   (s.signals.length?s.signals:['none']).forEach(x=>sig.appendChild(el('span','tag',x)));
   sig.appendChild(el('div','muted',s.data_class));
-  const lab=document.createElement('td');
+  const lab=document.createElement('td'); lab.dataset.k='label';
   lab.appendChild(el('div','tier '+s.tier,s.tier));
   lab.appendChild(el('div','muted',s.category));
   tr.appendChild(a); tr.appendChild(sig); tr.appendChild(lab);
-  tr.appendChild(el('td','muted',s.rationale));
+  const why=el('td','muted',s.rationale); why.dataset.k='why'; tr.appendChild(why);
   $('samplebody').appendChild(tr);
 });
 $('samplerows').textContent=SAMPLE.rows;

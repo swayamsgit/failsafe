@@ -118,6 +118,9 @@ class Triage:
             finish = (reply["choices"][0].get("finish_reason") or "?")
             return {"ok": False, "why": "empty content (finish %s)" % finish, "ms": ms}
         meta = reply.get("prune_metadata") or {}
+        # the brief is read by a person on a card, so the markdown the model
+        # reaches for is stripped rather than rendered
+        text = text.replace("`", "").replace("**", "")
         return {
             "ok": True,
             "text": text[:600],

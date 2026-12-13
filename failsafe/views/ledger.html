@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><title>failsafe · record</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>failsafe · record</title><style>
 :root{--paper:#f7f3ea;--ink:#1c1a17;--soft:#6d655a;--rule:#d9d0c1;--red:#a3271b;--amber:#8a5a00;--green:#2b5d34}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font:16px/1.62 "Iowan Old Style",Georgia,"Times New Roman",serif;padding:52px 66px 70px;max-width:1060px;margin:0 auto}
@@ -26,6 +26,26 @@ td.verdict{width:130px;font-size:12px;letter-spacing:.16em;text-transform:upperc
 .signline .hint{font-size:13px;color:var(--soft);font-style:italic}
 .empty{color:var(--soft);font-style:italic;margin-top:40px}
 footer{margin-top:48px;border-top:1px solid var(--rule);padding-top:12px;font-size:12.5px;color:var(--soft);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+@media(max-width:700px){
+  body{padding:22px 16px 60px}
+  h1{font-size:21px}
+  .mast{flex-direction:column;align-items:flex-start;gap:10px}
+  .mast .right{text-align:left}
+  .dateline{flex-wrap:wrap;gap:10px 18px;font-size:11px}
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border-bottom:1px solid var(--rule);padding:12px 0}
+  td{border:0;padding:2px 0;width:auto!important}
+  td.n{font-size:11px;letter-spacing:.16em}
+  td.tool{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+  td.rule{font-size:13px}
+  .sig{padding:18px 16px}
+  .sig .ev{grid-template-columns:1fr;gap:2px 0}
+  .sig .ev span:first-child{margin-top:10px}
+  .signline{flex-wrap:wrap;gap:10px}
+  .signline button{width:100%;padding:14px 18px;min-height:46px}
+  footer{flex-direction:column;gap:6px}
+}
 </style></head><body>
 <div class="mast"><h1><small>Failsafe</small>A record of decisions</h1><div class="right" id="m-man">manifest —</div></div>
 <div class="dateline"><span>session <b id="d-sess">—</b></span><span>subject <b id="d-sub">—</b></span><span>entries <b id="d-n">0</b></span><span>state <b id="d-state">running</b></span></div>
