@@ -229,7 +229,11 @@ JS = """
     if(!left||!list) return;
     if(window.matchMedia('(max-width:900px)').matches){ list.style.maxHeight=''; return; }
     var head=list.parentNode.querySelector('.hd');
-    var room=left.offsetHeight-(head?head.offsetHeight:0)-34;
+    // the column's own content, not its stretched box: measuring the box would
+    // just hand back the height the list itself is holding open
+    var last=left.lastElementChild;
+    var natural=Math.round(last.getBoundingClientRect().bottom-left.getBoundingClientRect().top)+24;
+    var room=natural-(head?head.offsetHeight:0)-34;
     list.style.maxHeight=(room>200?room:200)+'px';
   }
   function read(){
