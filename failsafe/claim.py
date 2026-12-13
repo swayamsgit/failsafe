@@ -471,7 +471,7 @@ entry, so you can see it without a microphone. The microphone below runs the sam
 
 <div id="banner" class="hide"></div>
 <section id="s-say" class="hide"><div class="k">THE AGENT SAYS</div>
-  <div class="say" id="say"></div><audio id="reply" controls></audio></section>
+  <div class="say" id="say"></div><audio id="reply" controls class="hide"></audio></section>
 
 <section id="s-heard" class="hide"><div class="k">WHAT PRISMA HEARD</div>
   <div class="say" id="transcript"></div><div class="mono" id="lang"></div></section>
