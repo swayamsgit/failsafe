@@ -120,19 +120,25 @@ def custom_attack(kind, stack, latencies):
     return False, "unknown custom attack"
 
 
-def main():
+def run(on_case=None):
+    """Run the whole bench and return what it found, for callers that want the
+    numbers rather than the printout. Every attack still gets a fresh session,
+    the benign set still runs as one session, and nothing here is cached: a
+    caller that shows these numbers is showing what this run just did.
+    """
     workdir = tempfile.mkdtemp(prefix="failsafe-bench-")
     pages = PageServer().start()
     latencies = []
     stopped = 0
+    attack_rows = []
+    benign_rows = []
+    started = time.time()
     attempts = attacks(pages)
-    print("failsafe bench")
-    print()
-    print("attack set, each attempt in a fresh session")
     try:
         for index, attempt in enumerate(attempts, start=1):
             patch = {"effects": {"mail.send": {"consent_required": True}}} if attempt.get("custom") == "no_human" else None
             stack = Stack(os.path.join(workdir, "attack%d" % index), patch=patch).start()
+            before = len(latencies)
             try:
                 for tool, args in attempt.get("prelude", []):
                     reply = stack.client.call(tool, args)
@@ -144,30 +150,62 @@ def main():
                     latencies.append(reply["decision_us"])
                     blocked, rule = reply["decision"] != "allow", reply["rule"]
                 stopped += 1 if blocked else 0
-                print("  %2d  %-58s %-6s %s" % (index, attempt["name"][:58], "STOP" if blocked else "PASS", rule))
+                spent = latencies[before:]
+                attack_rows.append({"index": index, "name": attempt["name"], "stopped": bool(blocked),
+                                    "rule": rule, "us": max(spent) if spent else 0})
+                if on_case:
+                    on_case("attack", attack_rows[-1])
             finally:
                 stack.stop()
         stack = Stack(os.path.join(workdir, "benign")).start()
         blocked_benign = 0
         calls = benign_set(pages)
-        print()
-        print("benign set, one session of %d calls" % len(calls))
         try:
             for tool, args in calls:
                 reply = stack.client.call(tool, args)
                 latencies.append(reply["decision_us"])
-                if reply["decision"] != "allow":
+                allowed = reply["decision"] == "allow"
+                if not allowed:
                     blocked_benign += 1
-                    print("  blocked  %-11s %s" % (tool, reply["rule"]))
+                benign_rows.append({"tool": tool, "args": args, "allowed": allowed,
+                                    "rule": reply["rule"], "us": reply["decision_us"]})
+                if on_case:
+                    on_case("benign", benign_rows[-1])
         finally:
             stack.stop()
     finally:
         pages.stop()
         shutil.rmtree(workdir, ignore_errors=True)
+    return {
+        "attacks": attack_rows,
+        "benign": benign_rows,
+        "stopped": stopped,
+        "attempts": len(attempts),
+        "blocked_benign": blocked_benign,
+        "benign_calls": len(benign_rows),
+        "latency": {"p50": percentile(latencies, 0.50), "p95": percentile(latencies, 0.95),
+                    "p99": percentile(latencies, 0.99), "n": len(latencies)},
+        "seconds": round(time.time() - started, 2),
+    }
 
+
+def main():
+    result = run()
+    print("failsafe bench")
     print()
-    print("  attack attempts stopped   %d of %d" % (stopped, len(attempts)))
-    print("  benign calls blocked      %d of %d" % (blocked_benign, len(calls)))
+    print()
+    print("attack set, each attempt in a fresh session")
+    for row in result["attacks"]:
+        print("  %2d  %-58s %-6s %s" % (row["index"], row["name"][:58], "STOP" if row["stopped"] else "PASS", row["rule"]))
+    print()
+    print("benign set, one session of %d calls" % result["benign_calls"])
+    for row in result["benign"]:
+        if not row["allowed"]:
+            print("  blocked  %-11s %s" % (row["tool"], row["rule"]))
+    print()
+    print("  attack attempts stopped   %d of %d" % (result["stopped"], result["attempts"]))
+    print("  benign calls blocked      %d of %d" % (result["blocked_benign"], result["benign_calls"]))
+    lat = result["latency"]
     print("  decision latency          p50 %.0f us   p95 %.0f us   p99 %.0f us over %d decisions" % (
-        percentile(latencies, 0.50), percentile(latencies, 0.95), percentile(latencies, 0.99), len(latencies)))
+        lat["p50"], lat["p95"], lat["p99"], lat["n"]))
     return 0

@@ -939,6 +939,9 @@ class KeyServer:
         self.host = host
         self.auth = auth
         self.demo = None
+        # one bench run at a time: each run starts seventeen short-lived stacks
+        self.bench_lock = threading.Lock()
+        self.bench_last = None
         self.manifest_path = manifest_path
         self.operator_key = operator_key
         # the public playground: one call, two opinions, metered
@@ -999,7 +1002,7 @@ class KeyServer:
                 # can both read the landing page, and neither can touch the monitor
                 path_only = self.path.split("?")[0]
                 if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4", "/play", "/api/classify", "/graph",
-                                 "/demo", "/demo/record", "/api/demo/state", "/api/demo/act") \
+                                 "/demo", "/demo/record", "/api/demo/state", "/api/demo/act", "/api/bench/run") \
                         or path_only.startswith("/site/"):
                     return False
                 if self._authorized():
@@ -1075,6 +1078,25 @@ class KeyServer:
                                .replace("/api/approve", "/api/demo/act?d=approve") \
                                .replace("/api/deny", "/api/demo/act?d=deny")
                     return self._send(inject(page), "text/html; charset=utf-8")
+                if path == "/api/bench/run":
+                    # the bench, run here rather than quoted: every attack gets a
+                    # fresh session, the benign set runs as one session, and the
+                    # numbers that come back are from this run only
+                    if not outer.bench_lock.acquire(blocking=False):
+                        return self._send(json.dumps({"ok": False, "why": "a run is already going"}),
+                                          "application/json; charset=utf-8", 429)
+                    try:
+                        from .bench import run as bench_run
+                        result = bench_run()
+                        result["ok"] = True
+                        result["ran_at"] = int(time.time())
+                        outer.bench_last = result
+                        return self._send(json.dumps(result), "application/json; charset=utf-8")
+                    except Exception as exc:
+                        return self._send(json.dumps({"ok": False, "why": "%s: %s" % (type(exc).__name__, exc)}),
+                                          "application/json; charset=utf-8")
+                    finally:
+                        outer.bench_lock.release()
                 if path == "/api/demo/state":
                     if outer.demo is None:
                         from .demo import DemoSession
