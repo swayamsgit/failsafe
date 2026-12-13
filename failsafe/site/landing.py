@@ -23,6 +23,11 @@ def _esc(value):
 
 
 def render(copy=None):
+    """The page as designed: erasure's structure, our content, served as is."""
+    page = os.path.join(HERE, "index.html")
+    if os.path.exists(page):
+        with open(page, "r", encoding="utf-8") as fh:
+            return fh.read()
     copy = copy or load()
     sections = []
     for section in copy.get("sections") or []:

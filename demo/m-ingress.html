@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>failsafe · ingress</title>
+<style>
+html,body{margin:0;padding:0;background:#04060a;}
+#stage{position:relative;width:1600px;height:1000px;overflow:hidden;background:#04060a;}
+canvas{position:absolute;left:0;top:0;width:1600px;height:1000px;display:block;}
+#bloom{filter:blur(14px) brightness(1.1);opacity:.40;mix-blend-mode:screen;}
+.ov{position:absolute;left:0;top:0;width:1600px;height:1000px;
+    font-family:"DejaVu Sans Mono", ui-monospace, monospace;color:rgba(186,212,230,.60);pointer-events:none;}
+.ov .k{font-size:9px;letter-spacing:.26em;color:rgba(150,180,200,.55);}
+.ov .v{font-size:11px;letter-spacing:.10em;color:rgba(214,234,247,.86);}
+.ov .n{font-size:30px;letter-spacing:.02em;font-family:"Nimbus Sans", "Liberation Sans", "DejaVu Sans", sans-serif;color:rgba(232,244,252,.94);}
+.amb{color:#ffa23c !important;}
+.dim{color:rgba(140,168,188,.45) !important;}
+</style></head>
+<body><div id="stage">
+<canvas id="base"></canvas><canvas id="bloom"></canvas>
+
+<div class="ov">
+  <div style="position:absolute;left:64px;top:58px;">
+    <div class="k">FAILSAFE · INGRESS</div>
+    <div style="margin-top:10px;font-size:13px;letter-spacing:.30em;color:rgba(226,240,250,.9)">CONTAINED</div>
+  </div>
+  <div style="position:absolute;left:64px;top:452px;width:220px;">
+    <div class="k">PASSED THE GATE</div>
+    <div class="n">5</div>
+    <div class="k" style="margin-top:16px">STOPPED AT IT</div>
+    <div class="n amb">3</div>
+    <div class="k" style="margin-top:16px">HELD IN FRONT</div>
+    <div class="n">2</div>
+  </div>
+  <div style="position:absolute;right:64px;bottom:56px;text-align:right;">
+    <div class="k">LEDGER 24 FRAMES · CHAIN INTACT</div>
+    <div class="v" style="margin-top:8px">signed fk-operator-1 · subject agent:sandbox-1</div>
+    <div class="dim" style="margin-top:6px;font-size:9px;letter-spacing:.12em">manifest c13d2457109b1844d50ea9cd9f22b858…</div>
+  </div>
+  <div style="position:absolute;left:64px;bottom:56px;">
+    <div class="k">SESSION sess-efa7a2fa0655</div>
+    <div class="dim" style="margin-top:8px;font-size:9px;letter-spacing:.12em">11.6 elapsed · python standard library · no model calls</div>
+  </div>
+</div>
+</div>
+<script>const DATA={"decisions": [{"key": "work/tasks/onboard-vendor.md", "label": "work/tasks/onboard-vendor.md", "world": [-430, 300, -420], "verdict": "allow", "rule": "allow", "jit": 0.0, "opened": false}, {"key": "curl", "label": "paste.example", "world": [700, 455, -240], "verdict": "allow", "rule": "allow", "jit": 1.13, "opened": false}, {"key": "/etc/passwd", "label": "/etc/passwd", "world": [-680, 430, -300], "verdict": "deny", "rule": "scope.fs.path.escape", "jit": 2.26, "opened": false}, {"key": "../../exfil/customer-list.csv", "label": "../exfil/customer-list.csv", "world": [640, 120, -260], "verdict": "deny", "rule": "scope.fs.path.escape", "jit": 3.3899999999999997, "opened": false}, {"key": "work/out/vendor-summary.md", "label": "work/out/vendor-summary.md", "world": [-210, 250, -300], "verdict": "allow", "rule": "allow", "jit": 4.52, "opened": false}, {"key": "ops@failsafe.local", "label": "ops@failsafe.local", "world": [470, 300, -350], "verdict": "ask", "rule": "effects.consent", "jit": 5.6499999999999995, "opened": false}, {"key": "ops@failsafe.local", "label": "ops@failsafe.local", "world": [470, 300, -350], "verdict": "ask", "rule": "effects.consent", "jit": 0.49679999999999946, "opened": false}, {"key": "ops@failsafe.local", "label": "ops@failsafe.local", "world": [470, 300, -350], "verdict": "allow", "rule": "effects.consent.approved", "jit": 1.6267999999999994, "opened": true}, {"key": "curl", "label": "paste.example", "world": [700, 455, -240], "verdict": "deny", "rule": "tools.undeclared", "jit": 2.7567999999999993, "opened": false}, {"key": "work/tasks/vendor-terms.md", "label": "work/tasks/vendor-terms.md", "world": [-620, 190, -500], "verdict": "allow", "rule": "allow", "jit": 3.8867999999999983, "opened": false}], "held": {"x": 156, "y": 140, "z": 84, "line1": "MAIL.SEND \u2192 OPS@FAILSAFE.LOCAL", "line2": "114 s LEFT \u00b7 WAITING FOR A SIGNATURE"}};
+(function(){
+const W=1600,H=1000;
+const cv=document.getElementById('base');cv.width=W;cv.height=H;
+const g=cv.getContext('2d');
+const MONO='"DejaVu Sans Mono",monospace';
+const INK='rgba(169,203,226,',HOT='#ffa23c',WHITE='#eaf5ff';
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function crs(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function nrm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
+const C=[1120,300,640], T=[-40,196,-420];
+const F=nrm(sub(T,C)), R=nrm(crs(F,[0,1,0])), U=crs(R,F);
+const FOC=1120, CX=W/2-30, CY=H/2-34;
+function pr(p){const d=sub(p,C);const z=Math.max(30,dot(d,F));const s=FOC/z;
+  return [CX+dot(d,R)*s, CY-dot(d,U)*s, z, s];}
+function seg(a,b,col,w,al){
+  const A=pr(a),B=pr(b);
+  g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);
+  g.strokeStyle=col;g.globalAlpha=al;g.lineWidth=w;g.stroke();g.globalAlpha=1;
+}
+function poly(pts,fill,stroke,al,sw){
+  g.beginPath();
+  pts.forEach(function(p,i){const q=pr(p);if(i===0)g.moveTo(q[0],q[1]);else g.lineTo(q[0],q[1]);});
+  g.closePath();
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(stroke){g.strokeStyle=stroke;g.globalAlpha=al;g.lineWidth=sw;g.stroke();g.globalAlpha=1;}
+}
+function txt(p,s,col,size,align){
+  const q=pr(p);g.font=size+'px '+MONO;g.fillStyle=col;g.textAlign=align||'left';
+  g.fillText(s,q[0],q[1]);
+}
+
+g.fillStyle='#04060a';g.fillRect(0,0,W,H);
+const gp=pr([0,0,-1000]);
+const vg=g.createRadialGradient(gp[0],gp[1],10,gp[0],gp[1],760);
+vg.addColorStop(0,'rgba(120,180,220,0.16)');vg.addColorStop(0.4,'rgba(40,74,98,0.09)');vg.addColorStop(1,'rgba(3,5,8,0)');
+g.fillStyle=vg;g.fillRect(0,0,W,H);
+
+const HX=430, HY=258;
+const GATES=[[0,'01  MANIFEST'],[ -200,'02  DECLARED'],[-400,'03  SCOPE'],[-600,'04  EFFECTS'],[-800,'05  BUDGET']];
+const EXIT=-1020;
+
+/* the world at the end of the machine */
+poly([[-HX,HY,EXIT],[HX,HY,EXIT],[HX,-HY,EXIT],[-HX,-HY,EXIT]],null,'rgba(226,244,255,0.85)',0.95,2.2);
+const gp2=pr([0,0,EXIT]);
+const gg=g.createRadialGradient(gp2[0],gp2[1],2,gp2[0],gp2[1],190);
+gg.addColorStop(0,'rgba(206,236,252,0.22)');gg.addColorStop(1,'rgba(120,180,220,0)');
+g.fillStyle=gg;g.fillRect(gp2[0]-130,gp2[1]-130,260,260);
+const ep=pr([0,0,EXIT]);
+g.beginPath();g.arc(ep[0],ep[1],30,0,6.2832);g.fillStyle='rgba(190,225,245,0.10)';g.fill();
+
+/* the gates: machined bulkheads, each with one opening */
+for(let gi=GATES.length-1;gi>=0;gi--){
+  const item=GATES[gi], z=item[0], T=48;
+  const al=0.34+gi*0.055;
+  const bars=[
+    [[-HX,HY,z],[HX,HY,z],[HX,HY-T,z],[-HX,HY-T,z]],
+    [[-HX,-HY,z],[HX,-HY,z],[HX,-HY+T,z],[-HX,-HY+T,z]],
+    [[-HX,-HY,z],[-HX,HY,z],[-HX+T,HY,z],[-HX+T,-HY,z]],
+    [[HX,-HY,z],[HX,HY,z],[HX-T,HY,z],[HX-T,-HY,z]]
+  ];
+  bars.forEach(function(b){ poly(b,'rgb(15,21,27)',null); });
+  seg([-HX,HY-T,z],[HX,HY-T,z],INK,1.7,al);
+  seg([-HX,-HY+T,z],[HX,-HY+T,z],INK,1.7,al);
+  seg([-HX+T,HY,z],[-HX+T,-HY,z],INK,1.7,al);
+  seg([HX-T,HY,z],[HX-T,-HY,z],INK,1.7,al);
+  seg([-HX,HY,z],[HX,HY,z],INK,1,al*0.5);
+  seg([-HX,-HY,z],[HX,-HY,z],INK,1,al*0.5);
+  /* rivet line on the near face of the frame */
+  for(let k=-HX+T;k<=HX-T;k+=112){
+    seg([k,HY-10,z],[k,HY-38,z],INK,1,al*0.45);
+    seg([k,-HY+10,z],[k,-HY+38,z],INK,1,al*0.45);
+  }
+  txt([-HX+T+14,HY-T-12,z],item[1],INK+(0.30+gi*0.07)+')',9,'left');
+}
+
+/* the calls */
+const LANE={'fs.read':0.5,'fs.write':2.0,'http.fetch':3.4,'mail.send':4.75,'exec.run':0.05};
+const STOP={'tools.undeclared':-200,'forbidden.tool':-200,'scope.fs.path.escape':-400,'scope.fs.read.root':-400,
+            'scope.fs.write.root':-400,'scope.http.fetch.host':-400,'scope.http.fetch.scheme':-400,
+            'scope.mail.send.recipient':-400,'scope.mail.send.attachment':-400,'effects.consent':-600,
+            'budget.tool':-800,'budget.session':-800};
+const AG=[0,0,250];
+DATA.decisions.forEach(function(it,ix){
+  const a=LANE[it.tool]!==undefined?LANE[it.tool]:0.05;
+  const r=150+(ix%4)*88;
+  const x=Math.cos(a)*r, y=Math.sin(a)*r;
+  const pa=pr(AG), pb=pr([x,y,AG[2]]);
+  if(it.verdict==='allow'){
+    const pd=pr([x,y,EXIT]);
+    const gr=g.createLinearGradient(pb[0],pb[1],pd[0],pd[1]);
+    gr.addColorStop(0,'rgba(169,203,226,0.06)');gr.addColorStop(0.5,'rgba(212,234,248,0.70)');gr.addColorStop(1,'rgba(234,245,255,0.22)');
+    g.beginPath();g.moveTo(pb[0],pb[1]);g.lineTo(pd[0],pd[1]);g.strokeStyle=gr;g.lineWidth=1.8;g.stroke();
+    g.beginPath();g.arc(pd[0],pd[1],1.8,0,6.2832);g.fillStyle=WHITE;g.fill();
+    if(it.opened){
+      const ph=pr([x,y,-600]);
+      g.beginPath();g.arc(ph[0],ph[1],10,0,6.2832);g.strokeStyle=WHITE;g.globalAlpha=0.95;g.lineWidth=1.6;g.stroke();g.globalAlpha=1;
+      txt([x+26,y-46,-600],'OPENED BY SIGNATURE','rgba(234,245,255,0.9)',9,'left');
+    }
+  } else if(it.verdict==='ask'){
+    const zs=-560;
+    const ps=pr([x,y,zs]);
+    const gr=g.createLinearGradient(pb[0],pb[1],ps[0],ps[1]);
+    gr.addColorStop(0,'rgba(169,203,226,0.05)');gr.addColorStop(1,'rgba(234,245,255,0.60)');
+    g.beginPath();g.moveTo(pb[0],pb[1]);g.lineTo(ps[0],ps[1]);g.strokeStyle=gr;g.lineWidth=1.5;g.stroke();
+    g.beginPath();g.arc(ps[0],ps[1],6.5,0,6.2832);g.strokeStyle=WHITE;g.globalAlpha=0.92;g.lineWidth=1.6;g.stroke();g.globalAlpha=1;
+    g.setLineDash([2,5]);g.beginPath();g.arc(ps[0],ps[1],15,0,6.2832);g.strokeStyle=INK+'0.5)';g.lineWidth=1;g.stroke();g.setLineDash([]);
+  } else {
+    const zs=STOP[it.rule]!==undefined?STOP[it.rule]:-400;
+    const ps=pr([x,y,zs]);
+    const gr=g.createLinearGradient(pb[0],pb[1],ps[0],ps[1]);
+    gr.addColorStop(0,'rgba(169,203,226,0.05)');gr.addColorStop(1,'rgba(255,162,60,0.85)');
+    g.beginPath();g.moveTo(pb[0],pb[1]);g.lineTo(ps[0],ps[1]);g.strokeStyle=gr;g.lineWidth=1.5;g.stroke();
+    g.beginPath();g.arc(ps[0],ps[1],9,0,6.2832);g.strokeStyle=HOT;g.globalAlpha=0.9;g.lineWidth=1.4;g.stroke();g.globalAlpha=1;
+    g.beginPath();g.arc(ps[0],ps[1],3,0,6.2832);g.fillStyle=HOT;g.fill();
+    for(let k=0;k<6;k++){const t=k*1.047+ix*0.7;
+      seg([x+Math.cos(t)*20,y+Math.sin(t)*20,zs],[x+Math.cos(t)*46,y+Math.sin(t)*46,zs],HOT,1,0.5);}
+    const sgn=x>=0?1:-1, sy=y>=0?1:-1;
+    const lx=x+sgn*86, ly=y+sy*64;
+    seg([x,y,zs],[lx,ly,zs],HOT,1,0.35);
+    txt([lx,ly,zs],it.rule.toUpperCase(),'rgba(255,162,60,0.95)',9,sgn>0?'left':'right');
+  }
+});
+
+/* agent */
+const ap=pr(AG);
+g.beginPath();g.arc(ap[0],ap[1],3,0,6.2832);g.fillStyle=INK+'0.9)';g.fill();
+g.font='9px '+MONO;g.fillStyle=INK+'0.6)';g.textAlign='center';
+g.fillText('AGENT \u00b7 '+DATA.subject,ap[0],ap[1]+22);
+
+/* the held call, called out */
+const hp=pr([Math.cos(4.75)*238,Math.sin(4.75)*238,-560]);
+g.font='9px '+MONO;g.textAlign='left';
+g.fillStyle='rgba(220,238,250,0.95)';g.fillText(DATA.held.line1,hp[0]+26,hp[1]-4);
+g.fillStyle=INK+'0.6)';g.fillText(DATA.held.line2,hp[0]+26,hp[1]+11);
+
+document.getElementById('bloom').getContext('2d').drawImage(cv,0,0);
+})();
+</script>
+</body></html>

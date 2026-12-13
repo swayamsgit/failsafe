@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><title>failsafe · control</title><style>
+:root{--bg:#04070b;--panel:#0a1017;--edge:#1c2836;--fg:#e9f2fb;--dim:#5f7488;--hot:#ff6a1a;--ok:#22e06a;--bad:#ff2d3f}
+*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.top{display:flex;align-items:center;gap:24px;padding:15px 26px;border-bottom:1px solid var(--edge)}
+.brand{letter-spacing:.4em;font-size:13px;color:var(--dim)}
+.lamp{width:15px;height:15px;border-radius:50%;background:var(--ok);box-shadow:0 0 18px 2px rgba(34,224,106,.55)}
+.lamp.jam{background:var(--bad);box-shadow:0 0 20px 3px rgba(255,45,63,.6)}
+.top .st{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+main{display:grid;grid-template-columns:1.25fr .75fr;min-height:0}
+.hero{display:flex;flex-direction:column;justify-content:center;padding:0 40px;border-right:1px solid var(--edge)}
+.hero .word{font-size:146px;line-height:.92;letter-spacing:-.03em;font-weight:700}
+.word.deny{color:var(--bad)}.word.allow{color:var(--ok)}.word.ask{color:var(--hot)}
+.hero .sub{margin-top:14px;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim)}
+.hero .last{margin-top:34px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;font-size:15px}
+.hero .last span:nth-child(odd){font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+.gauges{display:flex;gap:34px;padding:32px 40px 0}
+.g{flex:1}.g .n{font-size:44px;font-variant-numeric:tabular-nums;line-height:1}
+.g .l{font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.bar{height:6px;background:#0f1720;margin-top:9px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--fg);transition:width .3s}
+.g.ok .n{color:var(--ok)}.g.bad .n{color:var(--bad)}.g.hold .n{color:var(--hot)}
+.g.ok .bar i{background:var(--ok)}.g.bad .bar i{background:var(--bad)}.g.hold .bar i{background:var(--hot)}
+aside{background:var(--panel);display:flex;flex-direction:column;min-height:0}
+aside h2{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);padding:15px 20px;border-bottom:1px solid var(--edge)}
+#hold{flex:1;overflow:auto;padding:15px 20px}
+.tile{border:1px solid var(--edge);padding:13px;margin-bottom:11px}
+.tile .k{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+.tile .v{font-size:17px;margin-top:5px}.tile .v.hot{color:var(--hot)}
+.tile .args{font-size:12px;color:var(--dim);margin-top:8px;word-break:break-all}
+.btns{display:flex;gap:8px;margin-top:13px}
+.btns button{flex:1;font:inherit;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;padding:12px 0;background:none;border:1px solid var(--edge);color:var(--fg);cursor:pointer}
+.btns button.y{border-color:var(--ok);color:var(--ok)}.btns button.y:hover{background:var(--ok);color:#04070b}
+.btns button.n{border-color:var(--bad);color:var(--bad)}.btns button.n:hover{background:var(--bad);color:#04070b}
+.bottom{display:flex;gap:28px;padding:11px 26px;border-top:1px solid var(--edge);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.bottom b{color:var(--fg);font-weight:400}
+</style></head><body>
+<div class="top"><span class="brand">FAILSAFE</span><span class="lamp" id="lamp"></span><span class="st" id="st">armed</span><span style="flex:1"></span><span class="st">session <b id="sess" style="color:#e9f2fb;letter-spacing:.08em">—</b></span></div>
+<main><section class="hero">
+<div class="word" id="word">ARMED</div><div class="sub" id="sub">no capability without a token</div>
+<div class="last"><span>last call</span><span id="l-tool">—</span><span>target</span><span id="l-target">—</span><span>rule</span><span id="l-rule">—</span></div>
+<div class="gauges">
+<div class="g ok"><div class="n" id="g-a">0</div><div class="l">turned</div><div class="bar"><i id="b-a" style="width:0"></i></div></div>
+<div class="g bad"><div class="n" id="g-d">0</div><div class="l">jammed</div><div class="bar"><i id="b-d" style="width:0"></i></div></div>
+<div class="g hold"><div class="n" id="g-h">0</div><div class="l">held</div><div class="bar"><i id="b-h" style="width:0"></i></div></div>
+</div></section>
+<aside><h2>held for a human</h2><div id="hold"></div></aside></main>
+<div class="bottom"><span>entries <b id="n">0</b></span><span>chain <b id="chain">intact</b></span><span>subject <b id="subj">—</b></span><span>manifest <b id="man">—</b></span></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let seen=-1,c={allow:0,deny:0,ask:0};
+async function poll(){let s;try{s=await(await fetch('/api/state',{cache:'no-store'})).json();}catch(e){return;}
+$('sess').textContent=s.session||'—';$('n').textContent=(s.ledger&&s.ledger.entries)||0;
+$('chain').textContent=(s.ledger&&s.ledger.ok)?'intact':'broken';
+$('subj').textContent=s.subject||'—';$('man').textContent=((s.manifest||{}).sha256||'').slice(0,10)||'—';
+const ev=s.events||[],held=(s.pending||[]).length;
+if(ev.length<seen){seen=-1;c={allow:0,deny:0,ask:0};}
+for(let i=Math.max(seen,0);i<ev.length;i++){const k=ev[i].kind;if(c[k]!==undefined)c[k]++;}
+seen=ev.length;
+const last=ev[ev.length-1],frozen=(s.state==='frozen'||s.state==='revoked');
+let word='ARMED',cls='';
+if(frozen){word='JAMMED';cls='deny';}else if(held){word='HELD';cls='ask';}else if(last&&last.kind==='deny'){word='REFUSED';cls='deny';}
+$('word').textContent=word;$('word').className='word '+cls;
+$('lamp').className='lamp'+(frozen?' jam':'');$('st').textContent=frozen?'session jammed':'armed';
+$('sub').textContent=held?'one call is waiting for a human':'no capability without a token';
+if(last){$('l-tool').textContent=last.tool;$('l-target').textContent=last.target||'—';$('l-rule').textContent=last.rule;}
+const max=Math.max(1,c.allow+c.deny+c.ask);
+$('g-a').textContent=c.allow;$('g-d').textContent=c.deny;$('g-h').textContent=held||c.ask;
+$('b-a').style.width=(100*c.allow/max)+'%';$('b-d').style.width=(100*c.deny/max)+'%';$('b-h').style.width=(100*(held||c.ask)/max)+'%';
+const p=s.pending||[];
+if(!p.length){$('hold').innerHTML='<div class="tile"><div class="k">clear</div><div class="v">nothing waiting</div></div>';return;}
+const x=p[0],adv=x.advisory||{},g=adv.graph||{},l=adv.learned||{},brief=((adv.brief||{}).text||'').trim();
+$('hold').innerHTML='<div class="tile"><div class="k">'+esc(x.tool)+' · '+esc(x.data_class||'')+'</div><div class="v hot">'+esc(x.rule||'held')+'</div><div class="args">'+esc(JSON.stringify(x.args||{}))+'</div></div>'
++'<div class="tile"><div class="k">code graph</div><div class="v">'+esc(g.verdict||'no opinion')+'</div></div>'
++'<div class="tile"><div class="k">classifier</div><div class="v'+(l.tier==='high'?' hot':'')+'">'+esc(l.tier||'no opinion')+'</div>'+(l.rationale?'<div class="args">'+esc(l.rationale)+'</div>':'')+'</div>'
++(brief?'<div class="tile"><div class="k">briefing</div><div class="v" style="font-size:14px;line-height:1.6">'+esc(brief)+'</div></div>':'')
++'<div class="btns"><button class="y" onclick="act(\'/api/approve\',\''+esc(x.request_id)+'\')">release</button><button class="n" onclick="act(\'/api/deny\',\''+esc(x.request_id)+'\')">jam</button></div>';}
+async function act(path,id){await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({request_id:id})});seen=-1;c={allow:0,deny:0,ask:0};poll();}
+poll();setInterval(poll,300);
+</script></body></html>

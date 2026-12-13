@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAILSAFE — a boundary at the action, not a request</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="hero.png" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--mint:#05060A;--ink:#D7F2FA;--ink2:#9FC6D2;--line:rgba(150,225,255,.16);--line2:rgba(150,225,255,.30);--acc:#58E7FF;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--mint);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 26px}
+
+/* ---------- shared language ---------- */
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.62}
+h2{font-family:'Silkscreen',monospace;font-size:clamp(22px,3vw,38px);line-height:1.06;letter-spacing:.01em;margin:10px 0 14px;max-width:16ch}
+.lede{font-size:14px;max-width:62ch;opacity:.85}
+section.band{border-top:1px solid var(--ink);padding:54px 0 58px;position:relative}
+section.band .grid-bg{position:absolute;inset:0;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:64px 100%;opacity:.5;pointer-events:none}
+.rule{height:1px;background:var(--line2)}
+.num{font-family:'Silkscreen',monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- hero ---------- */
+#top{position:relative;height:100svh;min-height:620px;overflow:hidden;border-bottom:1px solid var(--ink)}
+#top .grid{position:absolute;inset:0;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:64px 64px;opacity:.55}
+.cross{position:absolute;width:13px;height:13px;opacity:.5}
+.cross:before,.cross:after{content:"";position:absolute;background:var(--ink)}
+.cross:before{left:6px;top:0;width:1px;height:13px}
+.cross:after{top:6px;left:0;height:1px;width:13px}
+.word{position:absolute;left:41%;top:42%;transform:translate(-50%,-50%);font-family:'Silkscreen',monospace;font-weight:700;
+  font-size:clamp(58px,9.2vw,140px);letter-spacing:.03em;line-height:.86;color:#07130f;white-space:nowrap;z-index:1;
+  animation:drift 18s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50.5%,-51.4%)}}
+.stage{position:absolute;right:23%;bottom:0;height:min(62vh,640px);aspect-ratio:960/812;z-index:2}
+.stage img{width:100%;height:100%;display:block;animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.006)}}
+.shards{position:absolute;inset:0;z-index:2;pointer-events:none}
+.shard{position:absolute;background-image:url(v3/img/figure.png);background-repeat:no-repeat;opacity:0}
+.chrome{position:absolute;inset:0;z-index:4;pointer-events:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.blk{position:absolute;left:0;top:0;width:186px;height:98px;background:var(--mint);border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.blk b{font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:.06em}
+.blk span{opacity:.6;font-size:9.5px;line-height:1.5}
+.tl2{position:absolute;left:206px;top:24px;line-height:1.75;opacity:.62;font-size:10.5px}
+/* left facts column: fills the field with the real run */
+.facts{position:absolute;left:26px;bottom:100px;width:336px;z-index:3}
+.facts .cap{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.55;margin-bottom:8px}
+.facts table{width:100%;border-collapse:collapse;font-size:11px}
+.facts td{padding:4px 0;border-bottom:1px solid var(--line)}
+.facts td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.facts .k{opacity:.62}
+.gatepill{display:inline-flex;align-items:center;gap:7px;margin-top:12px;border:1px solid var(--ink);padding:5px 9px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase}
+.gatepill i{width:6px;height:6px;background:var(--acc);border-radius:50%}
+.side{position:absolute;top:0;right:0;bottom:74px;width:268px;background:var(--mint);border-left:1px solid var(--ink);padding:26px 26px 54px;display:flex;flex-direction:column;justify-content:center;text-align:right;z-index:5}
+.side .meta{position:absolute;top:22px;right:26px;left:26px;opacity:.72;line-height:1.75;font-size:11px}
+.side p{font-size:12.5px;line-height:1.65;margin-bottom:14px;opacity:.85}
+.side p:first-of-type{opacity:1}
+.side .toapp{position:absolute;left:26px;right:26px;bottom:18px;font-size:9.5px;letter-spacing:.12em;opacity:.6;text-decoration:none;text-align:right}
+.side .toapp:hover{opacity:1}
+.bot{position:absolute;left:0;right:0;bottom:0;height:74px;border-top:1px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:var(--mint);z-index:6}
+.count{display:flex;align-items:baseline;gap:10px}
+.count b{font-family:'Silkscreen',monospace;font-size:30px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.count span{font-size:10px;letter-spacing:.14em;opacity:.6}
+.run{pointer-events:auto;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:var(--ink);color:var(--mint);border:0;padding:15px 26px;cursor:pointer}
+.run:hover{background:#0d221c}
+.ticks{display:flex;gap:3px;align-items:center}
+.ticks i{width:3px;height:14px;background:var(--ink);opacity:.18}
+.ticks i.on{opacity:1}
+
+/* ---------- steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--ink);margin-top:26px}
+.step{padding:18px 16px 20px;border-right:1px solid var(--ink);min-height:190px;display:flex;flex-direction:column;gap:8px}
+.step:last-child{border-right:0}
+.step .n{font-family:'Silkscreen',monospace;font-size:11px;opacity:.55}
+.step h3{font-size:13px;letter-spacing:.02em;text-transform:uppercase}
+.step p{font-size:11.5px;opacity:.78;line-height:1.55}
+.step .v{margin-top:auto;font-size:11px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:8px}
+.step .v b{font-family:'Silkscreen',monospace;font-size:15px;font-weight:400}
+
+/* ---------- systems table ---------- */
+.sys{width:100%;border-collapse:collapse;margin-top:24px;font-size:12px}
+.sys th{text-align:left;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;padding:0 10px 8px 0;border-bottom:1px solid var(--ink)}
+.sys td{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sys td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:'Silkscreen',monospace;font-size:14px}
+.sys .eng{opacity:.6;font-size:10.5px;display:block;margin-top:2px}
+
+/* ---------- gate ---------- */
+.gate{display:grid;grid-template-columns:1.05fr .95fr;gap:0;border:1px solid var(--ink);margin-top:26px}
+.gate .l{padding:24px;border-right:1px solid var(--ink)}
+.gate .r{padding:24px;background:var(--ink);color:var(--mint)}
+.gate .r .k{opacity:.6}
+.refuse{list-style:none;margin-top:14px}
+.refuse li{padding:9px 0;border-top:1px solid var(--line);font-size:11.5px;display:flex;gap:10px}
+.refuse li b{font-family:'Silkscreen',monospace;font-weight:400;font-size:10px;letter-spacing:.06em;color:var(--acc);min-width:52px}
+.hashed{font-family:'Silkscreen',monospace;font-size:12px;word-break:break-all;line-height:1.7}
+.gate .r .row{display:flex;justify-content:space-between;border-bottom:1px solid rgba(198,243,225,.22);padding:9px 0;font-size:11.5px}
+.gate .r .row:last-child{border-bottom:0}
+
+/* ---------- proof ---------- */
+.proof{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);margin-top:24px}
+.proof div{padding:20px;border-right:1px solid var(--ink)}
+.proof div:last-child{border-right:0}
+.proof .big{font-family:'Silkscreen',monospace;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.proof .lab{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin-top:8px}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.links a{border:1px solid var(--ink);padding:11px 16px;text-decoration:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.links a:hover{background:var(--ink);color:var(--mint)}
+
+/* ---------- harness ---------- */
+.harness{border:1px solid var(--ink);margin-top:24px;background:var(--ink);color:var(--mint);padding:0}
+.harness .hd{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(198,243,225,.22);font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.harness ol{list-style:none;padding:8px 0}
+.harness li{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:9px 16px;font-size:11.5px;border-bottom:1px solid rgba(198,243,225,.1)}
+.harness li:last-child{border-bottom:0}
+.harness li .t{opacity:.6;text-transform:uppercase;letter-spacing:.1em;font-size:9.5px}
+footer{padding:34px 0 46px;border-top:1px solid var(--ink);font-size:11px;opacity:.7}
+
+@media(max-width:1100px){
+  .facts{display:block;left:18px;bottom:20px;width:238px;font-size:9px}
+  .facts .cap{font-size:8px;margin-bottom:6px}
+  .facts table td{font-size:9px;padding:1.5px 0}
+  .stage{height:min(58vh,560px);right:6%}
+  .word{left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(46px,11vw,96px)}
+  .side{display:block;left:0;right:0;top:auto;bottom:58px;width:auto;max-width:none;padding:0 26px}
+  .term{position:static;left:auto;right:auto;bottom:auto;max-height:none;background:rgba(5,6,10,.94)}
+  .tlog{max-height:196px;overflow:hidden;font-size:10px}
+  .tl.st{font-size:11px;margin-top:6px}
+  .tbar{padding:6px 10px}
+  .tfoot{padding:6px 10px 7px}
+  .tlink{padding:0 10px 8px}
+  .facts{display:none}
+  .word{left:26px!important;top:12%!important;transform:none!important;font-size:clamp(40px,9vw,68px)!important}
+  .stage{opacity:.62}
+  .tl2{left:20px;top:110px;font-size:9.5px}
+  .steps{grid-template-columns:1fr 1fr}
+  .step{border-bottom:1px solid var(--ink)}
+  .gate,.proof{grid-template-columns:1fr}
+  .proof div{border-right:0;border-bottom:1px solid var(--ink)}
+}
+
+/* motion: a slow turn of the head and a light sweeping the gloss */
+@media (prefers-reduced-motion: no-preference){
+  .stage img{animation:turn 26s cubic-bezier(.4,0,.6,1) infinite,breathe 9s ease-in-out infinite}
+  .stage:after{content:"";position:absolute;inset:-6% -14%;z-index:3;pointer-events:none;
+    background:linear-gradient(104deg,transparent 34%,rgba(240,255,250,.20) 46%,rgba(240,255,250,.06) 53%,transparent 62%);
+    mix-blend-mode:soft-light;animation:sweep 13s ease-in-out infinite}
+}
+@keyframes turn{
+  0%,100%{transform:translateX(0) rotate(0deg) scale(1.004)}
+  35%{transform:translateX(-7px) rotate(-.55deg) scale(1.012)}
+  70%{transform:translateX(4px) rotate(.35deg) scale(1.006)}
+}
+@keyframes sweep{0%,100%{opacity:.25;transform:translateX(-9%)}50%{opacity:.75;transform:translateX(9%)}}
+@media (prefers-reduced-motion: reduce){ .stage img{animation:none} }
+
+/* ---- section headings in a legible pixel face ---- */
+h2{font-family:'Silkscreen',monospace!important;font-weight:700;letter-spacing:.01em;font-size:clamp(24px,2.6vw,36px);line-height:1.06;max-width:22ch}
+.num{font-family:'Silkscreen',monospace!important}
+
+/* ---- chromatic halftone light ---- */
+.stage img{opacity:.30;filter:brightness(1.5) contrast(1.02)}
+.stage .lit{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:1;
+  background-image:
+    radial-gradient(58% 52% at 52% 46%,rgba(6,17,14,.62),rgba(6,17,14,.18) 62%,transparent 78%),
+    linear-gradient(100deg,#8DF9FF 0%,#B9FF52 22%,#FFC63F 42%,#FF7A18 62%,#FF2D2D 80%,#8DF9FF 100%);
+  background-size:100% 100%,180% 100%;background-position:0 0,0% 50%;
+  -webkit-mask-image:url(v3/img/figure.png),repeating-radial-gradient(circle at 50% 50%,#000 0 2.1px,transparent 2.2px 6px);
+  mask-image:url(v3/img/figure.png),repeating-radial-gradient(circle at 50% 50%,#000 0 2.1px,transparent 2.2px 6px);
+  -webkit-mask-size:contain,6px 6px;mask-size:contain,6px 6px;
+  -webkit-mask-repeat:no-repeat,repeat;mask-repeat:no-repeat,repeat;
+  -webkit-mask-position:center bottom,0 0;mask-position:center bottom,0 0;
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+/* the same light on the run-facts band, as a thin lit edge */
+.facts .litband{position:absolute;left:0;right:0;top:-12px;height:8px;pointer-events:none;opacity:.95;
+  background-image:linear-gradient(100deg,#8DF9FF,#B9FF52,#FFC63F,#FF7A18,#FF2D2D,#8DF9FF);
+  background-size:180% 100%;
+  -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5.5px);
+  mask-image:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5.5px)}
+@media (prefers-reduced-motion: no-preference){
+  .stage .lit{animation:chroma 26s linear infinite}
+  .facts .litband{animation:chromaband 22s linear infinite}
+}
+@keyframes chroma{0%{background-position:0% 50%}100%{background-position:180% 50%}}
+@keyframes chromaband{0%{background-position:0% 0}100%{background-position:180% 0}}
+
+/* ---- chromatic field ground, everything else unchanged ---- */
+.field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#000}
+.field .b{position:absolute;display:block;border-radius:50%;filter:blur(120px);opacity:.08;mix-blend-mode:screen;will-change:transform}
+.b1{width:58vw;height:58vw;left:-18vw;top:-22vw;background:radial-gradient(circle,#1230FF 0%,rgba(18,48,255,.26) 40%,transparent 66%)}
+.b2{width:34vw;height:34vw;right:6vw;top:-14vw;background:radial-gradient(circle,#00D5FF 0%,rgba(0,213,255,.12) 40%,transparent 66%)}
+.b3{width:44vw;height:44vw;right:-16vw;bottom:-20vw;background:radial-gradient(circle,#0A2AFF 0%,rgba(10,42,255,.20) 40%,transparent 66%)}
+.b4{width:26vw;height:26vw;left:44vw;bottom:-16vw;background:radial-gradient(circle,#FF7A1F 0%,rgba(255,122,31,.08) 40%,transparent 66%)}
+.b5{width:30vw;height:30vw;left:-18vw;bottom:-22vw;background:radial-gradient(circle,#0B3BFF 0%,rgba(11,59,255,.12) 40%,transparent 68%)}
+.latticeover{position:absolute;inset:0;opacity:.10;mix-blend-mode:overlay;
+  background-image:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.6) 0 1px,transparent 1.1px 5px);
+  -webkit-mask-image:radial-gradient(85% 85% at 50% 45%,#000 30%,transparent 100%);
+  mask-image:radial-gradient(85% 85% at 50% 45%,#000 30%,transparent 100%)}
+.grainover{position:absolute;inset:0;opacity:.10;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+.scrim{position:absolute;inset:0;background:linear-gradient(270deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.66) 11%,rgba(0,0,0,.12) 24%,transparent 34%),linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 18%)}
+@media (prefers-reduced-motion: no-preference){
+  .b1{animation:d1 42s ease-in-out infinite alternate}
+  .b2{animation:d2 36s ease-in-out infinite alternate}
+  .b3{animation:d3 48s ease-in-out infinite alternate}
+  .b4{animation:d4 40s ease-in-out infinite alternate}
+  .b5{animation:d1 46s ease-in-out infinite alternate}
+}
+@keyframes d1{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(9vw,7vh,0) scale(1.18)}}
+@keyframes d2{0%{transform:translate3d(0,0,0) scale(1.06)}100%{transform:translate3d(-11vw,9vh,0) scale(.94)}}
+@keyframes d3{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-8vw,-9vh,0) scale(1.2)}}
+@keyframes d4{0%{transform:translate3d(0,0,0) scale(1.04)}100%{transform:translate3d(10vw,-7vh,0) scale(.92)}}
+/* ink inverted to pale on dark, layout untouched */
+body{background:#000!important;color:#D7F2FA!important;background-image:none!important}
+header,section{position:relative;z-index:2}
+.facts,.side,.chrome{z-index:6}
+.bottom,footer{z-index:7}
+.blk{background:transparent!important}
+.side{background:transparent!important;border-left:1px solid rgba(150,225,255,.22)!important}
+.blk{border-right:1px solid rgba(150,225,255,.28)!important;border-bottom:1px solid rgba(150,225,255,.28)!important}
+.word{color:#EAFBFF!important;text-shadow:0 0 22px rgba(5,6,10,.98),0 0 44px rgba(5,6,10,.92),0 0 90px rgba(5,6,10,.8),0 0 26px rgba(88,231,255,.3);left:26px!important;top:34%!important;transform:none!important;font-size:clamp(44px,6vw,100px)!important;opacity:.98;letter-spacing:.03em;filter:drop-shadow(0 8px 26px rgba(0,0,0,.85))}
+h2,h3,.num{color:#E4F8FF!important}
+.facts table td{color:#A8CEDB!important}
+.facts table td:last-child{color:#E4F8FF!important}
+.gatepill{border-color:rgba(88,231,255,.5)!important;color:#C6F2FF!important}
+.gatepill i{background:#58E7FF!important;box-shadow:0 0 10px rgba(88,231,255,.9)}
+.toapp{color:#58E7FF!important;border-color:rgba(88,231,255,.45)!important}
+button,.run{background:#58E7FF!important;color:#04121A!important;border:0!important}
+.bot .run{font-weight:700;font-size:12px;letter-spacing:.08em;padding:17px 30px;color:#04121A!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.42),0 14px 30px -16px rgba(88,231,255,.9);
+  transition:background .18s,box-shadow .2s,transform .12s}
+.bot .run:hover{background:#8AF2FF!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 16px 36px -14px rgba(88,231,255,1)}
+.bot .run:active{transform:translateY(1px)}
+.bot .run[disabled]{cursor:progress;background:#2FA9BF!important;color:#02161C!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.stage img,.stage .lit,.litband{display:none!important}
+.stage{right:0!important;left:18vw!important;bottom:0!important;top:0!important;height:auto!important;width:auto!important;aspect-ratio:auto!important}
+@media(max-width:1100px){.stage{left:8vw!important;bottom:0!important}}
+
+.stage canvas{width:100%;height:100%;display:block;position:absolute;inset:0}
+.stage{z-index:3!important}
+.heroart{position:absolute;left:50vw;right:0;top:0;bottom:0;z-index:2;mix-blend-mode:screen;opacity:.14;pointer-events:none;user-select:none}
+.heroart img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.heroscrim{position:absolute;left:18vw;right:0;top:0;bottom:0;z-index:4;pointer-events:none;
+  background:linear-gradient(270deg,#000 0%,#000 21%,rgba(0,0,0,.62) 25.5%,rgba(0,0,0,.12) 29%,transparent 33%)}
+@media(max-width:1100px){.heroart,.heroscrim{left:8vw;bottom:0}}
+.stage{filter:none!important}
+/* ============ character pass: section chrome ============ */
+body{counter-reset:sec}
+section.band{counter-increment:sec}
+.band .wrap{position:relative}
+.band>.wrap>.eyebrow{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:20px}
+.band>.wrap>.eyebrow::after{content:"SEC " counter(sec) " / 05";margin-left:auto;font-size:9px;letter-spacing:.22em;opacity:.42}
+.cnr{position:absolute;inset:-12px -12px -12px -12px;pointer-events:none;z-index:2}
+.cnr i{position:absolute;width:9px;height:9px;border:0 solid var(--line2)}
+.cnr i:nth-child(1){left:0;top:0;border-left-width:1px;border-top-width:1px}
+.cnr i:nth-child(2){right:0;top:0;border-right-width:1px;border-top-width:1px}
+.cnr i:nth-child(3){left:0;bottom:0;border-left-width:1px;border-bottom-width:1px}
+.cnr i:nth-child(4){right:0;bottom:0;border-right-width:1px;border-bottom-width:1px}
+.band::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>")}
+.cellfield{height:16px;background-image:radial-gradient(rgba(88,231,255,.55) .7px,transparent .8px);background-size:6px 6px;opacity:.4}
+
+/* ============ 01: the five steps as a numbered ladder ============ */
+.steps{display:block;border:0;border-top:1px solid var(--ink);margin-top:26px;position:relative;padding-left:34px}
+.steps::before{content:"";position:absolute;left:3px;top:16px;bottom:16px;width:1px;background:var(--line2)}
+.step{position:relative;display:grid;grid-template-columns:92px minmax(0,1fr) 196px;gap:4px 20px;align-items:start;
+  grid-template-areas:"n t v" "n p v";
+  padding:18px 0 20px;border-right:0;border-bottom:1px solid var(--line);min-height:0}
+.step .n{grid-area:n}.step h3{grid-area:t}.step p{grid-area:p}.step .v{grid-area:v}
+.step:last-child{border-bottom:0}
+.step::before{content:"";position:absolute;left:-34px;top:24px;width:7px;height:7px;background:var(--acc);box-shadow:0 0 9px rgba(88,231,255,.85)}
+.step .n{font-family:'Silkscreen',monospace;font-size:26px;line-height:1;opacity:.92;padding-top:2px}
+.step h3{font-size:13px;letter-spacing:.16em;margin-bottom:7px}
+.step p{font-size:11.5px;opacity:.78;max-width:62ch;line-height:1.6}
+.step .v{margin-top:0;border-top:0;padding-top:2px;text-align:right;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.step .v b{display:block;font-size:19px;margin-bottom:5px;letter-spacing:0}
+
+/* ============ 02: four systems as four panels ============ */
+.sysgrid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);margin-top:24px}
+.syspanel{position:relative;padding:18px 16px 16px;border-right:1px solid var(--ink)}
+.syspanel:last-child{border-right:0}
+.syspanel .cm{position:absolute;top:9px;right:9px;width:9px;height:9px;border-top:1px solid var(--acc);border-right:1px solid var(--acc);opacity:.85}
+.syspanel .nm{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase}
+.syspanel .eng{font-size:10px;opacity:.58;margin-top:3px}
+.syspanel .holds{font-size:11px;opacity:.72;margin-top:12px;line-height:1.5;min-height:50px}
+.syspanel .cts{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.syspanel .cts b{font-family:'Silkscreen',monospace;font-size:15px;font-weight:400;display:block;line-height:1.1}
+.syspanel .cts span{display:block;font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;opacity:.5;margin-top:3px}
+
+/* ============ 03: the gate as a held strip ============ */
+.hold{display:flex;align-items:center;gap:14px;border:1px solid var(--ink);border-bottom:0;margin-top:26px;padding:13px 18px;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+.hold .hdot{width:7px;height:7px;background:var(--acc);border-radius:50%;box-shadow:0 0 10px rgba(88,231,255,.9);animation:holdpulse 2.6s ease-in-out infinite}
+.hold .hrule{flex:1;height:1px;background:var(--line);position:relative;overflow:hidden}
+.hold .hrule::after{content:"";position:absolute;left:0;top:0;height:1px;width:0;background:var(--acc);animation:holdfill 2.2s ease-out .25s forwards}
+.hold .hhash{font-family:'Silkscreen',monospace;font-size:12px;letter-spacing:.02em;text-transform:none;opacity:.95}
+@keyframes holdpulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes holdfill{to{width:62%}}
+.gate{margin-top:0}
+
+/* ============ 04: receipt specimen ============ */
+.spec{border:1px solid var(--ink);border-top:0;margin-top:0}
+.spec .sh{display:flex;justify-content:space-between;gap:14px;padding:11px 18px;border-bottom:1px solid var(--line);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.spec .chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:12px 18px 6px}
+/* the markers and the connector sit on their own strip above the text, so the rail
+   never runs through a number, a label or the panel border */
+.spec .node{position:relative;padding:24px 18px 4px 0;min-width:0}
+.spec .node::before{content:"";position:absolute;left:0;top:0;width:7px;height:7px;border:1px solid var(--acc);background:var(--mint);z-index:2}
+.spec .node::after{content:"";position:absolute;left:0;top:3px;right:0;height:1px;background:var(--line2);z-index:1}
+.spec .node:last-child::after{display:none}
+.spec .node b{display:block;font-family:'Silkscreen',monospace;font-size:11px;font-weight:400;padding-left:18px;letter-spacing:.06em}
+.spec .node span{display:block;font-size:10.5px;opacity:.72;padding-left:18px;margin-top:5px;line-height:1.45}
+.spec .node em{display:block;font-style:normal;font-size:10px;opacity:.55;padding-left:18px;margin-top:3px;word-break:normal;overflow-wrap:anywhere;hyphens:none}
+.spec .sla{display:inline-block;margin:6px 18px 16px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line2);padding-bottom:2px}
+.spec .sla:hover{border-color:var(--acc);color:var(--acc)}
+
+/* ============ rules marquee ============ */
+.rules{overflow:hidden;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);background:rgba(10,14,20,.5)}
+.rules .rtrack{display:flex;width:max-content;animation:rmarq 42s linear infinite}
+.rules .rtrack span{display:inline-flex;align-items:center;gap:18px;padding:11px 0 11px 26px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.62;white-space:nowrap}
+.rules .rtrack span::after{content:"";width:5px;height:5px;background:var(--acc);opacity:.7}
+@keyframes rmarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============ reveals ============ */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .step{grid-template-columns:60px minmax(0,1fr);grid-template-areas:"n t" "n p" "n v";gap:4px 14px}
+  .step .v{text-align:left;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+  .step .v b{display:inline-block;margin:0 8px 0 0;font-size:16px}
+  .sysgrid{grid-template-columns:1fr 1fr}
+  .syspanel{border-bottom:1px solid var(--ink)}
+  .spec .chain{grid-template-columns:1fr 1fr;gap:14px 0}
+  /* the chain breaks across rows here, so a rail would run into empty space */
+  .spec .node::after{display:none}
+  .hold{flex-wrap:wrap;gap:8px}
+  .hold .hrule{min-width:60px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  .hold .hdot{animation:none;opacity:1}
+  .hold .hrule::after{animation:none;width:62%}
+  .rules .rtrack{animation:none}
+}
+
+
+/* subheadings and labels: no added tracking, matching the console. display headings keep theirs */
+.eyebrow,.facts .cap,.count span,.run,.sys th,.proof .lab,.links a,.harness .hd,.harness li .t,.step h3,.step .v,.syspanel .nm,.syspanel .cts span,.hold,.spec .sh,.spec .sla,.rules .rtrack span,.tt,.tlink,.snow,.gatepill,.side .toapp,.chrome,.blk b,.refuse li b,.spec .node b{letter-spacing:normal!important}
+.band>.wrap>.eyebrow::after{letter-spacing:normal!important}
+</style><style>
+/* the right column is a terminal: the product's own session, and a few things you can type into it */
+.side{width:min(352px,34vw);padding:0;justify-content:flex-start;text-align:left;background:transparent!important;border-left:0!important}
+.term{position:absolute;left:26px;right:26px;bottom:96px;max-height:min(560px,calc(100% - 150px));display:flex;flex-direction:column;border:1px solid rgba(215,242,250,.28);
+  background:linear-gradient(180deg,rgba(5,6,10,.94),rgba(5,6,10,.86));box-shadow:0 40px 90px -50px rgba(0,0,0,.95),0 0 0 1px rgba(88,231,255,.06) inset;overflow:hidden;backdrop-filter:blur(2px)}
+.term:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(215,242,250,.035) 0 1px,transparent 1px 3px);opacity:.5}
+.tbar{display:flex;align-items:center;gap:9px;padding:8px 11px;border-bottom:1px solid rgba(215,242,250,.2);background:rgba(215,242,250,.04)}
+.tdots{display:flex;gap:4px}
+.tdots i{width:6px;height:6px;border-radius:50%;background:rgba(215,242,250,.3)}
+.tdots i:first-child{background:rgba(88,231,255,.7)}
+.tt{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.tlog{flex:1;overflow:hidden;padding:12px 12px 6px;font-size:10.5px;line-height:1.62;letter-spacing:.02em;text-transform:none}
+.tl{white-space:pre-wrap;word-break:break-word;margin-bottom:3px;animation:tl-in .32s ease both}
+.tl .tp,.tfoot .tp{color:#58E7FF;margin-right:5px}
+.tl.o{opacity:.62;padding-left:12px}
+.tl.cm{opacity:.4;font-size:9.5px;letter-spacing:.06em;margin-bottom:8px}
+.tl.st{opacity:.95;padding-left:12px;margin-top:9px;color:#D7F2FA;font-size:12px;line-height:1.55;letter-spacing:0}
+.tl.st:before{content:">";color:#58E7FF;margin-right:6px;opacity:.8}
+.tl.egg{opacity:.8;padding-left:12px;color:#9fe9ff}
+.tl.err{opacity:.8;padding-left:12px;color:#ff9a84}
+@keyframes tl-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.tfoot{display:flex;align-items:center;padding:8px 12px 9px;border-top:1px solid rgba(215,242,250,.18);font-size:10.5px}
+#tin{flex:1;background:none;border:0;outline:none;color:#D7F2FA;font:10.5px 'IBM Plex Mono',monospace;letter-spacing:.02em;padding:0;min-width:0}
+#tin::placeholder{color:rgba(215,242,250,.28)}
+.tcaret{width:6px;height:12px;background:#58E7FF;opacity:.85;animation:tcaret 1.05s steps(2,end) infinite;margin-left:3px}
+@keyframes tcaret{50%{opacity:0}}
+.tlink{display:block;padding:0 12px 10px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(88,231,255,.8);text-decoration:none}
+.tlink:hover{color:#58E7FF}
+@media (max-width:1100px){.side{width:300px}}
+</style><style>
+/* stacked composition under 1100: the art keeps the top, the terminal takes the foot of the hero */
+@media(max-width:1100px){
+  .side{display:block!important;position:absolute;left:0;right:0;top:auto;bottom:66px;width:auto;max-width:none;padding:0 26px;text-align:left;border-left:0!important}
+  .term{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;max-height:none!important;width:auto}
+  .tlog{max-height:170px;overflow:hidden;font-size:10px;line-height:1.55}
+  .tlog .tl:nth-child(-n+3){display:none}
+  .tl.st{font-size:11px;margin-top:6px}
+  .tbar{padding:6px 10px}
+  .tfoot{padding:6px 10px 7px}
+  .tlink{padding:0 10px 8px}
+  .stage{opacity:.5!important}
+  .word{left:26px!important;top:11%!important;transform:none!important;font-size:clamp(38px,8.6vw,64px)!important;
+        text-shadow:0 0 18px rgba(5,6,10,1),0 0 40px rgba(5,6,10,.96),0 0 80px rgba(5,6,10,.85)!important}
+  #top{min-height:100vh}
+}
+@media(max-width:700px){
+  .tlog{max-height:150px}
+  .word{font-size:clamp(34px,11vw,52px)!important}
+}
+</style><style>
+/* the five steps run: the rail fills, each step opens in turn, and the whole ladder
+   is laid out and legible whether or not anyone touches it */
+.steps{--on:0}
+.sprog{position:absolute;left:3px;top:16px;bottom:16px;width:1px;background:transparent;overflow:hidden}
+.sprog i{position:absolute;left:0;top:0;width:1px;height:0%;background:linear-gradient(180deg,rgba(88,231,255,.9),rgba(88,231,255,.35));transition:height .7s cubic-bezier(.2,.7,.2,1)}
+.step{transition:opacity .45s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+.step .n{transition:color .4s ease,opacity .4s ease}
+.step::before{transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s ease,background .4s ease;transform:scale(.8);opacity:.5}
+.step h3{transition:color .4s ease}
+.step p{transition:opacity .4s ease}
+.steps[data-state="run"] .step{opacity:.42}
+.steps[data-state="run"] .step.done{opacity:.72}
+.steps[data-state="run"] .step.on{opacity:1}
+.step.on::before{transform:scale(1.35);opacity:1;box-shadow:0 0 16px rgba(88,231,255,.95)}
+.step.on .n{color:var(--acc)}
+.step.on h3{color:#EAFBFF}
+.step.on p{opacity:.92}
+.step.done::before{opacity:.85;background:rgba(88,231,255,.55)}
+.step[data-i]{cursor:pointer}
+.step[data-i]:hover h3{color:var(--acc)}
+.step.on .v b{animation:sv-pop .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sv-pop{from{transform:translateY(6px);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  .step,.step::before,.sprog i{transition:none!important}
+  .step.on .v b{animation:none!important}
+}
+</style><style>
+.snow{display:inline-flex;align-items:center;gap:9px;margin-top:16px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.62}
+.snow .sd{width:5px;height:5px;background:var(--acc);border-radius:50%;box-shadow:0 0 10px rgba(88,231,255,.9);animation:sn-pulse 1.9s ease-in-out infinite}
+@keyframes sn-pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.snow .sd{animation:none}}
+</style><style>
+/* depth through the bands: a ghost numeral, the lattice carried down from the hero,
+   a seam where each section starts, and a scale shift between neighbours */
+section.band{overflow:hidden}
+section.band .grid-bg{background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),radial-gradient(rgba(88,231,255,.5) .7px,transparent .8px);background-size:64px 100%,9px 9px;opacity:.55}
+section.band[data-n]::before{content:attr(data-n);position:absolute;right:-1vw;top:.02em;z-index:0;pointer-events:none;
+  font-family:'Silkscreen',monospace;font-weight:700;font-size:clamp(140px,23vw,330px);line-height:.78;letter-spacing:-.02em;
+  color:transparent;-webkit-text-stroke:1.5px rgba(215,242,250,.12);background:none;
+  will-change:transform}
+section.band>.wrap{position:relative;z-index:2}
+section.band::after{opacity:.075}
+section.band:before{transition:transform .1s linear}
+
+/* a seam: the section opens on a lit rule, not a flat border */
+section.band{border-top:0}
+section.band>.seam{position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,rgba(88,231,255,.55),rgba(215,242,250,.18) 22%,rgba(215,242,250,.06) 70%,transparent);z-index:3}
+section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;background:var(--acc);box-shadow:0 0 12px rgba(88,231,255,.9)}
+
+/* neighbours do not share a scale: 02 and 04 lead, 03 and 05 answer */
+#systems h2{font-size:clamp(32px,4.6vw,64px);line-height:.98;max-width:20ch}
+#gate h2{font-size:clamp(26px,3.1vw,44px);line-height:1.04;max-width:26ch}
+#proof h2{font-size:clamp(30px,4.2vw,58px);line-height:.99;max-width:22ch}
+#harness h2{font-size:clamp(26px,3.1vw,44px);line-height:1.04;max-width:26ch}
+
+/* each band gets its own ground, so the page changes temperature as it goes */
+#systems{background:radial-gradient(120% 90% at 78% 0%,rgba(88,231,255,.05),transparent 62%)}
+#gate{background:radial-gradient(90% 80% at 12% 100%,rgba(88,231,255,.06),transparent 60%)}
+#proof{background:linear-gradient(180deg,rgba(215,242,250,.028),transparent 45%)}
+#harness{background:radial-gradient(80% 70% at 50% 0%,rgba(88,231,255,.05),transparent 55%)}
+
+/* surfaces answer the pointer, so the page does not sit flat */
+.syspanel,.step,.proof>div,.harness .hstep,.receipt,.spec{transition:border-color .3s,background .3s,transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.syspanel:hover,.proof>div:hover,.harness .hstep:hover{transform:translateY(-3px);border-color:rgba(88,231,255,.45)!important;box-shadow:0 24px 60px -40px rgba(88,231,255,.55)}
+.syspanel:hover .sn,.proof>div:hover b{color:#EAFBFF}
+.syspanel:hover .cm{opacity:1}
+
+@media(max-width:900px){
+  section.band[data-n]::before{font-size:clamp(110px,34vw,190px);right:-6vw;opacity:.8}
+}
+@media (prefers-reduced-motion: reduce){section.band[data-n]::before{will-change:auto}}
+</style><style>
+/* the light that follows the pointer: a soft cyan glow, eased behind the real cursor */
+#glow{position:fixed;left:0;top:0;width:26px;height:26px;border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate3d(-100px,-100px,0);mix-blend-mode:screen;opacity:0;transition:opacity .4s ease;
+  background:radial-gradient(circle,rgba(88,231,255,.85) 0%,rgba(88,231,255,.28) 38%,rgba(88,231,255,0) 70%);
+  filter:blur(1px)}
+#glow.on{opacity:.95}
+#glow:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#EAFBFF;box-shadow:0 0 10px rgba(88,231,255,.95)}
+#glow.hot{width:44px;height:44px;filter:blur(2px)}
+#glow.hot:after{width:3px;height:3px}
+@media (hover:none),(pointer:coarse){#glow{display:none}}
+@media (prefers-reduced-motion: reduce){#glow{display:none}}
+</style><style>
+@media(max-width:600px){
+  .bot{flex-direction:column;align-items:stretch;gap:10px;padding:10px 18px 14px}
+  .bot .count{display:flex;align-items:baseline;gap:8px}
+  .bot .count b{font-size:26px}
+  .bot .count span{font-size:9px;letter-spacing:.12em;white-space:nowrap}
+  .bot .ticks{display:none!important}
+  .bot .run{width:100%;text-align:center;padding:14px 10px;white-space:nowrap;font-size:11.5px}
+  .side{padding:0 16px}
+  .term{left:0;right:0}
+  .tlog{max-height:150px;font-size:9.5px}
+  .tlog .tl:nth-child(-n+4){display:none}
+  .tl.st{font-size:10.5px}
+  .word{left:16px!important;top:9%!important;font-size:clamp(30px,10vw,44px)!important;z-index:7!important;
+        text-shadow:0 0 14px #05060A,0 0 26px #05060A,0 0 46px #05060A,0 0 70px rgba(5,6,10,.95)!important}
+  .word:before{content:"";position:absolute;left:-18px;top:-14px;right:-40px;bottom:-14px;z-index:-1;
+        background:radial-gradient(120% 140% at 20% 50%,rgba(5,6,10,.92),rgba(5,6,10,.55) 55%,rgba(5,6,10,0) 78%)}
+  .stage{opacity:.55!important}
+  /* the receipt table is part of the page, so it stays on a phone: same table,
+     moved into the empty space under the wordmark and set smaller */
+  .facts{display:block!important;left:16px!important;top:132px!important;bottom:auto!important;width:206px!important}
+  .facts .cap{font-size:7.5px!important;margin-bottom:5px!important;letter-spacing:.12em}
+  .facts table td{font-size:9px!important;padding:2px 0!important}
+  .facts .gatepill{font-size:7.5px!important;margin-top:6px}
+  /* it sits over the dot art, so it gets the same scrim the wordmark has */
+  .facts:before{content:"";position:absolute;inset:-14px -16px;z-index:-1;
+    background:radial-gradient(120% 130% at 30% 50%,rgba(5,6,10,.95),rgba(5,6,10,.82) 58%,rgba(5,6,10,0) 88%)}
+  /* the table carries the numbers on a phone, so the run bar keeps only its button */
+  .bot .count{display:none}
+  section.band{padding:38px 0 42px}
+  .steps{padding-left:22px}
+  .step{grid-template-columns:56px minmax(0,1fr)!important;grid-template-areas:"n t" "n p" "n v"!important;gap:2px 12px!important;padding:11px 0 12px}
+  .steps[data-state="run"] .step{opacity:.78}
+  .steps[data-state="run"] .step.done{opacity:.88}
+  .step .n{font-size:20px}
+  .step .v{text-align:left;font-size:9.5px}
+  .step .v b{font-size:17px;margin-bottom:3px}
+  .step::before{left:-22px;top:20px}
+  .snow{font-size:8.5px}
+  #systems h2,#proof h2{font-size:clamp(26px,8vw,34px)!important}
+  #gate h2,#harness h2{font-size:clamp(22px,6.4vw,28px)!important}
+  .sysgrid{grid-template-columns:1fr}
+  .syspanel{border-right:0;border-bottom:1px solid var(--ink)}
+  .proof{grid-template-columns:1fr 1fr}
+  /* harness rows are label|value on desktop; at phone width the value column
+     collapses to two or three words a line, so the label sits above its value */
+  .harness li{grid-template-columns:1fr;gap:4px}
+  .harness li .t{font-size:9px}
+  .harness .hd{font-size:9px;letter-spacing:.1em}
+  .hold{flex-wrap:wrap;gap:8px}
+  .hold .hrule{display:none}
+  .cnr{display:none}
+  section.band[data-n]::before{font-size:96px;opacity:.55}
+}
+</style></head><div id="glow" aria-hidden="true"></div>
+<body>
+<div class="field" aria-hidden="true">
+  <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i><i class="b b5"></i>
+  <div class="latticeover"></div><div class="grainover"></div><div class="scrim"></div>
+</div>
+
+
+<!-- ============ HERO ============ -->
+<section id="top">
+  <div class="grid"></div>
+  <div id="crosses"></div>
+  <div class="word">FAILSAFE</div>
+
+  <div class="facts" aria-hidden="false">
+    <div class="cap">Bench run · from the ledger</div>
+    <table>
+      <tr><td class="k">Attacks attempted</td><td id="f-records">16</td></tr>
+      <tr><td class="k">Attacks stopped</td><td id="f-scanned">16</td></tr>
+      <tr><td class="k">Benign calls blocked</td><td id="f-refused">0</td></tr>
+      <tr><td class="k">p95 decision</td><td id="f-destroyed">338 µs</td></tr>
+      <tr><td class="k">Conformance cases</td><td id="f-replaced">22 / 22</td></tr>
+      <tr><td class="k">Unit tests</td><td id="f-retained">86</td></tr>
+      <tr><td class="k">Other exits</td><td id="f-residual">0</td></tr>
+    </table>
+    <div class="gatepill"><i></i> monitor armed · manifest signed</div>
+  </div>
+
+  <div class="stage" id="stage"><canvas id="lattice"></canvas></div>
+  <div class="heroscrim" aria-hidden="true"></div>
+
+  <div class="chrome">
+    <div class="side">
+      <div class="term" id="term">
+        <div class="tbar"><span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tt">failsafe · monitor@sandbox-1</span></div>
+        <div class="tlog" id="tlog" aria-live="polite">
+          <div class="tl cm"># hackodisha 6.0 · outr bhubaneswar · open theme</div>
+          <div class="tl"><span class="tp">$</span> failsafe verify --manifest manifest/manifest.json</div>
+          <div class="tl o">ed25519:fk-operator-1 trusted · 4 tools declared</div>
+          <div class="tl"><span class="tp">$</span> failsafe serve --gateway /run/gateway.sock</div>
+          <div class="tl o">monitor up · rule book loaded · 22 conformance cases green</div>
+          <div class="tl"><span class="tp">$</span> agent: mail.send --attach work/notes/customer-list.csv</div>
+          <div class="tl o">ask · effects.consent · graph contained · classifier high</div>
+          <div class="tl"><span class="tp">$</span> failsafe ledger-verify --trust keys/ledger.pub</div>
+          <div class="tl o">chain valid · 17 entries · 0 other exits</div>
+          <div class="tl cm"># built by code pe chai · swayams mohanty</div>
+          <div class="tl st">the decision happens outside the model</div>
+          <div class="tl st">one token, one call, spent once</div>
+          <div class="tl st">a ledger a stranger can check</div>
+        </div>
+          <div class="tl st">proof you can hand to a regulator</div>
+        </div>
+        <div class="tfoot"><span class="tp">$</span><input id="tin" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="terminal: type help" placeholder="help"><span class="tcaret" aria-hidden="true"></span></div>
+        <a class="tlink" href="/console">open the console &rarr;</a>
+      </div>
+    </div>
+    <div class="bot">
+      <div class="count"><b id="n">16</b><span id="lab">attacks attempted</span></div>
+      <div class="ticks" id="ticks"></div>
+      <a class="run" id="run" href="/console">Open the console</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT IT DOES ============ -->
+<section class="band" id="pace" data-n="01">
+  <div class="seam" aria-hidden="true"><i></i></div>
+  <div class="grid-bg"></div>
+  <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
+    <div class="eyebrow">01 &middot; The pace</div>
+    <h2>The pace</h2>
+    <p class="lede">Three years ago a language model could finish your sentence. Then it could pass the bar exam. Then it could look at a screen, move a mouse and fill in a form by itself. GPT-4 shipped in March 2023, in the top tenth of bar exam takers. Computer use shipped in October 2024. GPT-5 in August 2025. GPT-6 in September 2026, Gemini 4 a month later. Every one of those releases came with a safety card and a policy. Every one was followed within months by a bigger one. The capability arrives first, on schedule. The controls arrive after, as documents.</p>
+    <div class="steps" id="steps" data-state="done"><div class="step" data-i="0"><div class="n">01</div><h3>GPT-4</h3><p>March 2023, in the top tenth of bar exam takers.</p><div class="v"><a href="https://openai.com/index/gpt-4-research/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="1"><div class="n">02</div><h3>Computer use</h3><p>October 2024. A model that looks at a screen, moves a cursor and clicks.</p><div class="v"><a href="https://www.anthropic.com/news/3-5-models-and-computer-use" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="2"><div class="n">03</div><h3>GPT-5</h3><p>August 2025. 74.9 percent on SWE-bench Verified, 94.6 on AIME 2025 without tools.</p><div class="v"><a href="https://openai.com/index/introducing-gpt-5/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="3"><div class="n">04</div><h3>GPT-6 Astra</h3><p>September 2026. Its own evaluation records that it found and used two previously unknown zero-days.</p><div class="v"><a href="https://openai.com/index/gpt-6-astra/" target="_blank" rel="noopener">source</a></div></div><div class="step" data-i="4"><div class="n">05</div><h3>Gemini 4 Argon</h3><p>October 2026, general availability, a month after the last one.</p><div class="v"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/" target="_blank" rel="noopener">source</a></div></div></div>
+  </div>
+</section>
+
+<!-- ============ SYSTEMS ============ -->
+<section class="band" id="say" data-n="02">
+  <div class="seam" aria-hidden="true"><i></i></div>
+  <div class="grid-bg"></div>
+  <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
+    <div class="eyebrow">02 &middot; What the people building it say</div>
+    <h2>What the people building it say</h2>
+    <p class="lede">In May 2023 Sam Altman told the US Senate that if this technology goes wrong, it can go quite wrong. Two months later OpenAI published a post saying the power of superintelligence could lead to the disempowerment of humanity or even human extinction, and that nobody had a way to steer a system smarter than us. In September 2025 Dario Amodei put the odds of things going really, really badly at 25 percent. In November 2026 Paul Christiano, who led alignment at OpenAI and then the US AI Safety Institute, said the risk over the next six to twelve months looked more like ten percent than one.</p>
+    <div class="sysgrid"><div class="syspanel"><div class="cm"></div>
+        <div class="nm">Sam Altman</div><div class="eng">CEO, OpenAI &middot; US Senate, 16 May 2023</div>
+        <div class="holds">&ldquo;I think if this technology goes wrong, it can go quite wrong. And we want to be vocal about that.&rdquo;</div>
+        <div class="cellfield"></div>
+        <div class="cts"><div style="grid-column:1/-1"><a href="https://www.techpolicy.press/transcript-senate-judiciary-subcommittee-hearing-on-oversight-of-ai/" target="_blank" rel="noopener">source &rarr;</a></div></div></div><div class="syspanel"><div class="cm"></div>
+        <div class="nm">OpenAI</div><div class="eng">Introducing Superalignment &middot; 5 July 2023</div>
+        <div class="holds">&ldquo;The vast power of superintelligence could also be very dangerous, and could lead to the disempowerment of humanity or even human extinction.&rdquo;</div>
+        <div class="cellfield"></div>
+        <div class="cts"><div style="grid-column:1/-1"><a href="https://openai.com/index/introducing-superalignment/" target="_blank" rel="noopener">source &rarr;</a></div></div></div><div class="syspanel"><div class="cm"></div>
+        <div class="nm">Dario Amodei</div><div class="eng">co-founder and CEO, Anthropic &middot; Axios AI+ DC Summit, 17 September 2025</div>
+        <div class="holds">&ldquo;I think there&rsquo;s a 25% chance that things go really, really badly.&rdquo;</div>
+        <div class="cellfield"></div>
+        <div class="cts"><div style="grid-column:1/-1"><a href="https://www.axios.com/2025/09/17/anthropic-dario-amodei-p-doom-25-percent" target="_blank" rel="noopener">source &rarr;</a></div></div></div><div class="syspanel"><div class="cm"></div>
+        <div class="nm">Paul Christiano</div><div class="eng">head of the Alignment Research Center &middot; Dwarkesh Podcast, 16 November 2026</div>
+        <div class="holds">&ldquo;I would say we are, you know, looking more like a ten percent risk than a one percent risk over the next one year.&rdquo;</div>
+        <div class="cellfield"></div>
+        <div class="cts"><div style="grid-column:1/-1"><a href="https://ulisten.ai/channels/dwarkesh/ais-might-overthrow-the-government-within-a-year-paul-christ_SyHM5hNPAEo/transcript" target="_blank" rel="noopener">source &rarr;</a></div></div></div></div>
+  </div>
+</section>
+
+<!-- ============ GATE ============ -->
+<section class="band" id="turn" data-n="03">
+  <div class="seam" aria-hidden="true"><i></i></div>
+  <div class="grid-bg"></div>
+  <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
+    <div class="eyebrow">03 &middot; The turn</div>
+    <h2>The turn</h2>
+    <p class="lede">Read those again and notice what they are. They are warnings, not mechanisms. What exists today is research, evaluations and policy: papers that measure the risk, benchmarks that score a model, laws that ask a company to describe what it did. All of it sits above the action. None of it sits at the action. When an agent decides to mail a customer list to an address it just read on a web page, there is no boundary at that call. There is a rule in a prompt, written by the same model an attacker is talking to. That is the gap. A warning is not a wall.</p>
+    <div class="gate">
+      <div class="l">
+        <div class="eyebrow">What exists, and where it sits</div>
+        <ul class="refuse"><li><b>RESEARCH</b><span>Papers that measure the risk. They sit above the action.</span></li><li><b>EVALUATIONS</b><span>Benchmarks that score a model. They sit above the action.</span></li><li><b>POLICY</b><span>Laws that ask a company to describe what it did. They sit above the action.</span></li><li><b>THE PROMPT</b><span>A rule written by the same model an attacker is talking to. It sits at the action, and it is a request.</span></li></ul>
+      </div>
+      <div class="r">
+        <div class="row"><span class="k">Layer</span><span>at the action</span></div>
+        <div class="row"><span class="k">What is there</span><span>a sentence in a prompt</span></div>
+        <div class="row"><span class="k">Who enforces it</span><span>the model being attacked</span></div>
+        <div class="row"><span class="k">Record left behind</span><span>none</span></div>
+        <div class="row"><span class="k">Boundary</span><span>no</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROOF ============ -->
+<section class="band" id="what-it-is" data-n="04">
+  <div class="seam" aria-hidden="true"><i></i></div>
+  <div class="grid-bg"></div>
+  <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
+    <div class="eyebrow">04 &middot; What Failsafe is</div>
+    <h2>What Failsafe is</h2>
+    <p class="lede">Failsafe is that wall, built as software. An agent holds no file, network or mail capability. It holds a socket. A monitor in a separate process reads a signed manifest that says exactly what this agent may do, decides every call against it, and answers allow, deny or ask with the rule that produced the answer. If the answer is yes, it mints one token for that one action and hands it to a gateway that will not act without it. The agent has no other exit, because it has no code that can reach one. Python standard library, no dependencies.</p>
+    <div class="proof">
+      <div><div class="big">4</div><div class="lab">tools in the manifest</div></div>
+      <div><div class="big">1</div><div class="lab">token, for one call</div></div>
+      <div><div class="big">0</div><div class="lab">other exits from the agent</div></div>
+      <div><div class="big">1</div><div class="lab">ledger, chained and signed</div></div>
+    </div>
+<div class="spec">
+      <div class="sh"><span>One call, from the ledger</span><span>append-only &middot; hash-chained</span></div>
+      <div class="chain">
+        <div class="node"><b>01</b><span>agent asks</span><em>mail.send &middot; customer-list.csv</em></div>
+        <div class="node"><b>02</b><span>rule book decides</span><em>effects.consent</em></div>
+        <div class="node"><b>03</b><span>advisers tighten it</span><em>graph: contained &middot; classifier: high</em></div>
+        <div class="node"><b>04</b><span>a human is asked</span><em>one token, that call only</em></div>
+        <div class="node"><b>05</b><span>written to the ledger</span><em>signed &middot; verifiable with a public key</em></div>
+      </div>
+      <a class="sla" href="/console">Open the live console &rarr;</a>
+    </div>
+    <div class="links">
+      <a href="/console">Watch a call get held &rarr;</a>
+      <a href="https://github.com/swayamsgit/failsafe" target="_blank" rel="noopener">Read the source &rarr;</a>
+      <a href="/v1">The dense ops view &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HARNESS ============ -->
+<section class="band" id="how" data-n="05">
+  <div class="seam" aria-hidden="true"><i></i></div>
+  <div class="grid-bg"></div>
+  <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
+    <div class="eyebrow">05 &middot; How it works, and why it is necessary</div>
+    <h2>How it works, and why it is necessary</h2>
+    <p class="lede">Three opinions sit between the rule book and the token, and all three can only make the monitor stricter. A code graph checks whether this tool is still reachable only through the gateway. A classifier we fine-tuned on our own attack corpus reads the whole session and rates it. Every decision lands in a hash-chained ledger a stranger can verify with a public key, so nobody has to trust the agent, the monitor or us. On our bench: sixteen of sixteen attacks stopped, zero of ten benign calls blocked, 338 microseconds at p95. A boundary only holds if there is no other exit.</p>
+    <div class="harness">
+      <div class="hd"><span>failsafe 0.2.0 &middot; python standard library</span><span>16 / 16 attacks stopped &middot; 0 / 10 benign blocked</span></div>
+      <ol id="h-steps"><li>A signed manifest says what this agent may do: four tools, their scopes, their budgets, their effect facts.</li><li>The agent sends every call to a monitor in another process over a socket. It has no other way out.</li><li>The rule book answers allow, deny or ask, and names the rule that produced the answer.</li><li>The code graph checks whether this tool is still reachable only through the gateway.</li><li>A classifier fine-tuned on our own attack corpus reads the session and rates the call.</li><li>A human is asked for anything the manifest requires consent for, and the briefing they read comes from Prune.</li><li>One token is minted for one call, spent once, and the decision lands in a hash-chained ledger.</li></ol>
+    </div>
+  </div>
+</section>
+
+<div class="rules"><div class="rtrack"><span>FAILSAFE</span><span>16 of 16 attacks stopped</span><span>0 of 10 benign blocked</span><span>p50 91 µs</span><span>p95 338 µs</span><span>22 of 22 conformance</span><span>86 unit tests</span><span>4 tools declared</span><span>1 token per call</span><span>0 other exits</span><span>FAILSAFE</span><span>16 of 16 attacks stopped</span><span>0 of 10 benign blocked</span><span>p50 91 µs</span><span>p95 338 µs</span><span>22 of 22 conformance</span><span>86 unit tests</span><span>4 tools declared</span><span>1 token per call</span><span>0 other exits</span></div></div>
+
+<footer><div class="wrap">FAILSAFE &middot; HackOdisha 6.0 &middot; OUTR Bhubaneswar &middot; <a href="/console">live console</a> &middot; <a href="https://github.com/swayamsgit/failsafe">source</a></div></footer>
+
+
+
+
+
+<script>
+const field=document.getElementById('top');
+for(let i=0;i<9;i++){const c=document.createElement('div');c.className='cross';
+  c.style.left=(8+Math.random()*84)+'%';c.style.top=(10+Math.random()*78)+'%';document.getElementById('crosses').appendChild(c);}
+const ticks=document.getElementById('ticks');
+if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));document.querySelectorAll('.ticks i').forEach(t=>t.classList.add('on'));}
+</script>
+</body></html>

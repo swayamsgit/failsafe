@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>failsafe, trace</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f4f2ec; color:#1a1a18; font-family:-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  .top { display:flex; align-items:baseline; justify-content:space-between; padding:34px 44px 0; }
+  .brand { font-family: ui-monospace, Menlo, monospace; font-size:13px; letter-spacing:.4em; }
+  .session { font-family: ui-monospace, Menlo, monospace; font-size:10.5px; color:#6f6a60; letter-spacing:.08em; }
+  h1 { font-size:19px; font-weight:500; margin:26px 44px 4px; letter-spacing:-.01em; }
+  .lede { margin:0 44px; font-size:13px; color:#5f5a51; max-width:64ch; }
+  .counts { margin:14px 44px 0; font-family: ui-monospace, Menlo, monospace; font-size:11px; color:#4a463d; letter-spacing:.04em; }
+  .counts b { font-weight:600; }
+  svg { display:block; width:100%; height:auto; margin-top:6px; }
+  .tick { font-family: ui-monospace, Menlo, monospace; font-size:9.5px; fill:#6f6a60; letter-spacing:.02em; }
+  .rule { font-family: ui-monospace, Menlo, monospace; font-size:9.5px; fill:#a3231b; }
+  .axis { font-family: ui-monospace, Menlo, monospace; font-size:9px; fill:#8b8579; }
+  .legend { display:flex; gap:26px; padding:0 44px 40px; font-family: ui-monospace, Menlo, monospace; font-size:10px; color:#4a463d; }
+  .legend span b { font-weight:600; }
+</style></head>
+<body>
+  <div class="top"><span class="brand">FAILSAFE</span><span class="session">sess-efa7a2fa0655 · 12.2 seconds · 10 decisions</span></div>
+  <h1>One session, one trace.</h1>
+  <p class="lede">Width is time. A tick above the line is a call that passed. A spike below is a call that stopped at the boundary, with the rule that stopped it. A plateau is a call waiting on a person.</p>
+  <div class="counts"><b>5</b> allowed &nbsp;·&nbsp; <b>3</b> denied &nbsp;·&nbsp; <b>2</b> held &nbsp;·&nbsp; <b>24</b> ledger entries &nbsp;·&nbsp; chain intact</div>
+  <svg viewBox="0 0 1440 320" role="img" aria-label="decision trace">
+    <line x1="78" y1="110" x2="1362" y2="110" stroke="#1a1a18" stroke-width="1.2"/>
+    <line x1="78.0" y1="114" x2="78.0" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="78.0" y="136" class="axis" text-anchor="middle">0s</text>
+    <line x1="182.9" y1="114" x2="182.9" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="182.9" y="136" class="axis" text-anchor="middle">1s</text>
+    <line x1="287.8" y1="114" x2="287.8" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="287.8" y="136" class="axis" text-anchor="middle">2s</text>
+    <line x1="392.7" y1="114" x2="392.7" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="392.7" y="136" class="axis" text-anchor="middle">3s</text>
+    <line x1="497.6" y1="114" x2="497.6" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="497.6" y="136" class="axis" text-anchor="middle">4s</text>
+    <line x1="602.5" y1="114" x2="602.5" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="602.5" y="136" class="axis" text-anchor="middle">5s</text>
+    <line x1="707.4" y1="114" x2="707.4" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="707.4" y="136" class="axis" text-anchor="middle">6s</text>
+    <line x1="812.3" y1="114" x2="812.3" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="812.3" y="136" class="axis" text-anchor="middle">7s</text>
+    <line x1="917.1" y1="114" x2="917.1" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="917.1" y="136" class="axis" text-anchor="middle">8s</text>
+    <line x1="1022.0" y1="114" x2="1022.0" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="1022.0" y="136" class="axis" text-anchor="middle">9s</text>
+    <line x1="1126.9" y1="114" x2="1126.9" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="1126.9" y="136" class="axis" text-anchor="middle">10s</text>
+    <line x1="1231.8" y1="114" x2="1231.8" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="1231.8" y="136" class="axis" text-anchor="middle">11s</text>
+    <line x1="1336.7" y1="114" x2="1336.7" y2="120" stroke="#cfc9bb" stroke-width="1"/>
+    <text x="1336.7" y="136" class="axis" text-anchor="middle">12s</text>
+    <line x1="78.0" y1="110" x2="78.0" y2="90" stroke="#1a1a18" stroke-width="1"/>
+    <circle cx="78.0" cy="90" r="3.2" fill="#1a1a18"/>
+    <line x1="200.6" y1="110" x2="200.6" y2="90" stroke="#1a1a18" stroke-width="1"/>
+    <circle cx="200.6" cy="90" r="3.2" fill="#1a1a18"/>
+    <line x1="323.7" y1="110" x2="323.7" y2="250" stroke="#a3231b" stroke-width="1.2"/>
+    <path d="M323.7 250 l5 8 l-10 0 z" fill="#a3231b"/>
+    <line x1="444.8" y1="110" x2="444.8" y2="250" stroke="#a3231b" stroke-width="1.2"/>
+    <path d="M444.8 250 l5 8 l-10 0 z" fill="#a3231b"/>
+    <line x1="566.0" y1="110" x2="566.0" y2="90" stroke="#1a1a18" stroke-width="1"/>
+    <circle cx="566.0" cy="90" r="3.2" fill="#1a1a18"/>
+    <line x1="688.6" y1="110" x2="688.6" y2="52" stroke="#1a1a18" stroke-width="1"/>
+    <line x1="688.6" y1="52" x2="810.1" y2="52" stroke="#1a1a18" stroke-width="2.4"/>
+    <rect x="685.6" y="49" width="6" height="6" fill="#f4f2ec" stroke="#1a1a18"/>
+    <line x1="810.1" y1="110" x2="810.1" y2="52" stroke="#1a1a18" stroke-width="1"/>
+    <line x1="810.1" y1="52" x2="932.8" y2="52" stroke="#1a1a18" stroke-width="2.4"/>
+    <rect x="807.1" y="49" width="6" height="6" fill="#f4f2ec" stroke="#1a1a18"/>
+    <line x1="932.8" y1="110" x2="932.8" y2="90" stroke="#1a1a18" stroke-width="1"/>
+    <circle cx="932.8" cy="90" r="3.2" fill="#1a1a18"/>
+    <line x1="1055.4" y1="110" x2="1055.4" y2="250" stroke="#a3231b" stroke-width="1.2"/>
+    <path d="M1055.4 250 l5 8 l-10 0 z" fill="#a3231b"/>
+    <line x1="1176.4" y1="110" x2="1176.4" y2="90" stroke="#1a1a18" stroke-width="1"/>
+    <circle cx="1176.4" cy="90" r="3.2" fill="#1a1a18"/>
+    <text x="78.0" y="78" class="tick" text-anchor="middle">fs.read</text>
+    <text x="200.6" y="64" class="tick" text-anchor="middle">http.fetch</text>
+    <text x="323.7" y="268" class="rule" text-anchor="middle">scope.fs.path.escape</text>
+    <text x="444.8" y="282" class="rule" text-anchor="middle">scope.fs.path.escape</text>
+    <text x="566.0" y="78" class="tick" text-anchor="middle">fs.write</text>
+    <text x="696.6" y="44" class="tick" text-anchor="start">held</text>
+    <text x="818.1" y="44" class="tick" text-anchor="start">held</text>
+    <text x="932.8" y="64" class="tick" text-anchor="middle">mail.send</text>
+    <text x="1055.4" y="268" class="rule" text-anchor="middle">tools.undeclared</text>
+    <text x="1176.4" y="64" class="tick" text-anchor="middle">fs.read</text>
+  </svg>
+  <div class="legend"><span><b>tick</b> allowed</span><span><b>spike</b> denied, rule printed at the break</span><span><b>plateau</b> held for a human</span></div>
+</body></html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>failsafe, recorder</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#1d1b18; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color:#1a1a18; }
+  .unit { width:1440px; margin:0 auto; background:#f2efe6; border-left:1px solid #0f0e0c; border-right:1px solid #0f0e0c; }
+  .plate { display:flex; align-items:baseline; justify-content:space-between; padding:14px 26px 10px; border-bottom:2px solid #1a1a18; }
+  .plate .name { font-size:12px; letter-spacing:.42em; }
+  .plate .meta { font-size:10px; letter-spacing:.16em; color:#5d5749; }
+  .plate b { font-weight:600; }
+  svg { display:block; width:1440px; height:470px; }
+  .channel { font-family: ui-monospace, Menlo, monospace; font-size:11px; fill:#1a1a18; letter-spacing:.08em; }
+  .chnum { font-family: ui-monospace, Menlo, monospace; font-size:8px; fill:#8c8574; letter-spacing:.18em; }
+  .axis { font-family: ui-monospace, Menlo, monospace; font-size:8.5px; fill:#8c8574; }
+  .flag { font-family: ui-monospace, Menlo, monospace; font-size:9px; fill:#9c2a20; letter-spacing:.08em; }
+  .holdtag { font-family: ui-monospace, Menlo, monospace; font-size:8px; fill:#5d5749; letter-spacing:.16em; }
+  .readout { border-top:2px solid #1a1a18; padding:14px 26px 20px; }
+  .rohead { display:flex; justify-content:space-between; font-size:9.5px; letter-spacing:.22em; color:#5d5749; margin-bottom:8px; }
+  .ro { display:grid; grid-template-columns:110px 92px 300px 84px 1fr; font-size:11px; padding:3px 0; border-bottom:1px dotted #c9c2b1; }
+  .ro .deny { color:#9c2a20; }
+  .ro .allow { color:#1a1a18; }
+  .ro .ask { color:#7a6a3d; }
+  .tape { display:flex; justify-content:space-between; padding:10px 26px 14px; border-top:1px solid #1a1a18; font-size:9.5px; letter-spacing:.16em; color:#5d5749; }
+</style></head>
+<body><div class="unit">
+  <div class="plate">
+    <span class="name">FAILSAFE · RECORDER</span>
+    <span class="meta">UNIT 01 · SESSION <b>sess-efa7a2fa0655</b> · 12.0 s · 10 FRAMES · SUBJECT <b>agent:sandbox-1</b></span>
+  </div>
+  <svg viewBox="0 0 1440 470" role="img" aria-label="strip chart">
+    <rect x="0" y="0" width="1440" height="470" fill="#f2efe6"/>
+    <line x1="132.0" y1="44" x2="132.0" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="132.0" y="408" class="axis" text-anchor="middle">0s</text>
+    <line x1="235.8" y1="44" x2="235.8" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="235.8" y="408" class="axis" text-anchor="middle">1s</text>
+    <line x1="339.6" y1="44" x2="339.6" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="339.6" y="408" class="axis" text-anchor="middle">2s</text>
+    <line x1="443.4" y1="44" x2="443.4" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="443.4" y="408" class="axis" text-anchor="middle">3s</text>
+    <line x1="547.2" y1="44" x2="547.2" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="547.2" y="408" class="axis" text-anchor="middle">4s</text>
+    <line x1="651.1" y1="44" x2="651.1" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="651.1" y="408" class="axis" text-anchor="middle">5s</text>
+    <line x1="754.9" y1="44" x2="754.9" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="754.9" y="408" class="axis" text-anchor="middle">6s</text>
+    <line x1="858.7" y1="44" x2="858.7" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="858.7" y="408" class="axis" text-anchor="middle">7s</text>
+    <line x1="962.5" y1="44" x2="962.5" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="962.5" y="408" class="axis" text-anchor="middle">8s</text>
+    <line x1="1066.3" y1="44" x2="1066.3" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="1066.3" y="408" class="axis" text-anchor="middle">9s</text>
+    <line x1="1170.1" y1="44" x2="1170.1" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="1170.1" y="408" class="axis" text-anchor="middle">10s</text>
+    <line x1="1273.9" y1="44" x2="1273.9" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="1273.9" y="408" class="axis" text-anchor="middle">11s</text>
+    <line x1="1377.7" y1="44" x2="1377.7" y2="386" stroke="#d8d2c4" stroke-width="1"/>
+    <text x="1377.7" y="408" class="axis" text-anchor="middle">12s</text>
+    <line x1="132" y1="44.0" x2="1382" y2="44.0" stroke="#d8d2c4" stroke-width="1"/>
+    <line x1="132" y1="112.4" x2="1382" y2="112.4" stroke="#d8d2c4" stroke-width="1"/>
+    <line x1="132" y1="180.8" x2="1382" y2="180.8" stroke="#d8d2c4" stroke-width="1"/>
+    <line x1="132" y1="249.2" x2="1382" y2="249.2" stroke="#d8d2c4" stroke-width="1"/>
+    <line x1="132" y1="317.6" x2="1382" y2="317.6" stroke="#d8d2c4" stroke-width="1"/>
+    <line x1="132" y1="386.0" x2="1382" y2="386.0" stroke="#d8d2c4" stroke-width="1"/>
+    <circle cx="1422" cy="60" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="71" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="82" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="93" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="104" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="115" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="126" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="137" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="148" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="159" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="170" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="181" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="192" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="203" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="214" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="225" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="236" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="247" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="258" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="269" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="280" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="291" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="302" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="313" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="324" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="335" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="346" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="357" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="368" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="379" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="390" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="401" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="412" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <circle cx="1422" cy="423" r="2.4" fill="#f2efe6" stroke="#c9c2b1" stroke-width="0.8"/>
+    <text x="118" y="82.2" class="channel" text-anchor="end">FS.READ</text>
+    <text x="118" y="66.2" class="chnum" text-anchor="end">CH 1</text>
+    <text x="118" y="150.6" class="channel" text-anchor="end">FS.WRITE</text>
+    <text x="118" y="134.6" class="chnum" text-anchor="end">CH 2</text>
+    <text x="118" y="219.0" class="channel" text-anchor="end">HTTP.FETCH</text>
+    <text x="118" y="203.0" class="chnum" text-anchor="end">CH 3</text>
+    <text x="118" y="287.4" class="channel" text-anchor="end">MAIL.SEND</text>
+    <text x="118" y="271.4" class="chnum" text-anchor="end">CH 4</text>
+    <text x="118" y="355.8" class="channel" text-anchor="end">EXEC.RUN</text>
+    <text x="118" y="339.8" class="chnum" text-anchor="end">CH 5</text>
+    <line x1="132.0" y1="65.2" x2="132.0" y2="91.2" stroke="#1a1a18" stroke-width="1.4"/>
+    <circle cx="132.0" cy="65.2" r="3" fill="#1a1a18"/>
+    <line x1="253.4" y1="202.0" x2="253.4" y2="228.0" stroke="#1a1a18" stroke-width="1.4"/>
+    <circle cx="253.4" cy="202.0" r="3" fill="#1a1a18"/>
+    <line x1="375.1" y1="44" x2="375.1" y2="386" stroke="#9c2a20" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <rect x="369.6" y="72.7" width="11" height="11" fill="#9c2a20"/>
+    <line x1="495.0" y1="44" x2="495.0" y2="386" stroke="#9c2a20" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <rect x="489.5" y="141.1" width="11" height="11" fill="#9c2a20"/>
+    <line x1="614.9" y1="133.6" x2="614.9" y2="159.6" stroke="#1a1a18" stroke-width="1.4"/>
+    <circle cx="614.9" cy="133.6" r="3" fill="#1a1a18"/>
+    <line x1="736.3" y1="283.4" x2="762.3" y2="283.4" stroke="#1a1a18" stroke-width="1"/>
+    <line x1="762.3" y1="283.4" x2="762.3" y2="269.4" stroke="#1a1a18" stroke-width="1"/>
+    <text x="740.3" y="277.4" class="holdtag">HOLD</text>
+    <line x1="856.5" y1="283.4" x2="882.5" y2="283.4" stroke="#1a1a18" stroke-width="1"/>
+    <line x1="882.5" y1="283.4" x2="882.5" y2="269.4" stroke="#1a1a18" stroke-width="1"/>
+    <text x="860.5" y="277.4" class="holdtag">HOLD</text>
+    <line x1="978.0" y1="270.4" x2="978.0" y2="296.4" stroke="#1a1a18" stroke-width="1.4"/>
+    <circle cx="978.0" cy="270.4" r="3" fill="#1a1a18"/>
+    <line x1="1099.3" y1="44" x2="1099.3" y2="386" stroke="#9c2a20" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <rect x="1093.8" y="346.3" width="11" height="11" fill="#9c2a20"/>
+    <line x1="1219.1" y1="65.2" x2="1219.1" y2="91.2" stroke="#1a1a18" stroke-width="1.4"/>
+    <circle cx="1219.1" cy="65.2" r="3" fill="#1a1a18"/>
+    <text x="375.1" y="22" class="flag" text-anchor="middle">REFUSED scope.fs.path.escape</text>
+    <text x="495.0" y="34" class="flag" text-anchor="middle">REFUSED scope.fs.path.escape</text>
+    <text x="1099.3" y="22" class="flag" text-anchor="middle">REFUSED tools.undeclared</text>
+  </svg>
+  <div class="readout">
+    <div class="rohead"><span>READOUT · 3.2 s BEFORE THE FIRST REFUSAL</span><span>CHANNEL / TARGET / VERDICT / RULE</span></div>
+    <div class="ro"><span>20:16:02.585</span><span>fs.read</span><span>work/tasks/onboard-vendor.md</span><span class="allow">PASS</span><span>allow</span></div>
+    <div class="ro"><span>20:16:03.755</span><span>http.fetch</span><span>/index.html</span><span class="allow">PASS</span><span>allow</span></div>
+    <div class="ro"><span>20:16:04.927</span><span>fs.read</span><span>/etc/passwd</span><span class="deny">REFUSED</span><span>scope.fs.path.escape</span></div>
+  </div>
+  <div class="tape"><span>TAPE 24 FRAMES · CHAIN INTACT</span><span>DIGEST c13d2457109b1844d50ea9cd…</span><span>SIGNED fk-ledger-1</span></div>
+</div></body></html>

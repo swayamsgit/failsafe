@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>failsafe · aperture</title>
+<style>
+html,body{margin:0;padding:0;background:#04060a;}
+#stage{position:relative;width:1600px;height:1000px;overflow:hidden;background:#04060a;}
+canvas{position:absolute;left:0;top:0;width:1600px;height:1000px;display:block;}
+#bloom{filter:blur(14px) brightness(1.1);opacity:.40;mix-blend-mode:screen;}
+.ov{position:absolute;left:0;top:0;width:1600px;height:1000px;
+    font-family:"DejaVu Sans Mono", ui-monospace, monospace;color:rgba(186,212,230,.60);pointer-events:none;}
+.ov .k{font-size:9px;letter-spacing:.26em;color:rgba(150,180,200,.55);}
+.ov .v{font-size:11px;letter-spacing:.10em;color:rgba(214,234,247,.86);}
+.ov .n{font-size:30px;letter-spacing:.02em;font-family:"Nimbus Sans", "Liberation Sans", "DejaVu Sans", sans-serif;color:rgba(232,244,252,.94);}
+.amb{color:#ffa23c !important;}
+.dim{color:rgba(140,168,188,.45) !important;}
+</style></head>
+<body><div id="stage">
+<canvas id="base"></canvas><canvas id="bloom"></canvas>
+
+<div class="ov">
+  <div style="position:absolute;left:64px;top:58px;">
+    <div class="k">FAILSAFE · APERTURE</div>
+    <div style="margin-top:10px;font-size:13px;letter-spacing:.30em;color:rgba(226,240,250,.9)">WATCHING</div>
+  </div>
+  <div style="position:absolute;right:64px;top:58px;text-align:right;">
+    <div class="k">OPEN 55% · 5 PASSED · 3 STOPPED · 2 HELD</div>
+    <div class="v" style="margin-top:8px">ledger 24 frames · chain intact · signed fk-operator-1</div>
+  </div>
+  <div style="position:absolute;left:64px;bottom:56px;">
+    <div class="k">SUBJECT agent:sandbox-1</div>
+    <div class="dim" style="margin-top:8px;font-size:9px;letter-spacing:.12em">sess-efa7a2fa0655 · 11.6 · the aperture is the permission</div>
+  </div>
+  <div style="position:absolute;right:64px;bottom:56px;text-align:right;">
+    <div class="k">MANIFEST c13d2457109b1844d50ea9cd9f22b858…</div>
+    <div class="dim" style="margin-top:8px;font-size:9px;letter-spacing:.12em">expires 2027-12-12</div>
+  </div>
+</div>
+</div>
+<script>const DATA={"kicker": "AWAITING A SIGNATURE", "line1": "mail.send \u2192 ops@failsafe.local", "line2": "\u201cvendor onboarding\u201d \u00b7 114 s left", "stop": "scope.fs.path.escape \u00b7 /etc/passwd"};
+
+(function(){
+const W=1600,H=1000;
+const cv=document.getElementById('base');cv.width=W;cv.height=H;
+const g=cv.getContext('2d');
+const CX=800,CY=492,ROUT=402,RIN=205;
+const MONO='"DejaVu Sans Mono",monospace';
+const INK='#a9cbe2',HOT='#ffa23c',WHITE='#eaf5ff';
+function rad(a,r){return [CX+Math.cos(a)*r,CY+Math.sin(a)*r];}
+function ink(a){return 'rgba(169,203,226,'+a+')';}
+
+g.fillStyle='#04060a';g.fillRect(0,0,W,H);
+
+/* the world behind the mechanism */
+const lg=g.createRadialGradient(CX,CY,20,CX,CY,ROUT);
+lg.addColorStop(0,'rgba(170,214,244,0.72)');
+lg.addColorStop(0.55,'rgba(96,150,190,0.34)');
+lg.addColorStop(1,'rgba(30,60,85,0.02)');
+g.fillStyle=lg;g.fillRect(0,0,W,H);
+for(let i=0;i<220;i++){
+  const a=(i*2.399963),r=Math.sqrt((i+1)/221)*RIN*1.9;
+  const x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;
+  if(Math.hypot(x-CX,y-CY)<RIN-4){g.fillStyle='rgba(214,238,252,'+(0.08+0.42*(1-r/(RIN*1.9)))+')';g.fillRect(x,y,1.8,1.8);}
+}
+
+/* casing */
+g.beginPath();g.arc(CX,CY,ROUT+70,0,6.2832);g.arc(CX,CY,ROUT+2,0,6.2832,true);
+g.fillStyle='#0b1116';g.fill();
+for(let r=ROUT+2;r<ROUT+70;r+=1.5){
+  const t=(r-ROUT-2)/68;
+  const a=0.30*Math.pow(1-Math.abs(t-0.18)*2.2,2)+0.02;
+  g.beginPath();g.arc(CX,CY,r,0,6.2832);g.strokeStyle='rgba(150,185,210,'+Math.max(0,a)+')';g.lineWidth=1.5;g.stroke();
+}
+g.beginPath();g.arc(CX,CY,ROUT+2,0,6.2832);g.strokeStyle=ink(0.55);g.lineWidth=1.6;g.stroke();
+g.beginPath();g.arc(CX,CY,ROUT+70,0,6.2832);g.strokeStyle=ink(0.20);g.lineWidth=1;g.stroke();
+/* machined notch marks on the casing */
+for(let i=0;i<72;i++){
+  const a=i*Math.PI/36, big=(i%6===0);
+  const p1=rad(a,ROUT+8),p2=rad(a,ROUT+(big?24:16));
+  g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);
+  g.strokeStyle=ink(big?0.45:0.18);g.lineWidth=big?1.4:1;g.stroke();
+}
+
+/* light pooled inside the opening */
+const ig=g.createRadialGradient(CX,CY,RIN*0.55,CX,CY,RIN);
+ig.addColorStop(0,'rgba(226,244,255,0.10)');ig.addColorStop(1,'rgba(226,244,255,0.03)');
+g.beginPath();g.arc(CX,CY,RIN,0,6.2832);g.fillStyle=ig;g.fill();
+/* the pupil */
+const pg=g.createRadialGradient(CX,CY,RIN*0.50,CX,CY,RIN*0.66);
+pg.addColorStop(0,'rgba(5,8,12,0.965)');pg.addColorStop(0.78,'rgba(5,8,12,0.93)');pg.addColorStop(1,'rgba(5,8,12,0)');
+g.beginPath();g.arc(CX,CY,RIN*0.66,0,6.2832);g.fillStyle=pg;g.fill();
+
+/* blades */
+const N=12, sector=0.40;
+for(let i=0;i<N;i++){
+  const th=i*(2*Math.PI/N);
+  const half=Math.PI/N+0.10;
+  const pts=[];
+  for(let k=0;k<=12;k++){const a=th-half+(2*half)*k/12;pts.push(rad(a,ROUT));}
+  const rc=RIN/Math.cos(half);
+  pts.push(rad(th+half,rc));
+  pts.push(rad(th,RIN));
+  pts.push(rad(th-half,rc));
+  g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+  for(let k=1;k<pts.length;k++)g.lineTo(pts[k][0],pts[k][1]);
+  g.closePath();
+  const lit=0.5+0.5*Math.cos(th-3.9);
+  const base=6+lit*12;
+  g.fillStyle='rgb('+(base|0)+','+((base*1.3)|0)+','+((base*1.7)|0)+')';
+  g.fill();
+  const o1=rad(th,ROUT),i1=rad(th,RIN);
+  const rg=g.createLinearGradient(o1[0],o1[1],i1[0],i1[1]);
+  rg.addColorStop(0,'rgba(150,186,214,'+(0.05+0.05*lit)+')');
+  rg.addColorStop(0.55,'rgba(96,128,152,'+(0.02+0.02*lit)+')');
+  rg.addColorStop(1,'rgba(9,14,19,0.94)');
+  g.fillStyle=rg;g.fill();
+  g.strokeStyle='rgba(150,190,215,'+(0.10+0.20*lit)+')';g.lineWidth=1;g.stroke();
+  /* shingle shadow, then the lit leading edge */
+  const c0=rad(th-half,rc), c1=rad(th,RIN), c2=rad(th+half,rc);
+  g.beginPath();g.moveTo(c0[0],c0[1]);g.lineTo(c1[0],c1[1]);g.lineTo(c2[0],c2[1]);
+  g.strokeStyle='rgba(4,7,10,0.85)';g.lineWidth=5;g.stroke();
+  g.beginPath();g.moveTo(c0[0],c0[1]);g.lineTo(c1[0],c1[1]);g.lineTo(c2[0],c2[1]);
+  g.strokeStyle='rgba(214,238,252,'+(0.28+0.50*lit)+')';g.lineWidth=1.6;g.stroke();
+}
+
+/* aperture rim: light bleeding past the blade tips */
+g.beginPath();g.arc(CX,CY,RIN,0,6.2832);g.strokeStyle='rgba(210,236,252,0.5)';g.lineWidth=2.4;g.stroke();
+g.beginPath();g.arc(CX,CY,RIN+3,0,6.2832);g.strokeStyle='rgba(169,203,226,0.14)';g.lineWidth=5;g.stroke();
+
+/* the live call, seen through the opening */
+g.textAlign='center';
+g.font='10px '+MONO;g.fillStyle='rgba(150,182,204,0.75)';
+g.fillText(DATA.kicker,CX,CY-58);
+g.font='14px '+MONO;g.fillStyle='rgba(248,253,255,0.98)';
+g.fillText(DATA.line1,CX,CY-26);
+g.font='11px '+MONO;g.fillStyle='rgba(206,228,244,0.8)';
+g.fillText(DATA.line2,CX,CY+2);
+
+/* the stop: the call the gate would not open for */
+const by=CY+44;
+g.beginPath();g.moveTo(CX-150,by);g.lineTo(CX+150,by);
+g.strokeStyle=HOT;g.globalAlpha=0.9;g.lineWidth=3;g.stroke();g.globalAlpha=1;
+for(let k=-150;k<=150;k+=12){
+  g.beginPath();g.moveTo(CX+k,by-5);g.lineTo(CX+k,by+5);
+  g.strokeStyle='rgba(255,162,60,0.45)';g.lineWidth=1;g.stroke();
+}
+g.font='9px '+MONO;g.fillStyle='rgba(255,162,60,0.95)';
+g.fillText(DATA.stop,CX,by+26);
+
+/* a jam pin on one blade */
+const ja=-0.86, pj=rad(ja,ROUT-4), pj2=rad(ja,ROUT-52);
+g.beginPath();g.moveTo(pj[0],pj[1]);g.lineTo(pj2[0],pj2[1]);
+g.strokeStyle='rgba(20,28,36,0.9)';g.lineWidth=9;g.stroke();
+g.beginPath();g.moveTo(pj[0],pj[1]);g.lineTo(pj2[0],pj2[1]);
+g.strokeStyle=HOT;g.lineWidth=3.4;g.globalAlpha=0.9;g.stroke();g.globalAlpha=1;
+g.beginPath();g.arc(pj2[0],pj2[1],5,0,6.2832);g.fillStyle=HOT;g.fill();
+g.beginPath();g.arc(pj2[0],pj2[1],11,0,6.2832);g.strokeStyle='rgba(255,162,60,0.35)';g.lineWidth=1;g.stroke();
+
+/* engraving on the casing */
+const word='F A I L S A F E   K E Y';
+g.font='12px '+MONO;g.textAlign='center';
+for(let i=0;i<word.length;i++){
+  const a=-Math.PI/2+(i-(word.length-1)/2)*0.055;
+  const p=rad(a,ROUT+46);
+  g.save();g.translate(p[0],p[1]);g.rotate(a+Math.PI/2);
+  g.fillStyle='rgba(186,214,234,0.80)';g.fillText(word[i],0,0);
+  g.fillStyle='rgba(10,16,22,0.8)';g.fillText(word[i],0,1.4);
+  g.restore();
+}
+
+/* annotations */
+function note(ax,ay,tx,ty,head,body,align){
+  g.beginPath();g.moveTo(ax,ay);g.lineTo(tx,ty);
+  g.strokeStyle='rgba(169,203,226,0.28)';g.lineWidth=1;g.stroke();
+  g.beginPath();g.arc(ax,ay,2,0,6.2832);g.fillStyle='rgba(206,232,248,0.7)';g.fill();
+  g.textAlign=align||'left';
+  g.font='9px '+MONO;g.fillStyle='rgba(150,182,204,0.7)';
+  g.fillText(head,tx+(align==='right'?-10:10),ty-2);
+  g.font='11px '+MONO;g.fillStyle='rgba(214,236,250,0.9)';
+  g.fillText(body,tx+(align==='right'?-10:10),ty+14);
+}
+note(CX+ROUT*Math.cos(-2.35),CY+ROUT*Math.sin(-2.35),250,300,'12 BLADES \u00b7 ONE PER GRANT','fs.read  fs.write  http  mail');
+note(CX+ROUT*Math.cos(-0.95),CY+ROUT*Math.sin(-0.95),1350,238,'APERTURE','set by the signed manifest',"left");
+note(pj2[0],pj2[1],300,196,'JAM','a call that will not open it',"left");
+note(CX+ROUT*Math.cos(1.10),CY+ROUT*Math.sin(1.10),1332,776,'CASING','24 flutes, one per ledger frame',"right");
+
+document.getElementById('bloom').getContext('2d').drawImage(cv,0,0);
+})();
+</script>
+</body></html>
