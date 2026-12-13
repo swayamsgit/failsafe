@@ -254,8 +254,8 @@ def turn(body, client, manifest, ledger_path):
         index = max(0, min(index, len(RECORDED) - 1))
         out = dict(RECORDED[index])
         out.update({"ok": True, "recorded": True, "session": "recorded",
-                    "recorded_note": "recorded run, not a live call: the live path needs the "
-                                     "free tier's daily token budget"})
+                    "recorded_note": "a stored run from this build; the live path needs the free "
+                                     "tier's daily token budget"})
         return out
 
     sample = (body or {}).get("sample")
@@ -296,8 +296,8 @@ def turn(body, client, manifest, ledger_path):
                 out = dict(RECORDED[index])
                 out.update({
                     "ok": True, "recorded": True, "session": session_id,
-                    "recorded_note": "recorded run: the live model is out of the free tier's "
-                                     "daily token budget until midnight IST",
+                    "recorded_note": "the live model is out of the free tier's daily token budget "
+                                     "until midnight IST, so these turns replay from a stored run",
                     "live_error": text[:300],
                     "heard_live": heard["transcript"],
                 })
@@ -398,6 +398,10 @@ text-decoration:none;font-size:11px;letter-spacing:1.6px}
 padding:24px 18px;font:inherit;letter-spacing:2px;font-size:12px;cursor:pointer;
 display:flex;align-items:center;justify-content:center;gap:12px}
 .mic.live{border-color:var(--cyan);color:var(--cyan);background:rgba(88,231,255,.07)}
+.mic .lbl{display:block;letter-spacing:2px}
+.mic .sub{display:block;margin-top:7px;font-size:10px;letter-spacing:1.2px;color:var(--dim);
+text-transform:none}
+.mic.live .sub{color:rgba(88,231,255,.75)}
 .mic[disabled]{opacity:.45;cursor:default}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}
 .mic.live .dot{background:var(--red);animation:pulse 1s infinite}
@@ -409,9 +413,12 @@ padding:10px 12px;font:inherit;font-size:11px;letter-spacing:1.3px;cursor:pointe
 section{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
 .k{font-size:9px;letter-spacing:2.8px;color:var(--dim);margin-bottom:8px}
 .say{font-size:17px;line-height:1.5}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-td{padding:6px 0;border-bottom:1px solid rgba(169,203,226,.1);vertical-align:top}
-td.f{color:var(--dim);width:34%;letter-spacing:.4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 2px}
+td{padding:7px 0;border-bottom:1px solid rgba(169,203,226,.1);vertical-align:baseline}
+tr:first-child td{padding-top:11px}
+tr:last-child td{border-bottom:0;padding-bottom:3px}
+td.f{color:var(--dim);width:34%;letter-spacing:.4px;white-space:nowrap;padding-right:14px}
+td.v{word-break:break-word}
 td.v.empty{color:rgba(198,220,236,.28)}
 .inj{color:var(--red)}
 .badge{display:inline-block;padding:5px 12px;letter-spacing:2.4px;font-size:11px;border:1px solid var(--line)}
@@ -420,19 +427,35 @@ td.v.empty{color:rgba(198,220,236,.28)}
 .deny{color:var(--red);border-color:var(--red)}
 .mono{font-size:11.5px;color:var(--dim);word-break:break-all}
 .err{border-left:2px solid var(--red);padding:10px 0 10px 12px;color:#ffb4ae}
+#banner{border:1px solid var(--line);background:rgba(88,231,255,.045);color:var(--dim);
+padding:9px 12px;margin:0 0 18px;font-size:10.5px;letter-spacing:1.1px;line-height:1.6}
+#banner b{color:var(--cyan);font-weight:400;letter-spacing:1.8px}
 .hide{display:none}
 audio{width:100%;margin-top:10px;filter:invert(.92) hue-rotate(160deg)}
 a{color:var(--cyan)}
+@media (max-width:560px){
+  body{padding:18px 14px 60px}
+  .row button{flex:1 1 45%;font-size:10.5px;letter-spacing:1px}
+  table,tbody,tr{display:block}
+  table{font-size:12px}
+  td.f{display:block;width:auto;border-bottom:0;padding:9px 0 0;font-size:9px;letter-spacing:2px;
+  text-transform:uppercase}
+  td.v{display:block;padding:2px 0 9px;border-bottom:1px solid rgba(169,203,226,.1)}
+  tr:first-child td.f{padding-top:9px}
+  tr:last-child td.v{border-bottom:0}
+  .say{font-size:16px}
+  .mic{padding:20px 14px}
+}
 </style></head><body>
 <h1>FAILSAFE · <b>VOICE CLAIM INTAKE</b></h1>
-<p class="lede">Start with the recorded run: press a sample below and the whole flow plays from a
-run that already happened, no microphone and no model needed. The microphone is the live path, and
-today the free tier's daily token budget is spent, so it is the optional one.</p>
-<p class="lede" style="font-size:12.5px">What the flow is: a policyholder at the roadside says what
-happened, in Hindi, English, Odia or a mix. Prisma hears it, Evon fills one claim record, the claim is
-read back in their own language and takes a spoken correction, and the finished record is written
-through the monitor, which decides it and signs the decision into the same hash chain the console
-reads.</p>
+<p class="lede">A policyholder at the roadside describes an accident in Hindi, English, Odia or a
+mix. Prisma hears it, Evon fills one claim, the claim is read back in their own language and takes a
+spoken correction, and the finished record is written through the monitor, which decides it and signs
+the decision into the same hash chain the console reads.</p>
+<p class="lede" style="font-size:12.5px">Press a sample to walk the whole thing in ten seconds. Those
+clips are real turns from this build, replayed with their own claim, read-back, decision and ledger
+entry, so you do not need a microphone to see it. The microphone below is the live path; the free
+tier's daily model budget is spent until midnight, so it is the optional one today.</p>
 
 <div class="tabs">
   <a href="/voice" class="on">claim intake</a>
@@ -446,9 +469,9 @@ reads.</p>
   <button id="s-4">sample · that is right</button>
   <button id="s-reset">start over</button>
 </div>
-<button class="mic" id="mic" style="margin-top:14px"><span class="dot"></span><span id="mictxt">HOLD TO SPEAK · live, currently limited</span></button>
+<button class="mic" id="mic" style="margin-top:14px"><span class="dot"></span><span><span class="lbl" id="mictxt">HOLD TO SPEAK</span><span class="sub">live path · currently limited on the free tier</span></span></button>
 
-<div id="banner" class="hide" style="border:1px solid var(--amber);color:var(--amber);padding:9px 12px;margin:0 0 16px;font-size:11px;letter-spacing:1.2px"></div>
+<div id="banner" class="hide"></div>
 <section id="s-say" class="hide"><div class="k">THE AGENT SAYS</div>
   <div class="say" id="say"></div><audio id="reply" controls></audio></section>
 
@@ -471,7 +494,7 @@ const FIELDS = [["policy_number","policy number"],["vehicle_number","vehicle num
 ["damage","damage"],["third_party","third party"],["injury","anyone hurt"]];
 const $ = id => document.getElementById(id);
 const mic = $('mic'), mictxt = $('mictxt');
-let turnNo = 0;
+
 let session = null, ctx = null, stream = null, node = null, chunks = [], recording = false, busy = false;
 
 function paint(claim){
@@ -495,7 +518,7 @@ function fail(b){
 
 function show(b){
   $('s-err').classList.add('hide');
-  if (b.recorded){ $('banner').textContent = 'RECORDED RUN · ' + (b.recorded_note || 'stored run, not a live call'); $('banner').classList.remove('hide'); }
+  if (b.recorded){ $('banner').innerHTML = '<b>RECORDED RUN</b> · ' + (b.recorded_note || 'a stored run from this build'); $('banner').classList.remove('hide'); }
   else { $('banner').classList.add('hide'); }
   if (b.claim) paint(b.claim);
   if (b.say){ $('say').textContent = b.say; $('s-say').classList.remove('hide'); }
@@ -531,17 +554,10 @@ async function send(payload){
       body: JSON.stringify(payload)});
     const b = await r.json();
     if (b.session) session = b.session;
-    if (b.ok) { turnNo++; show(b); }
-    else if (/quota|429|rate limit|token/i.test(b.error || '')) {
-      const r2 = await fetch('/api/claim', {method:'POST', headers:{'content-type':'application/json'},
-        body: JSON.stringify({sample: String(Math.min(turnNo + 1, 4)), recorded: true})});
-      const rec = await r2.json();
-      rec.recorded_note = 'recorded run, the live path is out of the free tier token budget until midnight IST';
-      show(rec);
-    }
+    if (b.ok) { show(b); }
     else fail(b);
   } catch (e) { fail({error: 'the page could not reach the server: ' + e}); }
-  finally { busy = false; mic.disabled = false; mictxt.textContent = 'HOLD TO SPEAK · live, currently limited'; }
+  finally { busy = false; mic.disabled = false; mictxt.textContent = 'HOLD TO SPEAK'; }
 }
 
 function encodeWav(samples, rate){
@@ -605,7 +621,7 @@ function stop(){
   if (ctx) ctx.close();
   ctx = null; node = null; stream = null; chunks = [];
   const pcm = resample(all, rate, 16000);
-  if (pcm.length < 4000){ mictxt.textContent = 'HOLD TO SPEAK · live, currently limited'; return; }
+  if (pcm.length < 4000){ mictxt.textContent = 'HOLD TO SPEAK'; return; }
   send({audio_b64: toBase64(encodeWav(pcm, 16000))});
 }
 
