@@ -216,12 +216,12 @@ def _extract(state, said):
                "messages": [
                    {"role": "system", "content": SYSTEM},
                    {"role": "user", "content": (
-                       "known: %s\nmissing: %s\ncaller said: %s\n\n"
+                       "claim so far: %s\nknown: %s\nmissing: %s\ncaller said: %s\n\n"
                        "Fill every field this utterance states, even in a few words: "
                        "\"signal pe car ne maara, mudguard toot gaya, 9:40 baje\" fills place, damage "
                        "and incident_time; \"koi hurt nahi hua\" is injury no; \"koi doosri gaadi "
                        "nahi thi\" is third_party none. Keep every field already known exactly as it is."
-                       % (known, missing, said))}],
+                       % (json.dumps(state.claim, ensure_ascii=False), known, missing, said))}],
                "tools": _tool_schema(), "tool_choice": "required"}
     result, elapsed = voice._post_json("/v1/chat/completions", payload, voice.LLM_TIMEOUT)
     message = ((result.get("choices") or [{}])[0] or {}).get("message") or {}
