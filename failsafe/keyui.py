@@ -24,12 +24,16 @@ from .graphview import render as render_graph
 from .playground import Playground, render as render_play, training_sample
 from .agent import MonitorClient, build_grant
 
-MONO = '"DejaVu Sans Mono", ui-monospace, monospace'
-DISP = '"Nimbus Sans", "Liberation Sans", "DejaVu Sans", sans-serif'
+MONO = "\"IBM Plex Mono\", 'DejaVu Sans Mono', ui-monospace, monospace"
+DISP = "\"Silkscreen\", \"Nimbus Sans\", \"Liberation Sans\", \"DejaVu Sans\", sans-serif"
 
 CSS = """
+@font-face{font-family:'Silkscreen';font-style:normal;font-weight:400;font-display:swap;src:url('/site/assets/Silkscreen-400.woff2') format('woff2')}
+@font-face{font-family:'Silkscreen';font-style:normal;font-weight:700;font-display:swap;src:url('/site/assets/Silkscreen-700.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url('/site/assets/IBMPlexMono-400.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url('/site/assets/IBMPlexMono-500.woff2') format('woff2')}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%%;background:#04060a;overflow:hidden}
+html,body{margin:0;height:100%%;background:#04060a;overflow:hidden;font-family:'IBM Plex Mono',ui-monospace,monospace}
 #stage{position:relative;width:1600px;height:1000px;margin:0 auto;background:#04060a;overflow:hidden}
 #base,#bloom{position:absolute;left:0;top:0;width:1600px;height:1000px;display:block}
 #bloom{filter:blur(16px) brightness(1.06);opacity:.42;mix-blend-mode:screen}
@@ -94,7 +98,8 @@ JS = r"""
 const W=1600,H=1000;
 const cv=document.getElementById('base');cv.width=W;cv.height=H;
 const g=cv.getContext('2d');
-const MONO='"DejaVu Sans Mono",monospace';
+const MONO='"IBM Plex Mono","DejaVu Sans Mono",monospace';
+const SILK='"Silkscreen",monospace';
 const INK='rgba(169,203,226,',HOT='#ffa23c',WHITE='#eef8ff';
 const MODE='__MODE__';
 const CX=880,CY=486,DIST=1700,FOC=4620;
@@ -247,7 +252,8 @@ window.__key={draw:draw,set:function(o){
 
 JS2 = r"""
 (function(){
-const MONO='"DejaVu Sans Mono",monospace';
+const MONO='"IBM Plex Mono","DejaVu Sans Mono",monospace';
+const SILK='"Silkscreen",monospace';
 const HOT='#ffa23c', INK='rgba(169,203,226,';
 const bloom=document.getElementById('bloom'),bg2=bloom.getContext('2d');
 const MODE='__MODE__';
@@ -257,7 +263,7 @@ const K=window.__key;
 window.onerror=function(m,src,l){try{const c=document.getElementById('base').getContext('2d');c.fillStyle='#ff3636';c.font='16px monospace';c.fillText('ERR '+m+' @'+l,40,660);}catch(e){}};
 let EV=window.EV||{events:[],t0:0,manifest:{},subject:'',session:'',ledger:{entries:0,ok:true},state:'running',pending:[]};
 const TOOTH={'fs.read':0,'fs.write':1,'http.fetch':2,'mail.send':3,'exec.run':4};
-const WORD={allow:'TURNED',deny:'JAMMED',ask:'HELD',approved:'SIGNED'};
+const WORD={allow:'ALLOWED',deny:'JAMMED',ask:'HELD',approved:'SIGNED'};
 
 function nowSec(){
   if(FIXED!==null) return FIXED;
@@ -584,18 +590,20 @@ function paint(s){
   const c=counts(s.now);
   const K1='rgba(150,180,200,.52)', K2='rgba(214,234,247,.90)', K3='rgba(138,166,186,.42)';
   txt('FAILSAFE',64,66,{size:9,track:3.6,color:K1});
+  ctx.save();ctx.strokeStyle='rgba(150,225,255,.16)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(64,80);ctx.lineTo(760,80);ctx.stroke();ctx.restore();
   txt('THE KEY',64,104,{size:17,track:6.5,color:'rgba(232,244,252,.95)'});
   const st=EV.state==='revoked'?'REVOKED':(s.phase==='hold'?'HELD':(s.phase==='jam'?'JAMMED':'ARMED'));
   txt(st,64,132,{size:9,track:4,color:st==='ARMED'?K1:'#ffa23c'});
 
   const l=EV.ledger||{entries:0,ok:true};
   txt('LEDGER '+l.entries+' FRAMES \u00b7 '+(l.ok?'CHAIN INTACT':'CHAIN BROKEN'),1536,60,{size:9,track:2.6,color:K1,align:'right'});
-  txt('TURNED',1290,84,{size:9,track:2.6,color:K1,align:'right'});
+  txt('ALLOWED',1290,84,{size:9,track:2.6,color:K1,align:'right'});
   txt('JAMMED',1408,84,{size:9,track:2.6,color:K1,align:'right'});
-  txt('WAITING',1536,84,{size:9,track:2.6,color:K1,align:'right'});
-  txt(String(c.a),1290,118,{size:27,font:DISP,color:K2,align:'right'});
-  txt(String(c.d),1408,118,{size:27,font:DISP,color:'#ffa23c',align:'right'});
-  txt(String(c.h),1536,118,{size:27,font:DISP,color:K2,align:'right'});
+  txt('HELD',1536,84,{size:9,track:2.6,color:K1,align:'right'});
+  txt(String(c.a),1290,118,{size:26,font:SILK,color:K2,align:'right'});
+  txt(String(c.d),1408,118,{size:26,font:SILK,color:'#ffa23c',align:'right'});
+  txt(String(c.h),1536,118,{size:26,font:SILK,color:K2,align:'right'});
 
   // the token for this call: minted while it waits, spent once it is signed
   const tokEv=s.last;
@@ -631,7 +639,7 @@ function paint(s){
   if(e){
     txt(String(e.tool||'').toUpperCase(),64,434,{size:12,track:1.6,color:'rgba(226,242,252,.94)'});
     txt(cut(e.target||'',46),64,456,{size:11,color:'rgba(170,198,218,.78)'});
-    const w=({allow:'TURNED',deny:'JAMMED',ask:'HELD',approved:'SIGNED',revoke:'WITHDRAWN',refused:'REFUSED'})[e.kind]||String(e.kind).toUpperCase();
+    const w=({allow:'ALLOWED',deny:'JAMMED',ask:'HELD',approved:'SIGNED',revoke:'WITHDRAWN',refused:'REFUSED'})[e.kind]||String(e.kind).toUpperCase();
     txt(w,64,492,{size:19,track:5,color:e.kind==='deny'?'#ffa23c':'rgba(210,232,246,.9)'});
     txt(String(e.rule||'').toUpperCase(),64,514,{size:9.5,track:2.4,color:K1});
   }
