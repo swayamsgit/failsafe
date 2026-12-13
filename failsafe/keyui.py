@@ -1010,7 +1010,7 @@ class KeyServer:
                 path_only = self.path.split("?")[0]
                 if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4", "/play", "/api/classify", "/graph",
                                  "/demo", "/demo/record", "/api/demo/state", "/api/demo/act", "/api/bench/run",
-                                 "/voice", "/api/voice") \
+                                 "/voice", "/voice/command", "/api/voice", "/api/claim") \
                         or path_only.startswith("/site/"):
                     return False
                 if self._authorized():
@@ -1059,7 +1059,11 @@ class KeyServer:
                 if path == "/api/state":
                     return self._send(json.dumps(outer.state()))
                 if path == "/voice":
-                    # the voice front door: hold the button, the monitor decides
+                    # the claim intake first: this is the page a judge lands on
+                    from .claim import page as claim_page
+                    return self._send(claim_page(), "text/html; charset=utf-8")
+                if path == "/voice/command":
+                    # the voice front door to the monitor, second
                     from .voice import page as voice_page
                     return self._send(voice_page(), "text/html; charset=utf-8")
                 if path in ("/demo", "/demo/record"):
@@ -1193,6 +1197,20 @@ class KeyServer:
                         client = MonitorClient(outer.socket_path, timeout=30.0)
                         return self._send(json.dumps(voice.handle(
                             body, client, doc, root, outer.ledger_path, samples)))
+                    if path == "/api/claim":
+                        # one caller turn: hear it, fill the claim, say the next thing
+                        from . import claim
+                        doc = {}
+                        if outer.manifest_path and os.path.exists(outer.manifest_path):
+                            try:
+                                with open(outer.manifest_path, "r", encoding="utf-8") as fh:
+                                    doc = json.load(fh)
+                            except (OSError, ValueError):
+                                doc = {}
+                        if not outer.socket_path:
+                            return self._send(json.dumps({"ok": False, "error": "no monitor is running"}))
+                        client = MonitorClient(outer.socket_path, timeout=30.0)
+                        return self._send(json.dumps(claim.turn(body, client, doc, outer.ledger_path)))
                     if path == "/api/classify":
                         if not outer.playground:
                             return self._send(json.dumps({"error": "the playground is not configured"}), code=503)
