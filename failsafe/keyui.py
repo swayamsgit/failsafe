@@ -42,11 +42,34 @@ html,body{margin:0;height:100%%;background:#04060a;overflow:hidden}
 #b-deny{left:68px;width:96px}
 #b-ok{left:176px;width:116px;border-color:#ffa23c}
 #b-ok:hover,#b-deny:hover{background:rgba(255,162,60,.10)}
+#about{position:fixed;inset:0;z-index:40;background:rgba(3,6,10,.94);display:flex;align-items:center;justify-content:center;padding:26px;overflow:auto}
+#about.hide{display:none}
+#about .abox{max-width:900px;border:1px solid rgba(169,203,226,.26);background:rgba(6,10,15,.97);padding:28px 30px 30px}
+#about .ah{font-size:9px;letter-spacing:3px;color:rgba(150,180,200,.75);border-bottom:1px solid rgba(169,203,226,.18);padding-bottom:10px}
+#about .adef{font-size:15px;line-height:1.6;color:#dbeaf6;margin:16px 0 22px;max-width:64ch}
+#about .aleg{display:grid;grid-template-columns:1fr 1fr;gap:16px 30px}
+#about .aleg.st{grid-template-columns:repeat(3,1fr)}
+#about .lg b{display:block;font-size:9px;letter-spacing:2.6px;color:#8fe9ff;font-weight:400}
+#about .lg span{display:block;font-size:12px;line-height:1.55;color:rgba(198,220,236,.78);margin-top:4px}
+#about .ah2{font-size:9px;letter-spacing:3px;color:rgba(150,180,200,.75);margin:26px 0 12px;border-bottom:1px solid rgba(169,203,226,.18);padding-bottom:10px}
+#about #abtn{margin-top:26px;background:#58e7ff;color:#04121a;border:0;padding:13px 22px;font:inherit;font-size:10px;letter-spacing:2.6px;cursor:pointer}
+#ab-open{position:fixed;left:16px;bottom:14px;z-index:39;background:rgba(4,6,10,.7);border:1px solid rgba(169,203,226,.3);color:rgba(196,216,232,.7);font:inherit;font-size:9px;letter-spacing:2.2px;padding:7px 11px;cursor:pointer}
+#ab-open:hover{color:#9AF4FF;border-color:rgba(88,231,255,.5)}
 """
 
 BODY = """
+__ABOUT__
+<button id="ab-open" type="button">WHAT THIS IS</button>
 <canvas id="base"></canvas><canvas id="bloom"></canvas>
 <button id="b-deny"></button><button id="b-ok"></button><button id="b-rev"></button>
+<script>
+(function(){
+  var a=document.getElementById('about'),o=document.getElementById('ab-open'),b=document.getElementById('abtn');
+  if(b) b.addEventListener('click',function(){ a.classList.add('hide'); });
+  if(o) o.addEventListener('click',function(){ a.classList.remove('hide'); });
+})();
+</script>
+
 <script>
 /* the console is a 1600x1000 drawing; a narrower screen scales it down whole
    rather than clipping the right-hand controls off the edge */
@@ -593,7 +616,7 @@ function paint(s){
   try{
     drawGate(ctx,1400,560,110,gMode);
     txt('THE BOUNDARY',1400,432,{size:8,track:3,color:K1,align:'center'});
-    txt(gMode==='open'?'OPEN':(gMode==='sealed'?'SEALED':'SHUT'),1400,594,{size:9,track:3,
+    txt(gMode==='open'?'OPEN':(gMode==='sealed'?'JAMMED':'HELD'),1400,594,{size:9,track:3,
         color:gMode==='open'?'rgba(88,231,255,.85)':(gMode==='sealed'?'rgba(255,162,60,.85)':'rgba(196,216,232,.62)'),align:'center'});
     txt(crossed+' CROSSED',1400,610,{size:7,track:2.4,color:'rgba(169,203,226,.45)',align:'center'});
   }catch(err){ /* the console must never break over the gate */ }
@@ -801,6 +824,16 @@ if(window.matchMedia('(max-width:700px)').matches&&!/canvas=1/.test(location.sea
 
 
 def page_html(css, body, ev, mode):
+    if "__ABOUT__" in body:
+        try:
+            from .site import console_copy
+            body = body.replace("__ABOUT__", console_copy.overlay_html())
+        except Exception:
+            body = body.replace("__ABOUT__", "")
+    return _page_html(css, body, ev, mode)
+
+
+def _page_html(css, body, ev, mode):
     from .pointerlight import inject
     return inject(PAGE.replace("__CSS__", css)
                 .replace("__BODY__", body)

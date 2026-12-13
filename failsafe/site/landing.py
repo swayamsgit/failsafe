@@ -28,7 +28,9 @@ def render(copy=None):
     if os.path.exists(page):
         with open(page, "r", encoding="utf-8") as fh:
             from ..pointerlight import inject
-            return inject(fh.read())
+            from . import console_copy
+            body = fh.read().replace("<!--CONSOLE-COPY-->", console_copy.section_html())
+            return inject(body)
     copy = copy or load()
     sections = []
     for section in copy.get("sections") or []:
