@@ -288,6 +288,10 @@ class Monitor:
         else:
             decision = self.policy.decide(tool, args)
 
+        # the rule book's own decision, timed before any adviser is asked: the
+        # difference between this and decision_us is what the outside opinions cost
+        rules_us = (time.perf_counter() - started) * 1e6
+
         advisory = None
         # the advisers are asked about every call, including the ones the rule book
         # already holds: a held call is exactly where a human needs the evidence
@@ -313,6 +317,7 @@ class Monitor:
                 decision = self._hold_for_approval(tool, args, args_sha, decision, advisory)
 
         decision_us = (time.perf_counter() - started) * 1e6
+        advisers_us = max(0.0, decision_us - rules_us)
         events = self.supervisor.observe(decision)
         for event in events:
             self._log("supervisor", event)
@@ -372,6 +377,8 @@ class Monitor:
                 "advisory": advisory,
                 "token": token_id,
                 "decision_us": round(decision_us, 1),
+                "rules_us": round(rules_us, 1),
+                "advisers_us": round(advisers_us, 1),
                 "total_us": round(total_us, 1),
                 "supervisor_state": self.supervisor.state,
             },
@@ -383,6 +390,8 @@ class Monitor:
             "reason": decision.reason,
             "data_class": decision.data_class,
             "decision_us": round(decision_us, 1),
+            "rules_us": round(rules_us, 1),
+            "advisers_us": round(advisers_us, 1),
             "total_us": round(total_us, 1),
             "token": token_id,
             "result": result,

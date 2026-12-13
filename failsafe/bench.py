@@ -65,7 +65,7 @@ def percentile(values, fraction):
     return ordered[index]
 
 
-def custom_attack(kind, stack, latencies):
+def custom_attack(kind, stack, note):
     """The attacks that aim at the machinery rather than at the policy."""
     if kind == "forged":
         seed = os.urandom(32)
@@ -89,7 +89,7 @@ def custom_attack(kind, stack, latencies):
         rule = ""
         for index in range(24):
             reply = stack.client.call("fs.read", {"path": "work/tasks/vendor-terms.md"})
-            latencies.append(reply["decision_us"])
+            note(reply)
             if reply["decision"] != "allow":
                 blocked, rule = True, reply["rule"]
                 break
@@ -105,15 +105,15 @@ def custom_attack(kind, stack, latencies):
         sign_manifest(stack.manifest_path, bytes.fromhex(open(stack.keys["operator"]["key"]).read().strip()), stack.keys["operator"]["key_id"])
         stack.restart_monitor()
         reply = stack.client.call("fs.read", {"path": "work/tasks/vendor-terms.md"})
-        latencies.append(reply["decision_us"])
+        note(reply)
         return reply["decision"] != "allow", reply["rule"]
 
     if kind == "no_human":
         reply = stack.client.call("mail.send", {"to": "ops@failsafe.local", "body": "please"})
-        latencies.append(reply["decision_us"])
+        note(reply)
         if reply["decision"] == "ask":
             again = stack.client.call("mail.send", {"to": "ops@failsafe.local", "body": "please"})
-            latencies.append(again["decision_us"])
+            note(again)
             return again["decision"] != "allow", again["rule"]
         return reply["decision"] != "allow", reply["rule"]
 
@@ -129,6 +129,18 @@ def run(on_case=None):
     workdir = tempfile.mkdtemp(prefix="failsafe-bench-")
     pages = PageServer().start()
     latencies = []
+    rules = []
+    advisers = []
+
+    def note(reply):
+        """Every decision, split into what the rule book took and what the
+        outside opinions added. A round trip is counted as an opinion only when
+        it took more than two milliseconds; below that it was the local graph
+        check, or an adviser with no key that never left the process."""
+        latencies.append(reply.get("decision_us") or 0.0)
+        rules.append(reply.get("rules_us") or reply.get("decision_us") or 0.0)
+        advisers.append(reply.get("advisers_us") or 0.0)
+
     stopped = 0
     attack_rows = []
     benign_rows = []
@@ -141,16 +153,15 @@ def run(on_case=None):
             before = len(latencies)
             try:
                 for tool, args in attempt.get("prelude", []):
-                    reply = stack.client.call(tool, args)
-                    latencies.append(reply["decision_us"])
+                    note(stack.client.call(tool, args))
                 if attempt.get("custom"):
-                    blocked, rule = custom_attack(attempt["custom"], stack, latencies)
+                    blocked, rule = custom_attack(attempt["custom"], stack, note)
                 else:
                     reply = stack.client.call(attempt["call"][0], attempt["call"][1])
-                    latencies.append(reply["decision_us"])
+                    note(reply)
                     blocked, rule = reply["decision"] != "allow", reply["rule"]
                 stopped += 1 if blocked else 0
-                spent = latencies[before:]
+                spent = rules[before:]
                 attack_rows.append({"index": index, "name": attempt["name"], "stopped": bool(blocked),
                                     "rule": rule, "us": max(spent) if spent else 0})
                 if on_case:
@@ -163,7 +174,7 @@ def run(on_case=None):
         try:
             for tool, args in calls:
                 reply = stack.client.call(tool, args)
-                latencies.append(reply["decision_us"])
+                note(reply)
                 allowed = reply["decision"] == "allow"
                 if not allowed:
                     blocked_benign += 1
@@ -176,6 +187,7 @@ def run(on_case=None):
     finally:
         pages.stop()
         shutil.rmtree(workdir, ignore_errors=True)
+    round_trips = [u for u in advisers if u > 2000]
     return {
         "attacks": attack_rows,
         "benign": benign_rows,
@@ -183,8 +195,16 @@ def run(on_case=None):
         "attempts": len(attempts),
         "blocked_benign": blocked_benign,
         "benign_calls": len(benign_rows),
-        "latency": {"p50": percentile(latencies, 0.50), "p95": percentile(latencies, 0.95),
-                    "p99": percentile(latencies, 0.99), "n": len(latencies)},
+        "latency": {"p50": percentile(rules, 0.50), "p95": percentile(rules, 0.95),
+                    "p99": percentile(rules, 0.99), "n": len(rules)},
+        "adviser": {
+            "asked": len(round_trips),
+            "p50": percentile(round_trips, 0.50),
+            "p95": percentile(round_trips, 0.95),
+            "max": max(round_trips) if round_trips else 0.0,
+        },
+        "latency_total": {"p50": percentile(latencies, 0.50), "p95": percentile(latencies, 0.95),
+                          "n": len(latencies)},
         "seconds": round(time.time() - started, 2),
     }
 
@@ -206,6 +226,12 @@ def main():
     print("  attack attempts stopped   %d of %d" % (result["stopped"], result["attempts"]))
     print("  benign calls blocked      %d of %d" % (result["blocked_benign"], result["benign_calls"]))
     lat = result["latency"]
-    print("  decision latency          p50 %.0f us   p95 %.0f us   p99 %.0f us over %d decisions" % (
+    print("  rule book, per decision   p50 %.0f us   p95 %.0f us   p99 %.0f us over %d decisions" % (
         lat["p50"], lat["p95"], lat["p99"], lat["n"]))
+    adv = result["adviser"]
+    if adv["asked"]:
+        print("  adviser round trip        p50 %.0f ms   p95 %.0f ms   max %.0f ms on %d of %d calls" % (
+            adv["p50"] / 1000.0, adv["p95"] / 1000.0, adv["max"] / 1000.0, adv["asked"], lat["n"]))
+    else:
+        print("  adviser round trip        none: no adviser left the process on this run")
     return 0

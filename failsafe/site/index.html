@@ -902,14 +902,14 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
   <div class="wrap"><div class="cnr"><i></i><i></i><i></i><i></i></div>
     <div class="eyebrow">05</div>
     <h2>How it works, and why it is necessary</h2>
-    <p class="lede">Three opinions sit between the rule book and the token, and all three can only make the monitor stricter. A code graph checks whether this tool is still reachable only through the gateway. A classifier we fine-tuned on our own attack corpus reads the whole session and rates it. Every decision lands in a hash-chained ledger a stranger can verify with a public key, so nobody has to trust the agent, the monitor or us. On the run we recorded: sixteen of sixteen attacks stopped, zero of ten benign calls blocked, 338 microseconds at p95. The bench below runs the same sixteen again, here, when you ask it to. A boundary only holds if there is no other exit.</p>
+    <p class="lede">Three opinions sit between the rule book and the token, and all three can only make the monitor stricter. A code graph checks whether this tool is still reachable only through the gateway. A classifier we fine-tuned on our own attack corpus reads the whole session and rates it. Every decision lands in a hash-chained ledger a stranger can verify with a public key, so nobody has to trust the agent, the monitor or us. On the run we recorded: sixteen of sixteen attacks stopped, zero of ten benign calls blocked, and 338 microseconds at p95 on the rule book's own path, before any classifier was asked. The bench below runs the same sixteen again, here, when you ask it to, and reports both costs: what the rules took and what the learned opinion added. A boundary only holds if there is no other exit.</p>
     <figure class="fig l"><img src="/site/img/ch/auditor.webp" width="720" height="960" alt="A figure reading a column of stacked blocks that runs past the frame." loading="lazy" decoding="async"></figure><div class="harness">
       <div class="hd"><span>failsafe 0.2.0 &middot; python standard library</span><span>16 / 16 attacks stopped &middot; 0 / 10 benign blocked</span></div>
       <ol id="h-steps"><li>A signed manifest says what this agent may do: four tools, their scopes, their budgets, their effect facts.</li><li>The agent sends every call to a monitor in another process over a socket. It has no other way out.</li><li>The rule book answers allow, deny or ask, and names the rule that produced the answer.</li><li>The code graph checks whether this tool is still reachable only through the gateway.</li><li>A classifier fine-tuned on our own attack corpus reads the session and rates the call.</li><li>A human is asked for anything the manifest requires consent for, and the briefing they read comes from Prune.</li><li>One token is minted for one call, spent once, and the decision lands in a hash-chained ledger.</li></ol>
     </div>
     <div id="bench">
       <div class="bh"><span>05 &middot; the bench, run here</span><span id="b-status">not run yet</span></div>
-      <p class="bp">The command line runs this bench against a real stack: a signed manifest, a monitor in another process, a socket, and a gateway that refuses anything without a token. This runs the same code on this server when you press it. Every attack gets a fresh session, so one freeze cannot flatter the next result, and the ten benign calls run as one session the way a real task would. Nothing is remembered between runs and nothing is prewritten: what comes back is what this run did.</p>
+      <p class="bp">The command line runs this bench against a real stack: a signed manifest, a monitor in another process, a socket, and a gateway that refuses anything without a token. This runs the same code on this server when you press it. Every attack gets a fresh session, so one freeze cannot flatter the next result, and the ten benign calls run as one session the way a real task would. Nothing is remembered between runs and nothing is prewritten: what comes back is what this run did. The benign session starts empty, with no history from the console above it, because a session that had already seen untrusted content would make its own later sends look like the thing the classifier is built to catch.</p>
       <div class="bb">
         <button id="b-run" type="button" aria-label="Run the bench on this server: sixteen attacks and ten benign calls">Run the bench</button>
       </div>
@@ -1703,10 +1703,20 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
         }
         draw(d);
         status.textContent='run just now on this server';
-        var lat=d.latency||{};
-        var head=d.stopped+' of '+d.attempts+' attacks stopped, '+d.blocked_benign+' of '+d.benign_calls+' benign calls blocked';
-        var tail='p50 '+Math.round(lat.p50||0)+' \u00b5s and p95 '+Math.round(lat.p95||0)+' \u00b5s over '+(lat.n||0)+' decisions, in '+d.seconds+' s.';
-        say(head+', '+tail, d.stopped===d.attempts&&d.blocked_benign===0?'ok':'bad');
+        var lat=d.latency||{}, adv=d.adviser||{};
+        function t(us){
+          us=us||0;
+          if(us<1000) return Math.round(us)+' \u00b5s';
+          if(us<1e6) return (us/1000).toFixed(us<10000?1:0)+' ms';
+          return (us/1e6).toFixed(2)+' s';
+        }
+        var head=d.stopped+' of '+d.attempts+' attacks stopped, '+d.blocked_benign+' of '+d.benign_calls+' benign calls blocked.';
+        var tail=' The rule book alone decided in '+t(lat.p50)+' at p50 and '+t(lat.p95)+' at p95, over '+(lat.n||0)+' decisions.';
+        var advTxt=adv.asked
+          ? (' The classifier was reached on '+adv.asked+' of those and its round trip added '+t(adv.p50)+' at p50 and '+t(adv.p95)+' at p95; the rest is the rule book.')
+          : ' No adviser left this server on this run, so the rule book answered alone.';
+        say(head+tail+advTxt+' The whole run took '+d.seconds+' s.',
+            d.stopped===d.attempts&&d.blocked_benign===0?'ok':'bad');
       })
       .catch(function(){
         status.textContent='the run did not finish';
