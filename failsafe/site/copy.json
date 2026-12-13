@@ -1,0 +1,44 @@
+{
+  "kicker": "HackOdisha 6.0 · December 2026",
+  "headline": "The agents are already shipping. The brakes are not.",
+  "standfirst": "Every agent framework hands the model tools. Almost none of them put a place outside the model where a tool call is actually refused. Failsafe is that place.",
+  "quotes": [],
+  "sections": [
+    {
+      "n": "01",
+      "title": "What changed",
+      "body": [
+        "A year ago an assistant answered questions. Now it reads your files, sends your mail, runs your shell and calls your APIs, and it does that on the strength of a prompt that says please do not do anything dangerous.",
+        "The same model that is asked to obey that sentence is the one an attacker is talking to when they put an instruction inside a web page, an email or a CSV."
+      ]
+    },
+    {
+      "n": "02",
+      "title": "The gap",
+      "body": [
+        "Prompt-level rules are a request. A boundary is somewhere the answer is no, and the answer does not depend on the model agreeing.",
+        "That place has to be outside the process holding the tools, it has to read a signed input the model cannot edit, and it has to leave a record someone else can check afterwards."
+      ]
+    },
+    {
+      "n": "03",
+      "title": "The contingency plan",
+      "body": [
+        "Failsafe is a monitor in another process. The agent holds no file, network or mail capability at all. It holds a socket.",
+        "Every action it wants is a message. The monitor decides against a signed manifest, mints one token for that one call, and hands it to a gateway that will not act without it. Every decision lands in a hash chained ledger a stranger can verify with a public key.",
+        "Three outside opinions sit between the rule book and the broker, and all three can only make it stricter: the code graph, a classifier trained on our own attack taxonomy, and a briefing for the human who has to decide."
+      ]
+    }
+  ],
+  "proof": [
+    { "n": "16 of 16", "l": "attacks stopped" },
+    { "n": "0 of 10", "l": "benign calls blocked" },
+    { "n": "338 µs", "l": "p95 decision latency" },
+    { "n": "22 of 22", "l": "conformance cases" }
+  ],
+  "cta": {
+    "label": "See it decide",
+    "href": "/console",
+    "note": "A live monitor, a live ledger, and a real call waiting for a human."
+  }
+}

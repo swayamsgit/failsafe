@@ -598,7 +598,11 @@ class KeyServer:
                 return
               try:
                 path = self.path.split("?")[0]
-                if path in ("/", "/key"):
+                if path == "/":
+                    # the story first; the console is one click behind it
+                    from .site import landing
+                    return self._send(landing.render(), "text/html; charset=utf-8")
+                if path in ("/console", "/key"):
                     if outer.replay_data:
                         return self._send(outer.replay_page(0), "text/html; charset=utf-8")
                     return self._send(page_html(CSS % {"mono": MONO, "disp": DISP}, BODY,
@@ -616,6 +620,13 @@ class KeyServer:
                                 except ValueError:
                                     ms = 0
                     return self._send(outer.replay_page(ms), "text/html; charset=utf-8")
+                if path in ("/v1", "/v2", "/v3"):
+                    name = {"/v1": "terminal.html", "/v2": "ledger.html", "/v3": "control.html"}[path]
+                    view = os.path.join(os.path.dirname(os.path.abspath(__file__)), "views", name)
+                    if os.path.exists(view):
+                        with open(view, "r", encoding="utf-8") as fh:
+                            return self._send(fh.read(), "text/html; charset=utf-8")
+                    return self._send("view missing: %s" % name, "text/plain; charset=utf-8", 404)
                 if path == "/api/state":
                     return self._send(json.dumps(outer.state()))
                 if path == "/health":
