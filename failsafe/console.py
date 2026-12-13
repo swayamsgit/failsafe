@@ -138,9 +138,9 @@ BODY = """
     <section class="col" data-n="03" role="region" aria-label="The ledger chain">
       <div class="hd">
         <div class="eyebrow">03 &middot; the ledger chain</div>
-        <div class="count"><span class="fig" id="c-count">0</span><span id="c-count-label">entries, chain valid</span></div>
+        <div class="count"><span class="fig" id="c-count">%s</span><span id="c-count-label">%s</span></div>
       </div>
-      <ol id="ledger" aria-label="The decisions this session has recorded, latest first"></ol>
+      <ol id="ledger" aria-label="The decisions this session has recorded, latest first">%s</ol>
     </section>
   </div>
 </div>
@@ -322,6 +322,10 @@ def render(state):
 %s
 </main>
 <script>%s</script>
-<noscript><div class="wrap" style="padding:20px 0;font-size:12px">This page reads the demo session's own ledger as it runs, so it needs JavaScript. The chain it shows is the same one the record page prints.</div></noscript>
-</body></html>""" % (CSS, BODY % (call_html, "" if pending else " hidden", "held" if pending else "nothing waiting"),
+<noscript><div class="wrap" style="padding:20px 0;font-size:12px">This page keeps itself current with JavaScript, so this is the session as it stood when the page was served. The call, the rule it hit and the chain below are real; the two buttons need the script to reach the monitor. The record page prints the same chain in full.</div></noscript>
+</body></html>""" % (CSS, BODY % ("held" if pending else "nothing waiting", call_html,
+                        "" if pending else " hidden",
+                        str(count),
+                        "entries, chain broken" if (state.get("ledger") or {}).get("ok") is False else "entries, chain valid",
+                        "".join(items)),
                         JS)
