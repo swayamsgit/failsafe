@@ -64,13 +64,19 @@ section.band>.wrap{position:relative;z-index:1}
 .act.primary:hover{background:#c9ecf7}
 .act.no{border-color:rgba(255,178,104,.7);color:var(--warn)}
 .act[disabled]{opacity:.4;cursor:default}
+.act:active:not([disabled]){transform:translateY(1px)}
 .what{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
 .what .eyebrow{opacity:.55}
 .what p{font-size:12px;line-height:1.6;opacity:.78;margin-top:6px;max-width:52ch}
 .none{font-size:12px;opacity:.6;padding:16px 0 6px}
 
 /* the chain */
-#ledger{list-style:none;overflow:auto;margin-top:10px;padding-right:10px;scrollbar-width:thin;flex:1;min-height:180px;max-height:560px}
+#ledger{list-style:none;overflow:auto;margin-top:10px;padding-right:10px;scrollbar-width:thin;scrollbar-color:rgba(150,225,255,.32) transparent;flex:1;min-height:180px;max-height:560px}
+#ledger::-webkit-scrollbar{width:6px}
+#ledger::-webkit-scrollbar-track{background:transparent}
+#ledger::-webkit-scrollbar-thumb{background:rgba(150,225,255,.32)}
+#ledger::-webkit-scrollbar-thumb:hover{background:rgba(150,225,255,.6)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #ledger li{display:grid;grid-template-columns:26px 1fr auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11.5px}
 #ledger .sq{font-family:var(--mono);font-size:12px;opacity:.55;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 #ledger .tl{letter-spacing:.02em}
