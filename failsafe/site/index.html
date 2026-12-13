@@ -730,6 +730,10 @@ section.band>.seam i{position:absolute;left:26px;top:-3px;width:7px;height:7px;b
         <dt>Run record</dt><dd><a href="https://github.com/swayamsgit/failsafe/blob/main/adaption-run.json" target="_blank" rel="noopener">adaption-run.json &rarr;</a></dd>
       </dl>
     </div>
+    <div class="adxlinks">
+      <a href="/play">The classifier, playable &rarr;</a>
+      <a href="/graph">The code graph, asked the same question &rarr;</a>
+    </div>
   </div>
 </section>
 
@@ -1102,5 +1106,10 @@ if(ticks){for(let i=0;i<24;i++)ticks.append(document.createElement('i'));documen
   #how .adx dt{padding-bottom:2px;border-bottom:0}
   #how .adx dd{padding-top:0}
 }
+
+#how .adxlinks{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px;font-size:10px;
+  letter-spacing:.16em;text-transform:uppercase}
+#how .adxlinks a{color:var(--acc);text-decoration:none;opacity:.85;border-bottom:1px solid rgba(88,231,255,.3)}
+#how .adxlinks a:hover{opacity:1}
 </style>
 </body></html>

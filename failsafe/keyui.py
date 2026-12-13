@@ -20,6 +20,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from .graphview import render as render_graph
 from .playground import Playground, render as render_play, training_sample
 from .agent import MonitorClient, build_grant
 
@@ -596,7 +597,7 @@ class KeyServer:
                 # the story is public, the console is not: a scanner and a visitor
                 # can both read the landing page, and neither can touch the monitor
                 path_only = self.path.split("?")[0]
-                if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4", "/play", "/api/classify") \
+                if path_only in ("/", "/health", "/favicon.ico", "/demo.mp4", "/play", "/api/classify", "/graph") \
                         or path_only.startswith("/site/"):
                     return False
                 if self._authorized():
@@ -643,6 +644,10 @@ class KeyServer:
                     return self._send("view missing: %s" % name, "text/plain; charset=utf-8", 404)
                 if path == "/api/state":
                     return self._send(json.dumps(outer.state()))
+                if path == "/graph":
+                    declared = sorted(outer.playground.facts()["tools"]) if outer.playground else \
+                        ["fs.read", "fs.write", "http.fetch", "mail.send"]
+                    return self._send(render_graph(declared), "text/html; charset=utf-8")
                 if path == "/play":
                     if not outer.playground:
                         return self._send("the playground needs a signed manifest", "text/plain; charset=utf-8", 503)

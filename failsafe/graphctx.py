@@ -26,6 +26,7 @@ GATEWAY_FILE = "failsafe/gateway.py"
 # Function label in the graph -> tool name in the manifest.
 EFFECT_TOOLS = {
     "fs.read()": "fs.read",
+    "fs_read()": "fs.read",
     "fs_write()": "fs.write",
     "fs.write()": "fs.write",
     "http_fetch()": "http.fetch",
