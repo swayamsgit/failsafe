@@ -194,7 +194,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
   .wrap{padding:20px 14px 70px}
 }
 </style></head><body>
-<div class="wrap">
+<main class="wrap" id="content">
   <div class="top"><div class="wm">FAILSAFE</div><a href="/">&larr; the story</a></div>
 
   <h1>The path that would have to exist</h1>
@@ -204,7 +204,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
   same answer, from the same module, drawn from the graph Graphify built out of the source.</p>
 
   <p class="swipe">swipe the graph sideways on a phone</p>
-  <div class="card">__DIAGRAM__</div>
+  <div class="card" role="region" aria-label="the code graph, drawn">__DIAGRAM__</div>
   <p class="legend"><span class="dash"></span> the edge a bypass would need. The graph has none: nothing in the agent
   reaches an effect directly, and every caller of an effect is the dispatch table.</p>
 
@@ -212,7 +212,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 
   <h2>what the check says</h2>
   <p class="swipe">swipe the table sideways on a phone</p>
-  <div class="scroll"><table><thead><tr><th>tool</th><th>verdict</th><th>chokepoint</th><th>callers of the effect</th><th>reason</th></tr></thead>
+  <div class="scroll" role="region" aria-label="the check, per tool"><table><thead><tr><th>tool</th><th>verdict</th><th>chokepoint</th><th>callers of the effect</th><th>reason</th></tr></thead>
   <tbody>__ROWS__</tbody></table></div>
 
   <h2>drift</h2>
@@ -221,6 +221,6 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
   <footer>The graph is built with <span class="mono">graphify extract . --code-only</span> and read by
   <span class="mono">failsafe/graphctx.py</span>, the module the monitor calls. A missing or unreadable graph is a no
   opinion, which leaves the rule book's decision exactly where it was: the graph can add friction and can never remove it.</footer>
-</div>
+</main>
 </body></html>
 """
