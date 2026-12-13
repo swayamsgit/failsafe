@@ -53,7 +53,7 @@ html,body{margin:0;height:100%%;background:#04060a;overflow:hidden}
 #about .lg span{display:block;font-size:12px;line-height:1.55;color:rgba(198,220,236,.78);margin-top:4px}
 #about .ah2{font-size:9px;letter-spacing:3px;color:rgba(150,180,200,.75);margin:26px 0 12px;border-bottom:1px solid rgba(169,203,226,.18);padding-bottom:10px}
 #about #abtn{margin-top:26px;background:#58e7ff;color:#04121a;border:0;padding:13px 22px;font:inherit;font-size:10px;letter-spacing:2.6px;cursor:pointer}
-#ab-open{position:fixed;left:16px;bottom:14px;z-index:39;background:rgba(4,6,10,.7);border:1px solid rgba(169,203,226,.3);color:rgba(196,216,232,.7);font:inherit;font-size:9px;letter-spacing:2.2px;padding:7px 11px;cursor:pointer}
+#ab-open{position:fixed;left:14px;top:12px;z-index:39;background:rgba(4,6,10,.7);border:1px solid rgba(169,203,226,.3);color:rgba(196,216,232,.7);font:inherit;font-size:9px;letter-spacing:2.2px;padding:7px 11px;cursor:pointer}
 #ab-open:hover{color:#9AF4FF;border-color:rgba(88,231,255,.5)}
 """
 
