@@ -846,6 +846,16 @@ class KeyServer:
 
     def start(self):
         self.thread.start()
+        # open the demo session at boot, so the briefing Prune writes for it is
+        # already on the card by the time the first visitor arrives
+        def warm():
+            try:
+                if self.demo is None:
+                    from .demo import DemoSession
+                    self.demo = DemoSession().start()
+            except Exception:
+                pass
+        threading.Thread(target=warm, daemon=True).start()
         if self.tail is not None:
             def follow():
                 while True:
